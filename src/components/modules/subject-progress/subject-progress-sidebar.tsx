@@ -4,10 +4,12 @@ import SubjectProgressSidebarItem from "@/components/modules/subject-progress/su
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import useUserSubjectLessonProgress from "@/hooks/use-user-subject-lesson-progress";
+import useUserLessonProgress from "@/hooks/use-user-lesson-progress";
+import { computeSubjectProgressFromLessons } from "@/lib/progress";
+import { routes } from "@/lib/routes";
 import { Lesson } from "@/types/course/lesson.interface";
-import { UserSubjectLessonProgress } from "@/types/user-progress/user-subject-lesson-progress.interface";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 
 interface SubjectProgressSidebarProps {
   currentLesson: Lesson;
@@ -16,11 +18,16 @@ interface SubjectProgressSidebarProps {
 
 const SubjectProgressSidebar = ({ currentLesson, lessons }: SubjectProgressSidebarProps) => {
   const router = useRouter();
-  const { getSubjectLessonProgress, toggleLessonProgress, isLoading } = useUserSubjectLessonProgress();
+  const { progress, toggleUserLessonProgress, isLoading } = useUserLessonProgress();
 
-  const subjectProgress: UserSubjectLessonProgress = getSubjectLessonProgress(
-    currentLesson.info.subject.id,
-    lessons.length,
+  const completedLessonIds = useMemo(
+    () => new Set(progress.lessons),
+    [progress.lessons],
+  );
+
+  const subjectProgress = useMemo(
+    () => computeSubjectProgressFromLessons(lessons, completedLessonIds),
+    [lessons, completedLessonIds],
   );
 
   return (
@@ -50,16 +57,21 @@ const SubjectProgressSidebar = ({ currentLesson, lessons }: SubjectProgressSideb
                 key={lesson.id}
                 lesson={lesson}
                 isSelected={currentLesson.number === lesson.number}
-                isCompleted={subjectProgress.completedIds.includes(lesson.id)}
+                isCompleted={completedLessonIds.has(lesson.id)}
                 isToggleDisabled={isLoading}
                 onSelect={(nextLesson) => {
                   router.push(
-                    `/meu-curso/${nextLesson.info.course.slug}/etapas/${nextLesson.info.semester.number}/disciplinas/${nextLesson.info.subject.number}/aulas/${nextLesson.number}`,
+                    routes.myCourseLesson(
+                      nextLesson.info.course.slug,
+                      nextLesson.info.semester.number,
+                      nextLesson.info.subject.number,
+                      nextLesson.number,
+                    ),
                   );
                 }}
-                onToggleUserLessonProgress={(lessonId) =>
-                  toggleLessonProgress(lessonId)
-                }
+                onToggleUserLessonProgress={(lessonId) => {
+                  void toggleUserLessonProgress(lessonId);
+                }}
               />
             ))}
           </ul>

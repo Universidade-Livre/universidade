@@ -1,54 +1,57 @@
-"use client";
-
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import useUserSubjectLessonProgress from "@/hooks/use-user-subject-lesson-progress";
+import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { Subject } from "@/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/types/user-progress/user-subject-lesson-progress.interface";
 import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
 import Link from "next/link";
 
-interface SubjectProgressProps {
+interface SubjectProgressCardProps {
   subject: Subject;
+  subjectProgress: UserSubjectLessonProgress;
 }
 
-export const getTheme = (progress: number) => {
-  if (progress === 100)
+const getProgressTheme = (progress: number) => {
+  if (progress === 100) {
     return {
       color: "text-emerald-300",
       iconColor: "text-emerald-400",
       background: "bg-linear-to-r from-emerald-900/10 to-emerald-700/35",
       icon: CheckCircle2,
     };
-  else if (progress > 0)
+  }
+
+  if (progress > 0) {
     return {
       color: "text-blue-100/85",
       iconColor: "text-amber-500",
       background: "bg-linear-to-r from-blue-950/35 to-blue-900/40",
       icon: CheckCircle2,
     };
-  else
-    return {
-      color: "text-zinc-300",
-      iconColor: "text-zinc-300",
-      background: "bg-zinc-900/70",
-      icon: Circle,
-    };
+  }
+
+  return {
+    color: "text-zinc-300",
+    iconColor: "text-zinc-300",
+    background: "bg-zinc-900/70",
+    icon: Circle,
+  };
 };
 
-export const SubjectProgress = ({ subject }: SubjectProgressProps) => {
-  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
-
-  const subjectProgress: UserSubjectLessonProgress = getSubjectLessonProgress(
-    subject.id,
-    subject.lessons,
-  );
-  const theme = getTheme(subjectProgress.percentage);
+export const SubjectProgressCard = ({
+  subject,
+  subjectProgress,
+}: SubjectProgressCardProps) => {
+  const theme = getProgressTheme(subjectProgress.percentage);
 
   return (
     <Link
-      href={`/meu-curso/${subject.info.course.slug}/etapas/${subject.info.semester.number}/disciplinas/${subject.number}`}
+      href={routes.myCourseSubject(
+        subject.info.course.slug,
+        subject.info.semester.number,
+        subject.number,
+      )}
       className="group block"
     >
       <Card
@@ -62,7 +65,7 @@ export const SubjectProgress = ({ subject }: SubjectProgressProps) => {
             {subject.name.substring(0, 2).toUpperCase()}
           </div>
           <div className="absolute -bottom-1 -right-1 rounded-full border border-zinc-600/70 bg-zinc-900 p-0.5">
-            {<theme.icon className={theme.iconColor} />}
+            <theme.icon className={theme.iconColor} />
           </div>
         </div>
 
@@ -92,18 +95,16 @@ export const SubjectProgress = ({ subject }: SubjectProgressProps) => {
 
           <div className="space-y-1.5 text-xs">
             <div className="flex items-center justify-between text-zinc-300">
-              <>
-                <span>
-                  {subjectProgress.percentage === 100
-                    ? "Concluído"
-                    : subjectProgress.percentage > 0
-                      ? "Progresso"
-                      : "Comece a assistir"}
-                </span>
-                <span
-                  className={theme.color}
-                >{`${subjectProgress.percentage}%`}</span>
-              </>
+              <span>
+                {subjectProgress.percentage === 100
+                  ? "Concluído"
+                  : subjectProgress.percentage > 0
+                    ? "Progresso"
+                    : "Comece a assistir"}
+              </span>
+              <span className={theme.color}>
+                {`${subjectProgress.percentage}%`}
+              </span>
             </div>
 
             {subjectProgress.percentage > 0 ? (
@@ -124,4 +125,4 @@ export const SubjectProgress = ({ subject }: SubjectProgressProps) => {
   );
 };
 
-export default SubjectProgress;
+export default SubjectProgressCard;

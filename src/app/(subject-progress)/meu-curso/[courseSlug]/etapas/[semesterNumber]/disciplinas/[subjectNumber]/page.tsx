@@ -1,3 +1,4 @@
+import { routes } from "@/lib/routes";
 import { getCourseBySlug } from "@/server/services/course.service";
 import { getLessonsBySubjectId } from "@/server/services/lesson.service";
 import { Course } from "@/types/course/course.interface";
@@ -33,7 +34,14 @@ export const SubjectPage = async ({ params: rawParams }: { params: Promise<z.inp
   }
 
   const firstLessonNumber: number = Math.min(...lessons.map((lesson) => lesson.number));
-  redirect(`/meu-curso/${courseSlug}/etapas/${semesterNumber}/disciplinas/${subjectNumber}/aulas/${firstLessonNumber}`);
+  redirect(
+    routes.myCourseLesson(
+      courseSlug,
+      semesterNumber,
+      subjectNumber,
+      firstLessonNumber,
+    ),
+  );
 };
 
 export default SubjectPage;
