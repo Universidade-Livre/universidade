@@ -23,18 +23,8 @@ export const SubjectProgressSidebarItem = ({
   return (
     <li>
       <div
-        role="button"
-        tabIndex={0}
-        aria-pressed={isSelected}
-        onClick={() => onSelect(lesson)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onSelect(lesson);
-          }
-        }}
         className={cn(
-          "w-full flex items-start gap-3 rounded-md border border-zinc-700/80 bg-zinc-900 px-3 py-2 shadow-sm shadow-black/20 cursor-pointer transition-colors duration-150 hover:border-zinc-500 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-300/50",
+          "w-full flex items-start gap-3 rounded-md border border-zinc-700/80 bg-zinc-900 px-3 py-2 shadow-sm shadow-black/20 transition-colors duration-150 hover:border-zinc-500 hover:bg-zinc-800 focus-within:ring-2 focus-within:ring-zinc-300/50",
           isSelected && "border-blue-400/70 bg-blue-500/15 text-zinc-50 hover:border-blue-300/80 hover:bg-blue-500/20",
         )}
       >
@@ -42,9 +32,6 @@ export const SubjectProgressSidebarItem = ({
           checked={isCompleted}
           disabled={isToggleDisabled}
           onCheckedChange={() => onToggleUserLessonProgress(lesson.id)}
-          onClick={(event) => {
-            event.stopPropagation();
-          }}
           className="
             mt-0.5
             data-[state=checked]:text-white
@@ -53,7 +40,12 @@ export const SubjectProgressSidebarItem = ({
             data-[state=checked]:border-ubl-green
           "
         />
-        <div className="flex flex-col items-start gap-0.5">
+        <button
+          type="button"
+          aria-pressed={isSelected}
+          onClick={() => onSelect(lesson)}
+          className="flex flex-1 flex-col items-start gap-0.5 text-left cursor-pointer focus-visible:outline-none"
+        >
           <span className="text-sm font-medium leading-tight text-zinc-100">
             {lesson.name}
           </span>
@@ -62,7 +54,7 @@ export const SubjectProgressSidebarItem = ({
               {formatDuration(lesson.durationSeconds)}
             </span>
           )}
-        </div>
+        </button>
       </div>
     </li>
   );
