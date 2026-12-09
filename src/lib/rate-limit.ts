@@ -1,6 +1,11 @@
 import "server-only";
 
-import { RateLimiterMemory, RateLimiterRes } from "rate-limiter-flexible";
+import {
+  RateLimiterAbstract,
+  RateLimiterMemory,
+  RateLimiterPostgres,
+  RateLimiterRes,
+} from "rate-limiter-flexible";
 
 export interface RateLimit {
   allowed: boolean;
@@ -10,7 +15,61 @@ export interface RateLimit {
   resetAtUnix: number;
 }
 
-const limiterMap = new Map<string, RateLimiterMemory>();
+const memoryLimiterMap = new Map<string, RateLimiterMemory>();
+const postgresLimiterMap = new Map<string, Promise<RateLimiterAbstract>>();
+
+const getMemoryLimiter = (
+  limiterKey: string,
+  options: { namespace: string; limit: number; windowInSeconds: number },
+): RateLimiterMemory => {
+  let limiter = memoryLimiterMap.get(limiterKey);
+  if (!limiter) {
+    limiter = new RateLimiterMemory({
+      keyPrefix: `rate-limit:${options.namespace}`,
+      points: options.limit,
+      duration: options.windowInSeconds,
+    });
+    memoryLimiterMap.set(limiterKey, limiter);
+  }
+  return limiter;
+};
+
+const getLimiter = async (
+  limiterKey: string,
+  options: { namespace: string; limit: number; windowInSeconds: number },
+): Promise<RateLimiterAbstract> => {
+  if (process.env.RATE_LIMIT_STORE !== "postgres") {
+    return getMemoryLimiter(limiterKey, options);
+  }
+
+  let pendingLimiter = postgresLimiterMap.get(limiterKey);
+  if (!pendingLimiter) {
+    pendingLimiter = (async () => {
+      const { pgPool } = await import("@/lib/prisma");
+      return await new Promise<RateLimiterAbstract>((resolve) => {
+        const pgLimiter = new RateLimiterPostgres(
+          {
+            storeClient: pgPool,
+            tableName: "rate_limits",
+            keyPrefix: `rate-limit:${options.namespace}`,
+            points: options.limit,
+            duration: options.windowInSeconds,
+          },
+          (err) => {
+            if (err) {
+              resolve(getMemoryLimiter(limiterKey, options));
+              return;
+            }
+            resolve(pgLimiter);
+          },
+        );
+      });
+    })();
+    postgresLimiterMap.set(limiterKey, pendingLimiter);
+  }
+
+  return await pendingLimiter;
+};
 
 export const rateLimitIdentifier = (headers: Pick<Headers, "get">): string => {
   const forwardedFor: string | undefined = headers
@@ -31,16 +90,7 @@ export const rateLimit = async (
   },
 ): Promise<RateLimit> => {
   const limiterKey: string = `${options.namespace}:${options.limit}:${options.windowInSeconds}`.toLowerCase();
-  let limiter: RateLimiterMemory | undefined = limiterMap.get(limiterKey);
-  if (!limiter) {
-    limiter = new RateLimiterMemory({
-      keyPrefix: `rate-limit:${options.namespace}`,
-      points: options.limit,
-      duration: options.windowInSeconds,
-    });
-
-    limiterMap.set(limiterKey, limiter);
-  }
+  const limiter = await getLimiter(limiterKey, options);
 
   try {
     const result: RateLimiterRes = await limiter.consume(options.identifier);
