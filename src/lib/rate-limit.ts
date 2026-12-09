@@ -19,7 +19,7 @@ export const rateLimitIdentifier = (headers: Pick<Headers, "get">): string => {
     ?.trim();
 
   const realIp: string | undefined = headers.get("x-real-ip")?.trim();
-  return forwardedFor ?? realIp ?? "unknown";
+  return forwardedFor || realIp || "unknown";
 };
 
 export const rateLimit = async (
