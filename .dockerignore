@@ -9,7 +9,7 @@ coverage
 
 # Environment and local configs
 *.env*
-.env*.example
+.env.example
 .tool-versions
 
 # Logs

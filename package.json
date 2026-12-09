@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -12,15 +13,17 @@
     "check:types": "tsc --noEmit --pretty",
     "check:dependencies": "knip",
     "check": "npm run check:types && npm run lint && npm run check:dependencies",
-    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
-    "db:down": "docker compose -f docker-compose.dev.yml down",
-    "db:logs": "docker compose -f docker-compose.dev.yml logs -f postgres",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate",
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "docker:full": "docker compose --profile full up --build",
+    "docker:full:down": "docker compose --profile full down"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
