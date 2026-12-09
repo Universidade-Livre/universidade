@@ -1,7 +1,7 @@
 import type { KnipConfig } from "knip";
 
 const config: KnipConfig = {
-  ignore: ["scripts/seed/**"],
+  ignore: ["scripts/seed/**", "Dockerfile.prisma"],
   ignoreDependencies: ["next-themes"],
   exclude: ["exports", "duplicates"],
   compilers: {
