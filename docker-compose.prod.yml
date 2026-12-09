@@ -1,16 +1,14 @@
 services:
   nextjs:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
-    image: ghcr.io/universidade-livre/universidade
+    build:
+      context: .
+      dockerfile: Dockerfile.nextjs
+    image: ghcr.io/universidade-livre/universidade:nextjs
     init: true
     container_name: ubl-nextjs
     ports:
       - "3000:3000"
-      - "5555:5555"
     environment:
-      NEXT_PUBLIC_URL: ${NEXT_PUBLIC_URL}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_DB: ${POSTGRES_DB}
@@ -19,11 +17,57 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
     depends_on:
+      migrate:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
     networks:
       - ubl-network
     restart: unless-stopped
+
+  studio:
+    build:
+      context: .
+      dockerfile: Dockerfile.prisma
+    image: ghcr.io/universidade-livre/universidade:prisma
+    init: true
+    container_name: ubl-studio
+    ports:
+      - "5555:5555"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/prisma/build/index.js", "studio", "--port", "5555", "--browser", "none"]
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.prisma
+    image: ghcr.io/universidade-livre/universidade:prisma
+    init: true
+    container_name: ubl-migrate
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/prisma/build/index.js", "migrate", "deploy"]
+    restart: no
 
   postgres:
     image: postgres:18-alpine

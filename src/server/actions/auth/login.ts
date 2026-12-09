@@ -1,14 +1,30 @@
 "use server";
 
 import { auth } from "@/lib/auth";
+import { rateLimitIdentifier, rateLimit } from "@/lib/rate-limit";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+const RATE_LIMIT = {
+  limit: 5,
+  windowInSeconds: 60
+} as const;
+
+const MIN_PASSWORD_LENGTH: number = 8;
+const MAX_EMAIL_LENGTH: number = 254;
+const MAX_PASSWORD_LENGTH: number = 128;
+
 const formSchema = z.object({
-  email: z.email({ message: "Email inválido." }),
-  password: z.string().trim().min(8, { message: "A senha deve ter pelo menos 8 caracteres." }),
+  email: z
+    .email({ message: "Email inválido." })
+    .max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` }),
+  password: z
+    .string()
+    .trim()
+    .min(MIN_PASSWORD_LENGTH, { message: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` })
+    .max(MAX_PASSWORD_LENGTH, { message: `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.` }),
   rememberMe: z.preprocess((value) => value === "true", z.boolean()),
 });
 
@@ -16,6 +32,19 @@ export const loginAction = async (
   _prevState: { errorMessages: string[] },
   formData: FormData,
 ): Promise<{ errorMessages: string[] }> => {
+  const requestHeaders = await headers();
+  const ratelimit = await rateLimit({
+    namespace: "action:auth:login:ip",
+    identifier: rateLimitIdentifier(requestHeaders),
+    ...RATE_LIMIT,
+  });
+
+  if (!ratelimit.allowed) {
+    return {
+      errorMessages: ["Muitas requisições. Tente novamente em alguns instantes."],
+    };
+  }
+
   const data = formSchema.safeParse(Object.fromEntries(formData));
   if (!data.success) {
     const messages: string[] = Array.from(
@@ -23,28 +52,28 @@ export const loginAction = async (
     );
 
     return {
-      errorMessages: messages.length > 0 ? messages : ["Dados inválidos."],
+      errorMessages: messages.length > 0
+        ? messages
+        : ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
     };
   }
 
   const { email, password, rememberMe } = data.data;
   const response = await auth.api.signInEmail({
     body: { email, password, rememberMe },
-    headers: await headers(),
+    headers: requestHeaders,
     asResponse: true,
   });
 
   if (response.status === 401) {
     return {
-      errorMessages: ["E-mail ou senha inválidos."],
+      errorMessages: ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
     };
   }
 
   if (!response.ok) {
     return {
-      errorMessages: [
-        "Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde.",
-      ],
+      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
     };
   }
 

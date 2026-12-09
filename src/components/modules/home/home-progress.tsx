@@ -21,14 +21,10 @@ import useUserSubjectLessonProgress, {
 } from "@/hooks/use-user-subject-lesson-progress";
 
 export const HomeProgress = () => {
-  const { subjects, getSubjectLessonProgress, orderBy, setOrderBy, isLoading, isError } = useUserSubjectLessonProgress();
+  const { subjects, getSubjectLessonProgress, orderBy, setOrderBy, isLoading } = useUserSubjectLessonProgress();
 
   if (isLoading) {
     return <HomeProgressSkeleton />;
-  }
-
-  if (isError) {
-    throw new Error("Erro ao carregar o progresso das disciplinas.");
   }
 
   if (!subjects || subjects.length === 0) {
@@ -77,13 +73,16 @@ export const HomeProgress = () => {
           </CardDescription>
         </CardHeader>
 
-        <ScrollArea className="h-60">
+        <ScrollArea className="h-60" viewportClassName="overscroll-y-contain">
           <div className="pt-0 pr-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
             {subjects.map((subject) => (
               <HomeProgressItem
                 key={subject.id}
                 subject={subject}
-                subjectProgress={getSubjectLessonProgress(subject.id)}
+                subjectProgress={getSubjectLessonProgress(
+                  subject.id,
+                  subject.lessons,
+                )}
               />
             ))}
           </div>

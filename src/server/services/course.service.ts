@@ -7,11 +7,11 @@ import { Course } from "@/types/course/course.interface";
 import { unstable_cache } from "next/cache";
 
 export const getCourseBySlug = unstable_cache(
-  async (courseSlug: string): Promise<Course | null> => {
-    const course: CourseModel | null = await getCourseModelBySlug(courseSlug);
+  async (slug: string): Promise<Course | null> => {
+    const course: CourseModel | null = await getCourseModelBySlug(slug);
     return course && toCourseFromModel(course);
   },
-  ["service:course:by-slug"],
+  ["service:course:get-by-slug"],
   {
     revalidate: false,
     tags: ["course"],

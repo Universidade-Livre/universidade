@@ -1,5 +1,6 @@
 "use client";
 
+import SubjectProgressSidebarItem from "@/components/modules/subject-progress/subject-progress-sidebar-item";
 import { Progress } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -7,22 +8,21 @@ import useUserSubjectLessonProgress from "@/hooks/use-user-subject-lesson-progre
 import { Lesson } from "@/types/course/lesson.interface";
 import { UserSubjectLessonProgress } from "@/types/user-progress/user-subject-lesson-progress.interface";
 import { useRouter } from "next/navigation";
-import SubjectProgressSidebarItem from "./subject-progress-sidebar-item";
 
 interface SubjectProgressSidebarProps {
   currentLesson: Lesson;
   lessons: Lesson[];
 }
 
-export const SubjectProgressSidebar = ({ currentLesson, lessons }: SubjectProgressSidebarProps) => {
+const SubjectProgressSidebar = ({ currentLesson, lessons }: SubjectProgressSidebarProps) => {
   const router = useRouter();
-  const { getSubjectLessonProgress, toggleLessonProgress, isLoading, isError } = useUserSubjectLessonProgress();
+  const { getSubjectLessonProgress, toggleLessonProgress, isLoading } = useUserSubjectLessonProgress();
 
-  if (isError) {
-    throw new Error("Não foi possível carregar o progresso da disciplina.");
-  }
+  const subjectProgress: UserSubjectLessonProgress = getSubjectLessonProgress(
+    currentLesson.info.subject.id,
+    lessons.length,
+  );
 
-  const subjectProgress: UserSubjectLessonProgress = getSubjectLessonProgress(currentLesson.info.subject.id);
   return (
     <aside className="flex min-h-0 flex-col gap-4 p-4 sm:p-6 lg:h-full">
       <div className="flex items-center justify-between pr-2">
@@ -42,6 +42,7 @@ export const SubjectProgressSidebar = ({ currentLesson, lessons }: SubjectProgre
         <ScrollArea
           type="always"
           className="h-[55vh] sm:h-[60vh] lg:h-full w-full overflow-hidden"
+          viewportClassName="overscroll-y-contain"
         >
           <ul className="space-y-2 pr-4">
             {lessons.map((lesson) => (
