@@ -6,31 +6,22 @@ Este documento padroniza a validação manual dos fluxos críticos da plataforma
 
 ## 1. Preparação do Ambiente Local
 
-1. Garanta que o arquivo `.env` existe na raiz (baseado em `.env.dev.example`).
-2. Suba o PostgreSQL via Docker e aguarde o healthcheck:
-   ```bash
-   npm run db:up
-   ```
-3. Gere o Prisma Client e aplique as migrations:
-   ```bash
-   npm run db:generate
-   npm run db:migrate:deploy
-   ```
-4. Inicie o servidor de desenvolvimento:
-   ```bash
-   npm run dev
-   ```
-5. Acesse `http://localhost:3000`.
+Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, gera o Prisma Client e aplica as migrations com os cursos iniciais):
+```bash
+npm run setup
+npm run dev
+```
+
+Acesse `http://localhost:3000`.
 
 ---
 
-## 2. Verificação Estática Obrigatória (Antes do QA Manual)
+## 2. Verificação Estática e Testes Unitários (Antes do QA Manual)
 
-Execute o pacote completo de checks:
+Execute o pacote completo de checks (`tsc --noEmit`, `oxlint`, `knip` e `vitest`):
 ```bash
 npm run check
 ```
-*(Roda `tsc --noEmit`, `oxlint` e `knip`. Se `.env` não estiver carregado no shell, defina `SKIP_ENV_VALIDATION=true`.)*
 
 Para validar o build de produção do Next.js:
 ```bash
@@ -103,16 +94,16 @@ npm run build
   - Breadcrumb navega corretamente para `/` e para a etapa/disciplina correspondente.
   - Rotas inválidas exibem a página `not-found` sem erro 500.
 
-### CT-07 — Validação Docker (Produção)
+### CT-07 — Validação Docker (Fullstack Local)
 - **Passos:**
-  1. Validar o build das duas imagens:
+  1. Suba a stack completa containerizada localmente (Postgres + Migrations + Next.js em Node 24 distroless, sem rede externa):
      ```bash
-     docker build -f Dockerfile.nextjs -t ubl-nextjs:test .
-     docker build -f Dockerfile.prisma -t ubl-prisma:test .
+     npm run docker:full
      ```
-  2. *(Opcional)* Subir a stack completa de produção localmente garantindo que a rede `ubl-network` exista (`docker network create ubl-network`) e testar `docker compose -f docker-compose.prod.yml up -d`.
+  2. Acesse `http://localhost:3000` e valide carregamento da Home, grade curricular e login.
+  3. Encerre com `npm run docker:full:down`.
 - **Resultado esperado:**
-  - Ambas as imagens constroem sem erros usando Node 24 LTS e `distroless`.
+  - Ambas as imagens (`Dockerfile.prisma` e `Dockerfile.nextjs`) constroem sem erros e o app sobe saudável em `http://localhost:3000`.
 
 ---
 
