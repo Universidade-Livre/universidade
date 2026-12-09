@@ -18,15 +18,15 @@ const makeSubject = (overrides: {
   id: overrides.id,
   number: 1,
   name: overrides.name,
-  url: "https://example.com",
   lessons: overrides.lessons,
+  lessonsDurationSeconds: 0,
   prerequisites: [],
   books: [],
   info: {
     course: {
-      id: `course-${overrides.courseName}`,
       slug: overrides.courseName.toLowerCase(),
       name: overrides.courseName,
+      alternativeName: null,
     },
     semester: {
       id: `sem-${overrides.semesterNumber}`,
