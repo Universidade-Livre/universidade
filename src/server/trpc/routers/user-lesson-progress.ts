@@ -1,6 +1,7 @@
 import "server-only";
 
 import {
+  getSubjectsGroupedByUserId,
   getUserProgressByUserId,
   syncLessonProgressByUserId,
   toggleLessonProgressByUserIdAndLessonId as toggleUserLessonProgressByUserIdAndLessonId,
@@ -14,6 +15,9 @@ const MAX_SYNC_LESSONS = 500;
 export const userLessonProgressRouter = createTRPCRouter({
   get: protectedProcedure.query(async ({ ctx }) => {
     return getUserProgressByUserId(ctx.session.user.id);
+  }),
+  getGroupedSubjects: protectedProcedure.query(async ({ ctx }) => {
+    return getSubjectsGroupedByUserId(ctx.session.user.id);
   }),
   toggleLessonProgress: protectedProcedure
     .input(

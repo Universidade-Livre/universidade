@@ -30,6 +30,7 @@ export const useUserLessonProgress = () => {
     onSuccess: () => {
       clearLocalProgress();
       void trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.getGroupedSubjects.invalidate();
     },
     onError: () => {
       hasAttemptedSyncRef.current = false;
@@ -75,7 +76,8 @@ export const useUserLessonProgress = () => {
       trpcUtils.userLessonProgress.get.setData(undefined, context?.previousData);
     },
     onSettled: () => {
-      trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.getGroupedSubjects.invalidate();
     },
   });
 

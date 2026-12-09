@@ -2,11 +2,13 @@
 
 import useSubjectsGroupedByLessonIds from "@/hooks/use-subjects-grouped-by-lesson-ids";
 import useUserLessonProgress from "@/hooks/use-user-lesson-progress";
+import { authClient } from "@/lib/auth-client";
 import {
   buildSubjectLessonProgress,
   sortGroupedSubjects,
   UserSubjectLessonProgressOrder,
 } from "@/lib/progress";
+import { trpc } from "@/lib/trpc";
 import { Subject } from "@/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/types/user-progress/user-subject-lesson-progress.interface";
 import { useCallback, useMemo, useState } from "react";
@@ -17,17 +19,44 @@ export const useUserSubjectLessonProgress = () => {
   const [orderBy, setOrderBy] = useState<UserSubjectLessonProgressOrder>(
     UserSubjectLessonProgressOrder.Progress,
   );
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const isAuthenticated = Boolean(session?.user?.id);
+
   const {
     progress,
     toggleUserLessonProgress,
     isLoading: isProgressLoading,
     isError: isProgressError,
   } = useUserLessonProgress();
-  const {
-    subjectsGroupedByLessonIds,
-    isLoading: isSubjectLoading,
-    isError: isSubjectError,
-  } = useSubjectsGroupedByLessonIds(progress.lessons);
+
+  const serverGroupedQuery = trpc.userLessonProgress.getGroupedSubjects.useQuery(
+    undefined,
+    { enabled: !isSessionPending && isAuthenticated },
+  );
+
+  const localGroupedQuery = useSubjectsGroupedByLessonIds(
+    isAuthenticated ? [] : progress.lessons,
+  );
+
+  const subjectsGroupedByLessonIds = useMemo(
+    () =>
+      isAuthenticated
+        ? (serverGroupedQuery.data ?? [])
+        : localGroupedQuery.subjectsGroupedByLessonIds,
+    [
+      isAuthenticated,
+      serverGroupedQuery.data,
+      localGroupedQuery.subjectsGroupedByLessonIds,
+    ],
+  );
+
+  const isSubjectLoading = isAuthenticated
+    ? serverGroupedQuery.isLoading
+    : localGroupedQuery.isLoading;
+
+  const isSubjectError = isAuthenticated
+    ? serverGroupedQuery.isError
+    : localGroupedQuery.isError;
 
   const subjectLessonProgressMap = useMemo<Map<string, UserSubjectLessonProgress>>(
     () =>

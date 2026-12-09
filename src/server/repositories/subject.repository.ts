@@ -3,6 +3,35 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { SubjectModel } from "@/server/models/subject.model";
 
+const subjectInclude = {
+  lessons: {
+    select: {
+      id: true,
+      durationSeconds: true,
+    },
+    orderBy: { number: "asc" as const },
+  },
+  books: true,
+  dependents: {
+    include: {
+      prerequisite: true,
+    },
+  },
+  semester: {
+    select: {
+      id: true,
+      number: true,
+      course: {
+        select: {
+          slug: true,
+          name: true,
+          alternativeName: true,
+        },
+      },
+    },
+  },
+};
+
 export async function getSubjectModelsByLessonIds(lessonIds: string[]): Promise<SubjectModel[]> {
   if (lessonIds.length === 0) {
     return [];
@@ -15,33 +44,22 @@ export async function getSubjectModelsByLessonIds(lessonIds: string[]): Promise<
       },
     },
     orderBy: { number: "asc" },
-    include: {
+    include: subjectInclude,
+  });
+}
+
+export async function getSubjectModelsByUserId(userId: string): Promise<SubjectModel[]> {
+  return await prisma.subject.findMany({
+    where: {
       lessons: {
-        select: {
-          id: true,
-          durationSeconds: true,
-        },
-        orderBy: { number: "asc" },
-      },
-      books: true,
-      dependents: {
-        include: {
-          prerequisite: true,
-        },
-      },
-      semester: {
-        select: {
-          id: true,
-          number: true,
-          course: {
-            select: {
-              slug: true,
-              name: true,
-              alternativeName: true,
-            },
+        some: {
+          progresses: {
+            some: { userId },
           },
         },
       },
     },
+    orderBy: { number: "asc" },
+    include: subjectInclude,
   });
 }
