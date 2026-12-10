@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "check:types": "tsc --noEmit --pretty",
+    "check:types": "next typegen && tsc --noEmit --pretty",
     "check:deps": "knip",
     "test": "vitest run",
     "test:watch": "vitest",
