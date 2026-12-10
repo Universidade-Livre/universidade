@@ -50,6 +50,5 @@ UBL/
 4. **Progresso do estudante (`src/features/progress/`):**
    - **Visitante anônimo:** salvo em `localStorage` via Zustand (`user-lesson-progress-store.ts`).
    - **Usuário autenticado:** salvo no PostgreSQL via tRPC (`userLessonProgress`), com query agregada única no servidor (`getGroupedSubjects`) e sincronização automática do progresso local ao fazer login (`syncLessons`).
-5. **Variáveis de ambiente (`src/shared/lib/env.ts`):**
-   - Em desenvolvimento (`NODE_ENV !== "production"`), todas as variáveis possuem valores padrão seguros para rodar localmente sem bloqueios.
-   - Em produção (`NODE_ENV === "production"`), todas as credenciais e segredos são validados estritamente.
+5. **Variáveis de ambiente ([`env.ts`](../src/shared/lib/env.ts)):**
+   - Todas as variáveis (`DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`) são opcionais em fase de teste, com padrões seguros para rodar localmente (`postgresql://ubl:ubl@localhost:5432/ubl` e `http://localhost:3000`) sem exigir configuração manual.

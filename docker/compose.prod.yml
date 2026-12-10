@@ -9,13 +9,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-test-secret-change-when-going-to-production}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -35,11 +31,7 @@ services:
     ports:
       - "5555:5555"
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,11 +48,7 @@ services:
     init: true
     container_name: ubl-migrate
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
     depends_on:
       postgres:
         condition: service_healthy

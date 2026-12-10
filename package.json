@@ -30,7 +30,6 @@
   "dependencies": {
     "@prisma/orm-postgres": "^8.0.0-rc.28",
     "@radix-ui/react-separator": "^1.2.3",
-    "@t3-oss/env-nextjs": "^0.13.11",
     "@tanstack/react-query": "^5.108.7",
     "@trpc/client": "^11.36.9",
     "@trpc/server": "^11.36.9",

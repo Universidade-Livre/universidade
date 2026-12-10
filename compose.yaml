@@ -1,29 +1,27 @@
 # =============================================================================
 # Plataforma UBL — Docker Compose (Desenvolvimento & Teste Local Fullstack)
 # =============================================================================
-# Uso padrão (desenvolvimento local com `npm run dev` — sobe apenas o Postgres):
+# Uso padrão (sobe apenas o PostgreSQL):
 #   docker compose up -d --wait
 #
-# Teste completo containerizado (Postgres + Migrations + Next.js em produção):
+# Teste completo containerizado (Postgres + Prisma + Next.js):
 #   docker compose --profile full up --build
-#
-# Para deploy em produção com GHCR e rede externa, use `docker-compose.prod.yml`.
 
 services:
   postgres:
     image: postgres:18-alpine
     container_name: ubl-postgres
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5432:5432"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ubl}
-      POSTGRES_USER: ${POSTGRES_USER:-ubl}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ubl-dev-password-change-in-production}
+      POSTGRES_DB: ubl
+      POSTGRES_USER: ubl
+      POSTGRES_PASSWORD: ubl
     volumes:
       - ubl-postgres-data:/var/lib/postgresql/data
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ubl} -d ${POSTGRES_DB:-ubl}"]
+      test: ["CMD-SHELL", "pg_isready -U ubl -d ubl"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -36,11 +34,7 @@ services:
     init: true
     container_name: ubl-migrate-local
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-ubl}
-      POSTGRES_USER: ${POSTGRES_USER:-ubl}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ubl-dev-password-change-in-production}
+      DATABASE_URL: postgresql://ubl:ubl@postgres:5432/ubl
     depends_on:
       postgres:
         condition: service_healthy
@@ -57,13 +51,9 @@ services:
     ports:
       - "3000:3000"
     environment:
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_DB: ${POSTGRES_DB:-ubl}
-      POSTGRES_USER: ${POSTGRES_USER:-ubl}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ubl-dev-password-change-in-production}
+      DATABASE_URL: postgresql://ubl:ubl@postgres:5432/ubl
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-dev-secret-change-me-in-production-32-chars}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-test-secret-change-when-going-to-production}
     depends_on:
       migrate:
         condition: service_completed_successfully

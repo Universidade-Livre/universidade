@@ -33,7 +33,7 @@ npm run dev
 
 Acesse `http://localhost:3000`.
 
-> **Sem configuração manual necessária:** em desenvolvimento, [`.env.example`](.env.example) (copiado automaticamente para `.env` pelo `npm run setup`) e [`env.ts`](src/shared/lib/env.ts) já trazem padrões locais prontos. Em produção, defina `POSTGRES_*`, `BETTER_AUTH_URL` e `BETTER_AUTH_SECRET` reais.
+> **Zero configuração obrigatória:** todas as variáveis de ambiente ([`.env.example`](.env.example) / [`env.ts`](src/shared/lib/env.ts)) possuem valores padrão prontos para teste local (`postgresql://ubl:ubl@localhost:5432/ubl`). Você só precisa definir `DATABASE_URL` ou `BETTER_AUTH_SECRET` quando quiser conectar um banco externo ou ir para produção.
 
 ---
 

@@ -15,7 +15,7 @@ const globalForPrisma = globalThis as unknown as {
 export const pgPool =
   globalForPrisma.pgPool ||
   new Pool({
-    connectionString: `postgresql://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@${env.POSTGRES_HOST}:${env.POSTGRES_PORT}/${env.POSTGRES_DB}`,
+    connectionString: env.DATABASE_URL,
   });
 
 export const contract = contractFromJson<Contract>(contractJson);

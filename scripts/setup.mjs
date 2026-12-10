@@ -47,14 +47,10 @@ const seedDatabaseIfEmpty = async () => {
     return;
   }
 
-  const host = process.env.POSTGRES_HOST || "localhost";
-  const port = Number(process.env.POSTGRES_PORT || 5432);
-  const database = process.env.POSTGRES_DB || "ubl";
-  const user = process.env.POSTGRES_USER || "ubl";
-  const password =
-    process.env.POSTGRES_PASSWORD || "ubl-dev-password-change-in-production";
+  const connectionString =
+    process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5432/ubl";
 
-  const pool = new pg.Pool({ host, port, database, user, password });
+  const pool = new pg.Pool({ connectionString });
   try {
     const { rows } = await pool.query(
       "SELECT COUNT(*)::int AS total FROM public.course",
