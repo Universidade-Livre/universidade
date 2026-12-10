@@ -7,14 +7,16 @@ import {
   sortGroupedSubjects,
   UserSubjectLessonProgressOrder,
 } from "@/features/progress/lib/progress";
-import { trpc } from "@/shared/lib/trpc";
+import { useTRPC } from "@/shared/lib/trpc";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
 export { UserSubjectLessonProgressOrder };
 
 export const useUserSubjectLessonProgress = () => {
+  const trpc = useTRPC();
   const [orderBy, setOrderBy] = useState<UserSubjectLessonProgressOrder>(
     UserSubjectLessonProgressOrder.Progress,
   );
@@ -28,9 +30,10 @@ export const useUserSubjectLessonProgress = () => {
     isError: isProgressError,
   } = useUserLessonProgress();
 
-  const serverGroupedQuery = trpc.userLessonProgress.getGroupedSubjects.useQuery(
-    undefined,
-    { enabled: !isSessionPending && isAuthenticated },
+  const serverGroupedQuery = useQuery(
+    trpc.userLessonProgress.getGroupedSubjects.queryOptions(undefined, {
+      enabled: !isSessionPending && isAuthenticated,
+    }),
   );
 
   const localGroupedQuery = useSubjectsGroupedByLessonIds(

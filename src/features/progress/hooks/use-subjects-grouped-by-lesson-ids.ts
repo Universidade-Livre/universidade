@@ -1,12 +1,14 @@
 "use client";
 
-import { trpc } from "@/shared/lib/trpc";
+import { useTRPC } from "@/shared/lib/trpc";
 import { Subject } from "@/shared/types/course/subject.interface";
+import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 const MAX_LESSON_IDS: number = 50;
 
 export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
+  const trpc = useTRPC();
   const uniqueLessonIds = useMemo<string[]>(
     () => Array.from(new Set(lessonIds)),
     [lessonIds],
@@ -27,27 +29,29 @@ export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
     );
   }, [uniqueLessonIds]);
 
-  const subjectQueries = trpc.useQueries((t) =>
-    uniqueLessonIdChunks.map((uniqueLessonIdChunk) =>
-      t.subject.getGroupedByLessonIds({ lessonIds: uniqueLessonIdChunk }),
+  const subjectQueries = useQueries({
+    queries: uniqueLessonIdChunks.map((uniqueLessonIdChunk) =>
+      trpc.subject.getGroupedByLessonIds.queryOptions({
+        lessonIds: uniqueLessonIdChunk,
+      }),
     ),
-  );
+  });
 
   const subjectsGroupedByLessonIds = useMemo<Array<[lessonIds: string[], subject: Subject]>>(() => {
     const result = new Map<string, { lessonIds: Set<string>; subject: Subject }>();
     for (const subjectQuery of subjectQueries) {
-      for (const [lessonIds, subject] of subjectQuery.data ?? []) {
+      for (const [ids, subject] of subjectQuery.data ?? []) {
         const subjectGroupedByLessonIds = result.get(subject.id);
         if (subjectGroupedByLessonIds) {
-          lessonIds.forEach((id) => subjectGroupedByLessonIds.lessonIds.add(id));
+          ids.forEach((id) => subjectGroupedByLessonIds.lessonIds.add(id));
         } else {
-          result.set(subject.id, { lessonIds: new Set(lessonIds), subject });
+          result.set(subject.id, { lessonIds: new Set(ids), subject });
         }
       }
     }
 
-    return Array.from(result.values(), ({ lessonIds, subject }) => [
-      [...lessonIds],
+    return Array.from(result.values(), ({ lessonIds: ids, subject }) => [
+      [...ids],
       subject,
     ]);
   }, [subjectQueries]);
