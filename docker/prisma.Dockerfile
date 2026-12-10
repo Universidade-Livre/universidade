@@ -16,7 +16,7 @@ RUN npm init -y \
 FROM base-distroless AS runtime
 WORKDIR /app
 COPY --from=deps --chown=nonroot:nonroot /app/node_modules node_modules
-COPY --chown=nonroot:nonroot src/prisma src/prisma
+COPY --chown=nonroot:nonroot src/server/db src/server/db
 COPY --chown=nonroot:nonroot prisma.config.ts .
 
 ENV NODE_ENV=production

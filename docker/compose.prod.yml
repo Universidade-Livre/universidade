@@ -1,8 +1,8 @@
 services:
   nextjs:
     build:
-      context: .
-      dockerfile: Dockerfile.nextjs
+      context: ..
+      dockerfile: docker/nextjs.Dockerfile
     image: ghcr.io/universidade-livre/universidade:nextjs
     init: true
     container_name: ubl-nextjs
@@ -27,8 +27,8 @@ services:
 
   studio:
     build:
-      context: .
-      dockerfile: Dockerfile.prisma
+      context: ..
+      dockerfile: docker/prisma.Dockerfile
     image: ghcr.io/universidade-livre/universidade:prisma
     init: true
     container_name: ubl-studio
@@ -50,8 +50,8 @@ services:
 
   migrate:
     build:
-      context: .
-      dockerfile: Dockerfile.prisma
+      context: ..
+      dockerfile: docker/prisma.Dockerfile
     image: ghcr.io/universidade-livre/universidade:prisma
     init: true
     container_name: ubl-migrate

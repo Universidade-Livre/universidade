@@ -32,7 +32,7 @@ services:
     profiles: ["full"]
     build:
       context: .
-      dockerfile: Dockerfile.prisma
+      dockerfile: docker/prisma.Dockerfile
     init: true
     container_name: ubl-migrate-local
     environment:
@@ -51,7 +51,7 @@ services:
     profiles: ["full"]
     build:
       context: .
-      dockerfile: Dockerfile.nextjs
+      dockerfile: docker/nextjs.Dockerfile
     init: true
     container_name: ubl-nextjs-local
     ports:
