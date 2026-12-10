@@ -67,7 +67,7 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 | --- | --- |
 | `npm run setup` | Cria `.env`, sobe Postgres, emite contrato Prisma 8, aplica schema e popula cursos iniciais |
 | `npm run dev` | Inicia o servidor Next.js em modo desenvolvimento |
-| `npm run check` | Executa todas as verificações: `tsc`, `oxlint`, `knip` e `vitest` |
+| `npm run check` | Executa as 3 validações essenciais: `oxlint`, `tsc --noEmit` e `vitest` |
 | `npm test` / `npm run test:watch` | Executa os testes unitários em `tests/unit/` |
 | `npm run lint` / `npm run lint:fix` | Executa o Oxlint (com opção de correção automática) |
 | `npm run build` | Gera o build de produção do Next.js |
@@ -82,7 +82,7 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 
 1. Faça um **Fork** do projeto e crie uma branch (`git switch -c feat/minha-melhoria`).
 2. Rode `npm install && npm run setup` para preparar o ambiente.
-3. Antes de abrir o PR, valide com `npm run check && npm run build` e consulte o roteiro de QA em [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md).
+3. Antes de abrir o PR, valide com `npm run check` (mesma checagem leve executada no CI apenas em PRs) e consulte [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md) se alterar fluxos de usuário.
 4. Use commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
 
 ---

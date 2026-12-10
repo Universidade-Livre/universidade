@@ -16,16 +16,11 @@ Acesse `http://localhost:3000`.
 
 ---
 
-## 2. Verificação Estática e Testes Unitários (Antes do QA Manual)
+## 2. Verificação Rápida (Antes do QA Manual)
 
-Execute o pacote completo de checks (`tsc --noEmit`, `oxlint`, `knip` e `vitest`):
+Execute o pacote enxuto de validação (`oxlint`, `tsc --noEmit` e `vitest`):
 ```bash
 npm run check
-```
-
-Para validar o build de produção do Next.js:
-```bash
-npm run build
 ```
 
 ---

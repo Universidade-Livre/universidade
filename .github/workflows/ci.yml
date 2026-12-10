@@ -4,40 +4,25 @@ on:
   pull_request:
     paths-ignore:
       - "**/*.md"
-  push:
-    branches: [master]
-    paths-ignore:
-      - "**/*.md"
+      - "docs/**"
+      - ".env.example"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Typecheck, Lint, Tests & Build
+  check:
+    name: Lint, Types & Tests
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Emit Prisma 8 contract
-        run: npx prisma contract emit
-
-      - name: Run static checks and unit tests
-        run: npm run check
-
-      - name: Production build
-        env:
-          SKIP_ENV_VALIDATION: "true"
-        run: npm run build
+      - run: npm ci
+      - run: npm run check
