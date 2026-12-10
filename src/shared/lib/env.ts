@@ -14,7 +14,7 @@ const resolveBetterAuthUrl = (): string => {
 };
 
 const envSchema = z.object({
-  DATABASE_URL: z.string().min(1).default("postgresql://ubl:ubl@localhost:5432/ubl"),
+  DATABASE_URL: z.string().min(1).default("postgresql://ubl:ubl@localhost:5433/ubl"),
   BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
   BETTER_AUTH_SECRET: z
     .string()

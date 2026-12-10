@@ -5,7 +5,7 @@ import { contractFromJson } from "@prisma/orm-postgres/static";
 import "dotenv/config";
 
 const connectionString =
-  process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5432/ubl";
+  process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5433/ubl";
 
 export const contract = contractFromJson<Contract>(contractJson);
 

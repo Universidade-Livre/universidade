@@ -3,7 +3,7 @@ import { defineConfig as ormConfig, postgres18, postgresDriver } from "@prisma/o
 import { definePrismaConfig } from "prisma/config";
 
 const connection =
-  process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5432/ubl";
+  process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5433/ubl";
 
 export default definePrismaConfig({
   orm: ormConfig({

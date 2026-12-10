@@ -48,7 +48,7 @@ const seedDatabaseIfEmpty = async () => {
   }
 
   const connectionString =
-    process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5432/ubl";
+    process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5433/ubl";
 
   const pool = new pg.Pool({ connectionString });
   try {

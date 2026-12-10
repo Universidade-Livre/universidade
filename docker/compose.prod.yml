@@ -67,7 +67,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - ubl-postgres-data:/var/lib/postgresql/data
+      - ubl-postgres-data:/var/lib/postgresql
     networks:
       - ubl-network
     restart: unless-stopped

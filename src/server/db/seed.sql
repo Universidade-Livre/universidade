@@ -2,7 +2,7 @@
 -- Data for Name: course
 --
 
-INSERT INTO public.course VALUES
+INSERT INTO public.course ("id", "slug", "name", "alternativeName") VALUES
 	('cmlpywyvd0000s1cmzkalvfwz', 'ciencia-da-computacao', 'Ciência da Computação', 'Computação'),
 	('cmlpyxkmf016is1cm97atwbzb', 'matematica', 'Matemática', NULL)
 ON CONFLICT DO NOTHING;
@@ -12,7 +12,7 @@ ON CONFLICT DO NOTHING;
 -- Data for Name: semester
 --
 
-INSERT INTO public.semester VALUES
+INSERT INTO public.semester ("id", "number", "courseId") VALUES
 	('cmlpywyvo0001s1cm4kz60j1x', 1, 'cmlpywyvd0000s1cmzkalvfwz'),
 	('cmlpywyx0000cs1cmt5nq30zn', 2, 'cmlpywyvd0000s1cmzkalvfwz'),
 	('cmlpywyxg000ns1cmjg09kofj', 3, 'cmlpywyvd0000s1cmzkalvfwz'),
@@ -33,7 +33,7 @@ ON CONFLICT DO NOTHING;
 -- Data for Name: subject
 --
 
-INSERT INTO public.subject VALUES
+INSERT INTO public.subject ("id", "number", "name", "url", "semesterId") VALUES
 	('cmlpywywf0002s1cmybmv7jhy', 1, 'Circuitos Digitais', 'https://www.youtube.com/playlist?list=PLXyWBo_coJnMYO9Na3t-oYsc2X4kPJBWf', 'cmlpywyvo0001s1cm4kz60j1x'),
 	('cmlpywywn0004s1cmpeos5nml', 2, 'Matemática Discreta', 'https://www.youtube.com/watch?v=KGoSTh1sgyM&list=PL6mfjjCaO1WrEJ0JKRyXO3QjaPkJaSvAS', 'cmlpywyvo0001s1cm4kz60j1x'),
 	('cmlpywywr0006s1cmgbua7co7', 3, 'Linguagens de Programação', 'https://www.youtube.com/watch?v=xfDdxqbkiSQ&list=PLnzT8EWpmbka4KukGR184tifzqcuq_ZDv', 'cmlpywyvo0001s1cm4kz60j1x'),
@@ -106,7 +106,7 @@ ON CONFLICT DO NOTHING;
 -- Data for Name: lesson
 --
 
-INSERT INTO public.lesson VALUES
+INSERT INTO public.lesson ("id", "number", "name", "durationSeconds", "embedUrl", "subjectId") VALUES
 	('cmlpyx0ev0026s1cmp0ep526u', 1, '[CIRCUITOS DIGITAIS] Aula 01 - Introdução aos Circuitos Digitais', 1012, 'https://www.youtube.com/embed/1lsU6RoU9Ko', 'cmlpywywf0002s1cmybmv7jhy'),
 	('cmlpyx0ev0027s1cm0w2d6tct', 2, '[CIRCUITOS DIGITAIS] Aula 02 - Sistemas de Numeração (Parte 1)', 1966, 'https://www.youtube.com/embed/RuXmtYdmQKY', 'cmlpywywf0002s1cmybmv7jhy'),
 	('cmlpyx0ev0028s1cmtaomvlvi', 3, '[CIRCUITOS DIGITAIS] Aula 03 - Sistemas de Numeração (Parte 2)', 1176, 'https://www.youtube.com/embed/MhaGPACGIEs', 'cmlpywywf0002s1cmybmv7jhy'),
@@ -2599,7 +2599,7 @@ ON CONFLICT DO NOTHING;
 -- Data for Name: subject_book
 --
 
-INSERT INTO public.subject_book VALUES
+INSERT INTO public.subject_book ("id", "name", "url", "subjectId") VALUES
 	('cmlpywywj0003s1cmpc6pd6w1', 'Livros sobre Circuitos Digitais', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/01_digital_circuits.md', 'cmlpywywf0002s1cmybmv7jhy'),
 	('cmlpywywo0005s1cm8yag4dci', 'Livros sobre Matemática Discreta', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/02_discrete_mathematics.md', 'cmlpywywn0004s1cmpeos5nml'),
 	('cmlpywyws0007s1cm3d9bjbbc', 'Livros sobre Linguagens de Programação', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/03_programming_languages.md', 'cmlpywywr0006s1cmgbua7co7'),
@@ -2641,7 +2641,7 @@ INSERT INTO public.subject_book VALUES
 -- Data for Name: subject_prerequisite
 --
 
-INSERT INTO public.subject_prerequisite VALUES
+INSERT INTO public.subject_prerequisite ("dependentId", "prerequisiteId") VALUES
 	('cmlpywyx2000ds1cmymfbsnmb', 'cmlpywywx000as1cm1vym7jxp'),
 	('cmlpywyx5000fs1cmxxy65dje', 'cmlpywywx000as1cm1vym7jxp'),
 	('cmlpywyx8000hs1cmagpk3fw4', 'cmlpywywn0004s1cmpeos5nml'),
