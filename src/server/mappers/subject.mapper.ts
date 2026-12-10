@@ -39,3 +39,15 @@ export function toSubjectFromModel(subject: SubjectModel): Subject {
     },
   };
 }
+
+export function toSubjectsGroupedByLessonIds(
+  subjects: SubjectModel[],
+  completedLessonIds: ReadonlySet<string>,
+): Array<[lessonIds: string[], subject: Subject]> {
+  return subjects.map((subject) => [
+    subject.lessons
+      .filter((lesson) => completedLessonIds.has(lesson.id))
+      .map((lesson) => lesson.id),
+    toSubjectFromModel(subject),
+  ]);
+}

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
+import { toSubjectsGroupedByLessonIds } from "@/server/mappers/subject.mapper";
 import { toUserLessonProgressFromLessonModels } from "@/server/mappers/user-lesson-progress.mapper";
 import { LessonModel } from "@/server/models/lesson.model";
 import { getLessonModelsByUserId } from "@/server/repositories/lesson.repository";
@@ -29,14 +29,10 @@ export async function getSubjectsGroupedByUserId(
     return [];
   }
 
-  const completedLessonIds = new Set(completedLessons.map((lesson) => lesson.id));
-
-  return subjects.map((subject) => [
-    subject.lessons
-      .filter((lesson) => completedLessonIds.has(lesson.id))
-      .map((lesson) => lesson.id),
-    toSubjectFromModel(subject),
-  ]);
+  return toSubjectsGroupedByLessonIds(
+    subjects,
+    new Set(completedLessons.map((lesson) => lesson.id)),
+  );
 }
 
 export async function toggleLessonProgressByUserIdAndLessonId(
