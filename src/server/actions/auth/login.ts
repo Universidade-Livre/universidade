@@ -1,66 +1,45 @@
 "use server";
 
+import {
+  AuthActionState,
+  completeAuthRedirect,
+  emailFieldSchema,
+  enforceAuthRateLimit,
+  parseAuthFormData,
+  passwordFieldSchema,
+} from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
-import { rateLimitIdentifier, rateLimit } from "@/server/security/rate-limit";
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 const RATE_LIMIT = {
+  namespace: "action:auth:login:ip",
   limit: 5,
-  windowInSeconds: 60
+  windowInSeconds: 60,
 } as const;
 
-const MIN_PASSWORD_LENGTH: number = 8;
-const MAX_EMAIL_LENGTH: number = 254;
-const MAX_PASSWORD_LENGTH: number = 128;
-
 const formSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email({ message: "Email inválido." }))
-    .pipe(z.string().max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` })),
-  password: z
-    .string()
-    .min(MIN_PASSWORD_LENGTH, { message: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` })
-    .max(MAX_PASSWORD_LENGTH, { message: `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.` }),
+  email: emailFieldSchema,
+  password: passwordFieldSchema("A senha"),
   rememberMe: z.preprocess((value) => value === "true", z.boolean()),
 });
 
 export const loginAction = async (
-  _prevState: { errorMessages: string[] },
+  _prevState: AuthActionState,
   formData: FormData,
-): Promise<{ errorMessages: string[] }> => {
+): Promise<AuthActionState> => {
   const requestHeaders = await headers();
-  const ratelimit = await rateLimit({
-    namespace: "action:auth:login:ip",
-    identifier: rateLimitIdentifier(requestHeaders),
-    ...RATE_LIMIT,
-  });
-
-  if (!ratelimit.allowed) {
-    return {
-      errorMessages: ["Muitas requisições. Tente novamente em alguns instantes."],
-    };
+  const rateLimitError = await enforceAuthRateLimit(requestHeaders, RATE_LIMIT);
+  if (rateLimitError) {
+    return rateLimitError;
   }
 
-  const data = formSchema.safeParse(Object.fromEntries(formData));
-  if (!data.success) {
-    const messages: string[] = Array.from(
-      new Set(data.error.issues.map((issue) => issue.message)),
-    );
-
-    return {
-      errorMessages: messages.length > 0
-        ? messages
-        : ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
-    };
+  const parsed = parseAuthFormData(formSchema, formData);
+  if (!parsed.success) {
+    return parsed.error;
   }
 
-  const { email, password, rememberMe } = data.data;
+  const { email, password, rememberMe } = parsed.data;
   let response: Response;
   try {
     response = await auth.api.signInEmail({
@@ -86,7 +65,5 @@ export const loginAction = async (
     };
   }
 
-  revalidatePath("/", "layout");
-  revalidatePath("/", "page");
-  redirect("/");
-}
+  return completeAuthRedirect();
+};

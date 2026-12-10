@@ -1,14 +1,13 @@
 "use server";
 
+import { completeAuthRedirect } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
 import { rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
+import { headers } from "next/headers";
 
 const RATE_LIMIT = {
   limit: 5,
-  windowInSeconds: 60
+  windowInSeconds: 60,
 } as const;
 
 export const logoutAction = async () => {
@@ -26,8 +25,6 @@ export const logoutAction = async () => {
       });
     }
   } finally {
-    revalidatePath("/", "layout");
-    revalidatePath("/", "page");
-    redirect("/");
+    completeAuthRedirect();
   }
 };

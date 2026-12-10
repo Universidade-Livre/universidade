@@ -145,3 +145,27 @@ export const buildRateLimitErrorResponse = (ratelimit: RateLimit): Response => {
     { status: 429, headers },
   );
 };
+
+export const withRateLimit = async (
+  request: Request,
+  options: {
+    namespace: string;
+    limit: number;
+    windowInSeconds: number;
+  },
+  handler: () => Promise<Response> | Response,
+): Promise<Response> => {
+  const ratelimit = await rateLimit({
+    namespace: options.namespace,
+    identifier: rateLimitIdentifier(request.headers),
+    limit: options.limit,
+    windowInSeconds: options.windowInSeconds,
+  });
+
+  if (!ratelimit.allowed) {
+    return buildRateLimitErrorResponse(ratelimit);
+  }
+
+  const response = await handler();
+  return buildRateLimitResponse(response, ratelimit);
+};
