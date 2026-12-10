@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@/lib/auth";
-import { rateLimitIdentifier, rateLimit } from "@/lib/rate-limit";
+import { auth } from "@/server/auth/auth";
+import { rateLimitIdentifier, rateLimit } from "@/server/security/rate-limit";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";

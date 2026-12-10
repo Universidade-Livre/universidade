@@ -9,8 +9,8 @@ import {
   syncUserLessonProgressModels,
   toggleUserLessonProgressModelByUserIdAndLessonId,
 } from "@/server/repositories/user-lesson-progress.repository";
-import { Subject } from "@/types/course/subject.interface";
-import { UserLessonProgress } from "@/types/user-progress/user-lesson-progress.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
+import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-progress.interface";
 
 export async function getUserProgressByUserId(userId: string): Promise<UserLessonProgress> {
   const lessons: Pick<LessonModel, "id">[] = await getLessonModelsByUserId(userId);

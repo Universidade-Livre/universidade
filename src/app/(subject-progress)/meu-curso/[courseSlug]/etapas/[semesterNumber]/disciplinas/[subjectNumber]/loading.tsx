@@ -1,4 +1,4 @@
-import SubjectProgressSkeleton from "@/components/modules/subject-progress/subject-progress-skeleton";
+import SubjectProgressSkeleton from "@/features/progress/components/subject-progress/subject-progress-skeleton";
 
 export const Loading = () => {
   return <SubjectProgressSkeleton />;

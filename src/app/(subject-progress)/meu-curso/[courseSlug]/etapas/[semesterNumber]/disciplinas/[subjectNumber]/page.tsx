@@ -1,8 +1,8 @@
-import { routes } from "@/lib/routes";
+import { routes } from "@/shared/lib/routes";
 import { getCourseBySlug } from "@/server/services/course.service";
 import { getLessonsBySubjectId } from "@/server/services/lesson.service";
-import { Course } from "@/types/course/course.interface";
-import { Lesson } from "@/types/course/lesson.interface";
+import { Course } from "@/shared/types/course/course.interface";
+import { Lesson } from "@/shared/types/course/lesson.interface";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 

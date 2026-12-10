@@ -1,5 +1,5 @@
-import { auth } from "@/lib/auth";
-import { buildRateLimitErrorResponse, buildRateLimitResponse, rateLimit, rateLimitIdentifier } from "@/lib/rate-limit";
+import { auth } from "@/server/auth/auth";
+import { buildRateLimitErrorResponse, buildRateLimitResponse, rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
 import { toNextJsHandler } from "better-auth/next-js";
 
 const RATE_LIMITS: Record<"GET" | "POST", { limit: number; windowInSeconds: number }> = {

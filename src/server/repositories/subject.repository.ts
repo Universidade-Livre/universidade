@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "@/lib/prisma";
+import { db } from "@/server/db/client";
 import { SubjectModel } from "@/server/models/subject.model";
 
 const mapSubjectRow = (

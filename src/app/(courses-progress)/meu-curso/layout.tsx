@@ -1,5 +1,5 @@
-import UserAvatar from "@/components/common/user/user-avatar";
-import { auth } from "@/lib/auth";
+import UserAvatar from "@/shared/components/common/user/user-avatar";
+import { auth } from "@/server/auth/auth";
 import { Info } from "lucide-react";
 import { headers } from "next/headers";
 import { ReactNode } from "react";

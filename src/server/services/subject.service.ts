@@ -3,7 +3,7 @@ import "server-only";
 import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
 import { getSubjectModelsByLessonIds } from "@/server/repositories/subject.repository";
 import { SubjectModel } from "@/server/models/subject.model";
-import { Subject } from "@/types/course/subject.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
 import { unstable_cache } from "next/cache";
 
 export const getSubjectsGroupedByLessonIds = unstable_cache(

@@ -1,8 +1,8 @@
 "use client";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { authClient } from "@/lib/auth-client";
-import { trpc } from "@/lib/trpc";
+import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { authClient } from "@/shared/lib/auth-client";
+import { trpc } from "@/shared/lib/trpc";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink } from "@trpc/client";
 import { ReactNode, useEffect, useRef, useState } from "react";

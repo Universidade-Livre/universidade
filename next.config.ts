@@ -1,4 +1,4 @@
-import { env } from "@/lib/env";
+import { env } from "@/shared/lib/env";
 import type { NextConfig } from "next";
 
 const buildContentSecurityPolicyHeader = (frameSources?: string[]): string => {

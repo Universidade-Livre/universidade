@@ -1,4 +1,4 @@
-import { buildRateLimitErrorResponse, buildRateLimitResponse, rateLimitIdentifier, rateLimit } from "@/lib/rate-limit";
+import { buildRateLimitErrorResponse, buildRateLimitResponse, rateLimitIdentifier, rateLimit } from "@/server/security/rate-limit";
 import { createTRPCContext } from "@/server/trpc/context";
 import { appRouter } from "@/server/trpc/routers/_app";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";

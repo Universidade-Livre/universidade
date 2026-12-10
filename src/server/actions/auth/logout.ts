@@ -1,10 +1,10 @@
 "use server";
 
-import { auth } from "@/lib/auth";
+import { auth } from "@/server/auth/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { rateLimit, rateLimitIdentifier } from "@/lib/rate-limit";
+import { rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
 
 const RATE_LIMIT = {
   limit: 5,

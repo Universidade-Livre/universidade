@@ -2,7 +2,7 @@ import "server-only";
 
 import { toSubjectBookFromModel } from "@/server/mappers/subject-book.mapper";
 import { SubjectModel } from "@/server/models/subject.model";
-import { Subject } from "@/types/course/subject.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
 
 export function toSubjectFromModel(subject: SubjectModel): Subject {
   const prerequisiteById = new Map<string, Pick<Subject, "id" | "name" | "number">>();

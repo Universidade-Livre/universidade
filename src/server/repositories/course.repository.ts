@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "@/lib/prisma";
+import { db } from "@/server/db/client";
 import { CourseModel } from "@/server/models/course.model";
 import { SubjectModel } from "@/server/models/subject.model";
 
