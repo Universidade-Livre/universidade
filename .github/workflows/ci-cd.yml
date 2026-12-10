@@ -1,12 +1,6 @@
 name: CI/CD
 
 on:
-  push:
-    branches: [master]
-    paths-ignore:
-      - "**/*.md"
-      - "scripts/**"
-      - ".env*.example"
   workflow_dispatch:
 
 concurrency:
