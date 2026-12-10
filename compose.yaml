@@ -44,7 +44,7 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ["node_modules/prisma/build/index.js", "migrate", "deploy"]
+    command: ["node_modules/.bin/prisma", "db", "update", "--yes"]
     restart: "no"
 
   nextjs:

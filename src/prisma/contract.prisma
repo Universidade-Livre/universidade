@@ -1,10 +1,4 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "postgresql"
-}
+// use prisma-8
 
 model User {
   id               String               @id
@@ -13,7 +7,7 @@ model User {
   emailVerified    Boolean              @default(false)
   image            String?
   createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @updatedAt
+  updatedAt        DateTime             @onCreate(now()) @onUpdate(now())
   accounts         Account[]
   sessions         Session[]
   lessonProgresses UserLessonProgress[]
@@ -26,7 +20,7 @@ model Session {
   expiresAt DateTime
   token     String   @unique
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @onCreate(now()) @onUpdate(now())
   ipAddress String?
   userAgent String?
   userId    String
@@ -49,7 +43,7 @@ model Account {
   scope                 String?
   password              String?
   createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
+  updatedAt             DateTime  @onCreate(now()) @onUpdate(now())
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
@@ -62,14 +56,14 @@ model Verification {
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
 
   @@index([identifier])
   @@map("verification")
 }
 
 model Course {
-  id              String     @id @default(cuid())
+  id              String     @id @onCreate(cuid(2))
   slug            String     @unique
   name            String
   alternativeName String?
@@ -79,7 +73,7 @@ model Course {
 }
 
 model Semester {
-  id       String    @id @default(cuid())
+  id       String    @id @onCreate(cuid(2))
   number   Int
   courseId String
   course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
@@ -90,7 +84,7 @@ model Semester {
 }
 
 model Subject {
-  id            String                @id @default(cuid())
+  id            String                @id @onCreate(cuid(2))
   number        Int
   name          String
   url           String
@@ -117,7 +111,7 @@ model SubjectPrerequisite {
 }
 
 model SubjectBook {
-  id        String  @id @default(cuid())
+  id        String  @id @onCreate(cuid(2))
   name      String
   url       String
   subjectId String
@@ -128,7 +122,7 @@ model SubjectBook {
 }
 
 model Lesson {
-  id              String               @id @default(cuid())
+  id              String               @id @onCreate(cuid(2))
   number          Int
   name            String
   durationSeconds Int?

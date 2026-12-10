@@ -6,7 +6,7 @@ Portal de estudos open-source inspirado na iniciativa da **Universidade Brasilei
 
 - **Frontend / Fullstack:** Next.js 16 (App Router + Turbopack), React 19, TypeScript 7, Tailwind CSS 4
 - **API & Estado:** tRPC 11, TanStack Query, Zustand
-- **Banco & Auth:** PostgreSQL 18, Prisma 7 (`@prisma/adapter-pg`), Better Auth
+- **Banco & Auth:** PostgreSQL 18, Prisma 8 (`@prisma/orm-postgres` + `pg`), Better Auth
 - **Qualidade & Testes:** Oxlint, Knip, Vitest
 - **Infra:** Node.js 24 LTS, Docker Compose (`compose.yaml` e `docker-compose.prod.yml`)
 
@@ -65,14 +65,16 @@ Existe um único arquivo de referência: [`.env.example`](.env.example).
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run setup` | Cria `.env` (se não existir), sobe Postgres, gera Prisma Client e aplica migrations |
+| `npm run setup` | Cria `.env` (se não existir), sobe Postgres, emite o contrato Prisma 8 (`contract.json`/`contract.d.ts`) e aplica o schema no banco |
 | `npm run dev` | Inicia o servidor Next.js em modo desenvolvimento |
 | `npm run check` | Executa todas as verificações: `tsc`, `oxlint`, `knip` e `vitest` |
 | `npm test` / `npm run test:watch` | Executa os testes unitários com Vitest |
 | `npm run lint` / `npm run lint:fix` | Executa o Oxlint (com opção de correção automática) |
 | `npm run build` | Gera o build de produção do Next.js |
 | `npm run db:studio` | Abre o Prisma Studio para inspecionar o banco |
-| `npm run db:reset` | Reseta o banco local e reaplica todas as migrations |
+| `npm run db:emit` | Emite `src/prisma/contract.json` e `src/prisma/contract.d.ts` a partir de `src/prisma/contract.prisma` |
+| `npm run db:update` | Aplica alterações de `src/prisma/contract.prisma` diretamente no banco local |
+| `npm run db:verify` | Verifica se o schema do banco e a assinatura do contrato estão sincronizados |
 
 ---
 

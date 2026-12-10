@@ -45,7 +45,7 @@ services:
         condition: service_healthy
     networks:
       - ubl-network
-    command: ["node_modules/prisma/build/index.js", "studio", "--port", "5555", "--browser", "none"]
+    command: ["node_modules/.bin/prisma", "studio", "--port", "5555", "--browser", "none"]
     restart: unless-stopped
 
   migrate:
@@ -66,7 +66,7 @@ services:
         condition: service_healthy
     networks:
       - ubl-network
-    command: ["node_modules/prisma/build/index.js", "migrate", "deploy"]
+    command: ["node_modules/.bin/prisma", "db", "update", "--yes"]
     restart: no
 
   postgres:

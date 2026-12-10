@@ -43,10 +43,10 @@ console.log("=== Setup Inicial — Plataforma UBL ===");
 ensureEnvFile();
 ensureDockerRunning();
 run("docker compose up -d --wait", "Subindo PostgreSQL via Docker Compose...");
-run("npx prisma generate", "Gerando Prisma Client...");
+run("npx prisma contract emit", "Emitindo contrato Prisma 8 (contract.json e contract.d.ts)...");
 run(
-  "npx prisma migrate deploy",
-  "Aplicando migrations e populando cursos/aulas iniciais...",
+  "npx prisma db update --yes",
+  "Aplicando contrato Prisma 8 no banco de dados...",
 );
 
 console.log("\n✔ Ambiente local pronto!");

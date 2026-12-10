@@ -1,13 +1,15 @@
 import "server-only";
 
 import { env } from "@/lib/env";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import type { Contract } from "@/prisma/contract.d";
+import contractJson from "@/prisma/contract.json" with { type: "json" };
+import postgres from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
 import { Pool } from "pg";
 
 const globalForPrisma = globalThis as unknown as {
-  prisma?: PrismaClient;
   pgPool?: Pool;
+  db?: ReturnType<typeof createDb>;
 };
 
 export const pgPool =
@@ -16,13 +18,13 @@ export const pgPool =
     connectionString: `postgresql://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@${env.POSTGRES_HOST}:${env.POSTGRES_PORT}/${env.POSTGRES_DB}`,
   });
 
-export const prisma =
-  globalForPrisma.prisma ||
-  new PrismaClient({
-    adapter: new PrismaPg(pgPool),
-  });
+export const contract = contractFromJson<Contract>(contractJson);
+
+const createDb = () => postgres({ contract, pg: pgPool });
+
+export const db = globalForPrisma.db || createDb();
 
 if (env.NODE_ENV !== "production") {
   globalForPrisma.pgPool = pgPool;
-  globalForPrisma.prisma = prisma;
+  globalForPrisma.db = db;
 }
