@@ -40,3 +40,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Geradas por Agent Skills
+# Pastas geradas por Agent Skills (Prisma / Vercel CLI)
+.agents/
+.claude/skills/
+.cursor/skills/
+.devin/skills/
+.prisma/skills.json
+skills-lock.json
+
