@@ -1,6 +1,6 @@
 "use client";
 
-import Error from "@/components/common/error";
+import Error from "@/shared/components/common/error";
 
 export const ErrorPage = () => {
   return (

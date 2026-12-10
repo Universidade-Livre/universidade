@@ -1,9 +1,9 @@
 import sectionIllustrationImg from "@/assets/sectionIllustration.png";
 import sectionIllustrationAltImg from "@/assets/sectionIllustrationAlt.png";
-import HomeHero from "@/components/modules/home/home-hero";
-import HomeProgress from "@/components/modules/home/home-progress";
-import { HomeSection } from "@/components/modules/home/home-section";
-import { Button } from "@/components/ui/button";
+import HomeHero from "@/features/home/components/home-hero";
+import HomeProgress from "@/features/home/components/home-progress";
+import { HomeSection } from "@/features/home/components/home-section";
+import { Button } from "@/shared/components/ui/button";
 import { ArrowRight, MessagesSquare } from "lucide-react";
 
 export const HomePage = () => {

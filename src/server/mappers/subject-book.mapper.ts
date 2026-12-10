@@ -1,7 +1,7 @@
 import "server-only";
 
 import { SubjectBookModel } from "@/server/models/subject-book.model";
-import { SubjectBook } from "@/types/course/subject-book.interface";
+import { SubjectBook } from "@/shared/types/course/subject-book.interface";
 
 export function toSubjectBookFromModel(book: SubjectBookModel): SubjectBook {
   return {

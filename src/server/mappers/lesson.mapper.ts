@@ -1,7 +1,7 @@
 import "server-only";
 
 import { LessonModel } from "@/server/models/lesson.model";
-import { Lesson } from "@/types/course/lesson.interface";
+import { Lesson } from "@/shared/types/course/lesson.interface";
 
 export function toLessonFromModel(lesson: LessonModel): Lesson {
   return {

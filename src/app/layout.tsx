@@ -1,13 +1,11 @@
 import Providers from "@/app/providers";
-import BackgroundGrid from "@/components/layout/background-grid";
-import Footer from "@/components/layout/footer";
-import Navbar from "@/components/layout/navbar/navbar";
-import { auth } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import BackgroundGrid from "@/shared/components/layout/background-grid";
+import Footer from "@/shared/components/layout/footer";
+import Navbar from "@/shared/components/layout/navbar/navbar";
+import { cn } from "@/shared/lib/utils";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Exo_2, Roboto } from "next/font/google";
-import { headers } from "next/headers";
 import { ReactNode } from "react";
 
 const exo2 = Exo_2({
@@ -27,15 +25,11 @@ export const metadata: Metadata = {
   description: "Uma plataforma sem fins lucrativos de apoio de estudantes e conhecimentos em torno de diferentes currículos de código aberto.",
 };
 
-export const Layout = async ({ children }: Readonly<{ children: ReactNode }>) => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
+export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
   return (
     <html lang="pt-BR" className={cn("dark", exo2.variable, roboto.variable)}>
       <body className="min-h-screen">
-        <Providers key={session?.user?.id}>
+        <Providers>
           <BackgroundGrid />
           <div className="relative z-10 min-h-screen flex flex-col">
             <Navbar />

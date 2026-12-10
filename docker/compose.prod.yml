@@ -1,0 +1,85 @@
+services:
+  nextjs:
+    build:
+      context: ..
+      dockerfile: docker/nextjs.Dockerfile
+    image: ghcr.io/universidade-livre/universidade:nextjs
+    init: true
+    container_name: ubl-nextjs
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-test-secret-change-when-going-to-production}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    restart: unless-stopped
+
+  studio:
+    build:
+      context: ..
+      dockerfile: docker/prisma.Dockerfile
+    image: ghcr.io/universidade-livre/universidade:prisma
+    init: true
+    container_name: ubl-studio
+    ports:
+      - "5555:5555"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/.bin/prisma", "studio", "--port", "5555", "--browser", "none"]
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/prisma.Dockerfile
+    image: ghcr.io/universidade-livre/universidade:prisma
+    init: true
+    container_name: ubl-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/.bin/prisma", "db", "update", "--yes"]
+    restart: no
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: ubl-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ubl-postgres-data:/var/lib/postgresql
+    networks:
+      - ubl-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ubl-postgres-data:
+
+networks:
+  ubl-network:
+    external: true

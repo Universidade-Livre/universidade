@@ -2,7 +2,7 @@ import "server-only";
 
 import { toSubjectBookFromModel } from "@/server/mappers/subject-book.mapper";
 import { SubjectModel } from "@/server/models/subject.model";
-import { Subject } from "@/types/course/subject.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
 
 export function toSubjectFromModel(subject: SubjectModel): Subject {
   const prerequisiteById = new Map<string, Pick<Subject, "id" | "name" | "number">>();
@@ -38,4 +38,16 @@ export function toSubjectFromModel(subject: SubjectModel): Subject {
       },
     },
   };
+}
+
+export function toSubjectsGroupedByLessonIds(
+  subjects: SubjectModel[],
+  completedLessonIds: ReadonlySet<string>,
+): Array<[lessonIds: string[], subject: Subject]> {
+  return subjects.map((subject) => [
+    subject.lessons
+      .filter((lesson) => completedLessonIds.has(lesson.id))
+      .map((lesson) => lesson.id),
+    toSubjectFromModel(subject),
+  ]);
 }

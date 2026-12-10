@@ -1,0 +1,65 @@
+# =============================================================================
+# Plataforma UBL — Docker Compose (Desenvolvimento & Teste Local Fullstack)
+# =============================================================================
+# Uso padrão (sobe apenas o PostgreSQL):
+#   docker compose up -d --wait
+#
+# Teste completo containerizado (Postgres + Prisma + Next.js):
+#   docker compose --profile full up --build
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: ubl-postgres
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_DB: ubl
+      POSTGRES_USER: ubl
+      POSTGRES_PASSWORD: ubl
+    volumes:
+      - ubl-postgres-data:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ubl -d ubl"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: docker/prisma.Dockerfile
+    init: true
+    container_name: ubl-migrate-local
+    environment:
+      DATABASE_URL: postgresql://ubl:ubl@postgres:5432/ubl
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["node_modules/.bin/prisma", "db", "update", "--yes"]
+    restart: "no"
+
+  nextjs:
+    profiles: ["full"]
+    build:
+      context: .
+      dockerfile: docker/nextjs.Dockerfile
+    init: true
+    container_name: ubl-nextjs-local
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://ubl:ubl@postgres:5432/ubl
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-test-secret-change-when-going-to-production}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ubl-postgres-data:

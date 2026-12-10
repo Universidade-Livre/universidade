@@ -32,7 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 *.env
-!*.env.*.example*
+!.env.example
 
 # vercel
 .vercel
@@ -41,5 +41,12 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# prisma
-/src/generated/prisma
+# Geradas por Agent Skills
+# Pastas geradas por Agent Skills (Prisma / Vercel CLI)
+.agents/
+.claude/skills/
+.cursor/skills/
+.devin/skills/
+.prisma/skills.json
+skills-lock.json
+

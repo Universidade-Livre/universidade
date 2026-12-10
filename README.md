@@ -1,66 +1,94 @@
 # Plataforma Cursos UBL (Universidade Brasileira Livre)
 
-Este projeto é um portal de estudos open-source voltado para o curso de **Ciência da Computação**, inspirado na iniciativa da **Universidade Brasileira Livre (UBL)**. 
+Portal de estudos open-source inspirado na iniciativa da **Universidade Brasileira Livre (UBL)**. Centraliza currículos gratuitos, permitindo visualizar a grade curricular, acompanhar progresso (offline via `localStorage` ou sincronizado em conta) e assistir às aulas diretamente pela plataforma.
 
-O objetivo é centralizar conteúdos educacionais gratuitos, permitindo que estudantes acompanhem seu progresso, visualizem a grade curricular e assistam às aulas diretamente pela plataforma, sem distrações.
+## Stack
 
-## Funcionalidades
-
-- **Grade Curricular Interativa**: Visualização das disciplinas divididas por etapas/semestres.
-- **Player de Vídeo Integrado**: Assista às aulas do YouTube diretamente na plataforma.
-- **Acompanhamento de Progresso**: Marque aulas como concluídas e visualize seu avanço no curso.
-- **Cursos Disponíveis**: Suporte inicial para Ciência da Computação e Matemática.
-
-## Tecnologias Utilizadas
-
-- React (TypeScript) e Next.js;
-
-## Instalação e Uso
-
-Siga os passos abaixo para rodar o projeto localmente:
-
-1. **Clone o repositório**
-   ```bash
-   git clone <url-do-repositorio>
-   cd UBL
-   ```
-
-2. **Instale as dependências**
-   ```bash
-   npm install
-   ```
-
-3. **Execute o servidor de desenvolvimento**
-   ```bash
-   npm run dev
-   ```
-
-4. **Acesse o projeto**
-   Abra seu navegador e acesse `http://localhost:3000` (ou a porta indicada no terminal).
-
-## 🤝 Como contribuir?
-
-Siga os passos para contribuir com o projeto:
-
-1. Faça um **Fork** do projeto.
-2. Crie uma **Branch** para sua feature (`git switch -c feature/minha-feature`).
-3. Faça suas alterações e commit (`git add . && git commit -m "Adiciona nova feature"`).
-4. Faça o **Push** para a branch (`git push origin feature/minha-feature`).
-5. Abra um **Pull Request**.
-6. Aguarde a aprovação.
-
-Leia mais em: [Guia de Contribuição Open Source](https://opensource.guide/pt/how-to-contribute/)
-
-## Lista de Tarefas (To-Do)
-
-Confira o que está planejado para o futuro do projeto:
-- Veja em [TODO.md](TODO.md).
-
-## ⚠️ Aviso Legal
-
-Este é um projeto **educacional** e **sem fins lucrativos**. O site utiliza ferramentas gratuitas de hospedagem e organiza conteúdos públicos disponíveis na internet. Nenhum conteúdo de vídeo é hospedado diretamente nos servidores deste projeto bem como seu conteúdo.
+- **Frontend / Fullstack:** Next.js 16 (App Router + Turbopack), React 19, TypeScript 7, Tailwind CSS 4
+- **API & Estado:** tRPC 11, TanStack Query, Zustand
+- **Banco & Auth:** PostgreSQL 18, Prisma 8 (`@prisma/orm-postgres` + `pg`), Better Auth
+- **Qualidade & Testes:** Oxlint, Knip, Vitest
+- **Infra:** Node.js 24 LTS, Docker Compose (`compose.yaml` + `docker/`)
 
 ---
 
-**Referências:**
-[Universidade Brasileira Livre - Ciência da Computação](https://github.com/Universidade-Livre/ciencia-da-computacao)
+## Início Rápido (Para Contribuidores)
+
+### Pré-requisitos
+- **Node.js 24+** (veja `.tool-versions`)
+- **Docker** (Docker Desktop ou Docker Engine)
+
+### Rodando em 3 comandos
+
+```bash
+# 1. Instale as dependências
+npm install
+
+# 2. Suba o banco, emita o contrato Prisma 8, aplique o schema e popule os cursos iniciais
+npm run setup
+
+# 3. Inicie a aplicação
+npm run dev
+```
+
+Acesse `http://localhost:3000`.
+
+> **Zero configuração obrigatória:** todas as variáveis de ambiente ([`.env.example`](.env.example) / [`env.ts`](src/shared/lib/env.ts)) possuem valores padrão prontos para teste local (`postgresql://ubl:ubl@localhost:5432/ubl`). Você só precisa definir `DATABASE_URL` ou `BETTER_AUTH_SECRET` quando quiser conectar um banco externo ou ir para produção.
+
+---
+
+## Estrutura do Projeto
+
+O repositório usa **Monolito Modular por Features** — veja os detalhes completos em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md):
+
+- `src/app/` — Rotas do Next.js App Router e API handlers (`/api/auth`, `/api/trpc`)
+- `src/features/` — Módulos de frontend por domínio (`auth/`, `courses/`, `home/`, `progress/`)
+- `src/server/` — Backend isolado (`db/`, `auth/`, `security/`, `repositories/`, `services/`, `trpc/`, `actions/`)
+- `src/shared/` — UI base (`components/ui`), layout, helpers (`env.ts`, `routes.ts`, `time.ts`) e tipos
+- `docker/` — Dockerfiles e Compose de produção (`nextjs.Dockerfile`, `prisma.Dockerfile`, `compose.prod.yml`)
+- `tests/unit/` — Testes unitários (Vitest)
+- `scripts/` — Setup automatizado (`setup.mjs`) e scripts de seed
+
+---
+
+## Como o Docker Funciona
+
+| Arquivo | Uso | Comando |
+| --- | --- | --- |
+| `compose.yaml` (padrão) | Desenvolvimento local (sobe apenas PostgreSQL 18 com healthcheck) | `npm run db:up` / `npm run db:down` |
+| `compose.yaml` (`--profile full`) | Teste local fullstack em containers (Postgres + Prisma + Next.js Node 24) | `npm run docker:full` / `npm run docker:full:down` |
+| `docker/compose.prod.yml` | Deploy em produção via GHCR (usado pelo workflow `ci-cd.yml`) | `docker compose -f docker/compose.prod.yml up -d` |
+
+---
+
+## Scripts Principais
+
+| Comando | O que faz |
+| --- | --- |
+| `npm run setup` | Cria `.env`, sobe Postgres, emite contrato Prisma 8, aplica schema e popula cursos iniciais |
+| `npm run dev` | Inicia o servidor Next.js em modo desenvolvimento |
+| `npm run check` | Executa as 3 validações essenciais: `oxlint`, `tsc --noEmit` e `vitest` |
+| `npm test` / `npm run test:watch` | Executa os testes unitários em `tests/unit/` |
+| `npm run lint` / `npm run lint:fix` | Executa o Oxlint (com opção de correção automática) |
+| `npm run build` | Gera o build de produção do Next.js |
+| `npm run db:emit` | Emite `src/server/db/contract.json` e `contract.d.ts` a partir de `contract.prisma` |
+| `npm run db:update` | Aplica alterações de `src/server/db/contract.prisma` no banco local |
+| `npm run db:verify` | Verifica se o banco e a assinatura do contrato estão sincronizados |
+| `npm run db:studio` | Abre o Prisma Studio para inspecionar o banco |
+
+---
+
+## Como Contribuir
+
+1. Faça um **Fork** do projeto e crie uma branch (`git switch -c feat/minha-melhoria`).
+2. Rode `npm install && npm run setup` para preparar o ambiente.
+3. Antes de abrir o PR, valide com `npm run check` (mesma checagem leve executada no CI apenas em PRs) e consulte [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md) se alterar fluxos de usuário.
+4. Use commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
+
+---
+
+## Aviso Legal
+
+Projeto **educacional** e **sem fins lucrativos**. Nenhum conteúdo de vídeo é hospedado diretamente nos servidores deste projeto.
+
+**Referências:** [Universidade Brasileira Livre - Ciência da Computação](https://github.com/Universidade-Livre/ciencia-da-computacao)

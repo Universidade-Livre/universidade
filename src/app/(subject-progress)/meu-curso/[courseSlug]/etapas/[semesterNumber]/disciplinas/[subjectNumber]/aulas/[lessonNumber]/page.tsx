@@ -1,9 +1,9 @@
-import SubjectProgress from "@/components/modules/subject-progress/subject-progress";
+import SubjectProgress from "@/features/progress/components/subject-progress/subject-progress";
 import { getCourseBySlug } from "@/server/services/course.service";
 import { getLessonsBySubjectId } from "@/server/services/lesson.service";
-import { Course } from "@/types/course/course.interface";
-import { Lesson } from "@/types/course/lesson.interface";
-import { Subject } from "@/types/course/subject.interface";
+import { Course } from "@/shared/types/course/course.interface";
+import { Lesson } from "@/shared/types/course/lesson.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 

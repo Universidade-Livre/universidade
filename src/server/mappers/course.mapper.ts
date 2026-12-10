@@ -2,7 +2,7 @@ import "server-only";
 
 import { toSemesterFromModel } from "@/server/mappers/semester.mapper";
 import { CourseModel } from "@/server/models/course.model";
-import { Course } from "@/types/course/course.interface";
+import { Course } from "@/shared/types/course/course.interface";
 
 export function toCourseFromModel(course: CourseModel): Course {
   return {
