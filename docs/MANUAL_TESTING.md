@@ -6,7 +6,7 @@ Este documento padroniza a validação manual dos fluxos críticos da plataforma
 
 ## 1. Preparação do Ambiente Local
 
-Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, gera o Prisma Client e aplica as migrations com os cursos iniciais):
+Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, emite o contrato Prisma 8, aplica o schema e popula os cursos iniciais automaticamente):
 ```bash
 npm run setup
 npm run dev
@@ -107,8 +107,5 @@ npm run build
 
 ---
 
-## 4. Encerrando o Ambiente Local
-
-```bash
-npm run db:down
-```
+## 5. Referências Relacionadas
+- Arquitetura de pastas e fronteiras: [ARCHITECTURE.md](ARCHITECTURE.md)
