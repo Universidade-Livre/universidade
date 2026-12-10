@@ -1,5 +1,5 @@
 import { getCourseBySlug } from "@/server/services/course.service";
-import { Course } from "@/types/course/course.interface";
+import { Course } from "@/shared/types/course/course.interface";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 

@@ -1,6 +1,6 @@
 import { courses } from "@/app/(courses)/grade-curricular/page";
-import CourseSelector from "@/components/modules/courses/course-selector";
-import CoursesHero from "@/components/modules/courses/courses-hero";
+import CourseSelector from "@/features/courses/components/course-selector";
+import CoursesHero from "@/features/courses/components/courses-hero";
 import { ReactNode } from "react";
 
 export const Layout = async ({ children }: { children: ReactNode }) => {

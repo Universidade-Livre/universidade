@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "@/lib/prisma";
+import { db } from "@/server/db/client";
 import { UserLessonProgressModel } from "@/server/models/user-lesson-progress.model";
 import { and } from "@prisma/orm-postgres/orm-client";
 

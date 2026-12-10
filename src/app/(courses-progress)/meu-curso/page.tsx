@@ -1,4 +1,4 @@
-import CourseProgressSelector from "@/components/modules/courses-progress/course-progress-selector";
+import CourseProgressSelector from "@/features/progress/components/courses-progress/course-progress-selector";
 import { Binary, Calculator } from "lucide-react";
 
 export const courses = [

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "@/lib/prisma";
+import { db } from "@/server/db/client";
 import { LessonModel } from "@/server/models/lesson.model";
 
 export async function getLessonModelsBySubjectId(subjectId: string): Promise<LessonModel[]> {

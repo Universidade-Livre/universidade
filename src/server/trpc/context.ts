@@ -1,6 +1,6 @@
 import "server-only";
 
-import { auth } from "@/lib/auth";
+import { auth } from "@/server/auth/auth";
 import { headers } from "next/headers";
 
 export async function createTRPCContext() {

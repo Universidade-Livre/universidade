@@ -1,8 +1,8 @@
 import "server-only";
 
-import { db } from "@/lib/prisma";
+import { db } from "@/server/db/client";
 import { CourseModel } from "@/server/models/course.model";
-import { SubjectModel } from "@/server/models/subject.model";
+import { normalizeSubjectRow } from "@/server/repositories/subject.repository";
 
 export async function getCourseModelBySlug(courseSlug: string): Promise<CourseModel | null> {
   const course = await db.orm.public.Course
@@ -15,7 +15,9 @@ export async function getCourseModelBySlug(courseSlug: string): Promise<CourseMo
           subject
             .orderBy((s) => s.number.asc())
             .include("books")
-            .include("lessons", (lesson) => lesson.select("id", "durationSeconds"))
+            .include("lessons", (lesson) =>
+              lesson.select("id", "durationSeconds").orderBy((l) => l.number.asc()),
+            )
             .include("semester", (sem) =>
               sem
                 .select("id", "number")
@@ -41,22 +43,7 @@ export async function getCourseModelBySlug(courseSlug: string): Promise<CourseMo
         name: course.name,
         alternativeName: course.alternativeName,
       },
-      subjects: semester.subjects.map((subject): SubjectModel => {
-        if (!subject.semester?.course) {
-          throw new Error(`Subject ${subject.id} is missing semester/course relation.`);
-        }
-        return {
-          ...subject,
-          semester: {
-            id: subject.semester.id,
-            number: subject.semester.number,
-            course: subject.semester.course,
-          },
-          dependents: subject.dependents.flatMap((dep) =>
-            dep.prerequisite ? [{ prerequisite: dep.prerequisite }] : [],
-          ),
-        };
-      }),
+      subjects: semester.subjects.map(normalizeSubjectRow),
     })),
   };
 }

@@ -6,7 +6,7 @@ Este documento padroniza a validação manual dos fluxos críticos da plataforma
 
 ## 1. Preparação do Ambiente Local
 
-Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, gera o Prisma Client e aplica as migrations com os cursos iniciais):
+Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, emite o contrato Prisma 8, aplica o schema e popula os cursos iniciais automaticamente):
 ```bash
 npm run setup
 npm run dev
@@ -16,16 +16,11 @@ Acesse `http://localhost:3000`.
 
 ---
 
-## 2. Verificação Estática e Testes Unitários (Antes do QA Manual)
+## 2. Verificação Rápida (Antes do QA Manual)
 
-Execute o pacote completo de checks (`tsc --noEmit`, `oxlint`, `knip` e `vitest`):
+Execute o pacote enxuto de validação (`oxlint`, `tsc --noEmit` e `vitest`):
 ```bash
 npm run check
-```
-
-Para validar o build de produção do Next.js:
-```bash
-npm run build
 ```
 
 ---
@@ -107,8 +102,5 @@ npm run build
 
 ---
 
-## 4. Encerrando o Ambiente Local
-
-```bash
-npm run db:down
-```
+## 5. Referências Relacionadas
+- Arquitetura de pastas e fronteiras: [ARCHITECTURE.md](ARCHITECTURE.md)

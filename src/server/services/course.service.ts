@@ -3,7 +3,7 @@ import "server-only";
 import { toCourseFromModel } from "@/server/mappers/course.mapper";
 import { CourseModel } from "@/server/models/course.model";
 import { getCourseModelBySlug } from "@/server/repositories/course.repository";
-import { Course } from "@/types/course/course.interface";
+import { Course } from "@/shared/types/course/course.interface";
 import { unstable_cache } from "next/cache";
 
 export const getCourseBySlug = unstable_cache(

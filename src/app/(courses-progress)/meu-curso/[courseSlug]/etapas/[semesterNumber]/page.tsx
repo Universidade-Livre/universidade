@@ -1,7 +1,7 @@
-import CourseProgress from "@/components/modules/courses-progress/course-progress/course-progress";
+import CourseProgress from "@/features/progress/components/courses-progress/course-progress/course-progress";
 import { getCourseBySlug } from "@/server/services/course.service";
-import { Course } from "@/types/course/course.interface";
-import { Semester } from "@/types/course/semester.interface";
+import { Course } from "@/shared/types/course/course.interface";
+import { Semester } from "@/shared/types/course/semester.interface";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 

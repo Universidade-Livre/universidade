@@ -11,7 +11,7 @@ const connection =
 export default definePrismaConfig({
   orm: ormConfig({
     contract: {
-      path: "./src/prisma/contract.prisma",
+      path: "./src/server/db/contract.prisma",
       requiredCapabilities: [...postgres18, ...postgresDriver],
     },
     ...(connection ? { db: { connection } } : {}),

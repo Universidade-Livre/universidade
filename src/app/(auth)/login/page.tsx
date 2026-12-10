@@ -1,8 +1,8 @@
-import { LoginForm } from "@/components/modules/auth/forms/login/login-form";
-import { AuthCard } from "@/components/modules/auth/auth-card";
-import { AuthFooter } from "@/components/modules/auth/auth-footer";
-import { AuthHighlight } from "@/components/modules/auth/auth-highlight";
-import { AuthHighlightContent } from "@/components/modules/auth/auth-highlight-content";
+import { LoginForm } from "@/features/auth/components/forms/login/login-form";
+import { AuthCard } from "@/features/auth/components/auth-card";
+import { AuthFooter } from "@/features/auth/components/auth-footer";
+import { AuthHighlight } from "@/features/auth/components/auth-highlight";
+import { AuthHighlightContent } from "@/features/auth/components/auth-highlight-content";
 import { BookOpenCheck } from "lucide-react";
 
 const highlightItems = [

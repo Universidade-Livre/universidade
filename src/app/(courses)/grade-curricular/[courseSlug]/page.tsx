@@ -1,6 +1,6 @@
-import Course from "@/components/modules/courses/course/course";
+import Course from "@/features/courses/components/course/course";
 import { getCourseBySlug } from "@/server/services/course.service";
-import { Course as CourseType } from "@/types/course/course.interface";
+import { Course as CourseType } from "@/shared/types/course/course.interface";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 

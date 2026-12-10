@@ -18,21 +18,21 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       tag: prisma
-      dockerfile: Dockerfile.prisma
+      dockerfile: docker/prisma.Dockerfile
       paths: |
         changes:
           - .github/workflows/**
-          - src/prisma/**
+          - src/server/db/**
           - prisma.config.ts
           - package.json
           - package-lock.json
-          - Dockerfile.prisma
+          - docker/prisma.Dockerfile
 
   build-nextjs:
     uses: ./.github/workflows/build.yml
     with:
       tag: nextjs
-      dockerfile: Dockerfile.nextjs
+      dockerfile: docker/nextjs.Dockerfile
 
   postbuild:
     needs: [build-prisma, build-nextjs]
@@ -93,6 +93,6 @@ jobs:
               --retry-all-errors \
               -H "Authorization: Bearer $GITHUB_TOKEN" \
               -H "Accept: application/vnd.github.raw" \
-              "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/$SHA/docker-compose.prod.yml" \
+              "https://raw.githubusercontent.com/$REPO_OWNER/$REPO_NAME/$SHA/docker/compose.prod.yml" \
             | docker compose -p ubl -f - up -d --pull always
             docker image prune -af

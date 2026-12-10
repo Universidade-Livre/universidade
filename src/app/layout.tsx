@@ -1,8 +1,8 @@
 import Providers from "@/app/providers";
-import BackgroundGrid from "@/components/layout/background-grid";
-import Footer from "@/components/layout/footer";
-import Navbar from "@/components/layout/navbar/navbar";
-import { cn } from "@/lib/utils";
+import BackgroundGrid from "@/shared/components/layout/background-grid";
+import Footer from "@/shared/components/layout/footer";
+import Navbar from "@/shared/components/layout/navbar/navbar";
+import { cn } from "@/shared/lib/utils";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Exo_2, Roboto } from "next/font/google";

@@ -1,10 +1,9 @@
-import { env } from "@/lib/env";
 import type { NextConfig } from "next";
 
 const buildContentSecurityPolicyHeader = (frameSources?: string[]): string => {
   return `
       default-src 'self';
-      script-src 'self' 'unsafe-inline'${env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""};
+      script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""};
       style-src 'self' 'unsafe-inline';
       img-src 'self' blob: data:;
       font-src 'self';

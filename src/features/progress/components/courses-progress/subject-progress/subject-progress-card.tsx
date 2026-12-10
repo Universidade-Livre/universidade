@@ -1,0 +1,128 @@
+import { Card } from "@/shared/components/ui/card";
+import { Progress } from "@/shared/components/ui/progress";
+import { routes } from "@/shared/lib/routes";
+import { cn } from "@/shared/lib/utils";
+import { Subject } from "@/shared/types/course/subject.interface";
+import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
+import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
+import Link from "next/link";
+
+interface SubjectProgressCardProps {
+  subject: Subject;
+  subjectProgress: UserSubjectLessonProgress;
+}
+
+const getProgressTheme = (progress: number) => {
+  if (progress === 100) {
+    return {
+      color: "text-emerald-300",
+      iconColor: "text-emerald-400",
+      background: "bg-linear-to-r from-emerald-900/10 to-emerald-700/35",
+      icon: CheckCircle2,
+    };
+  }
+
+  if (progress > 0) {
+    return {
+      color: "text-blue-100/85",
+      iconColor: "text-amber-500",
+      background: "bg-linear-to-r from-blue-950/35 to-blue-900/40",
+      icon: CheckCircle2,
+    };
+  }
+
+  return {
+    color: "text-zinc-300",
+    iconColor: "text-zinc-300",
+    background: "bg-zinc-900/70",
+    icon: Circle,
+  };
+};
+
+export const SubjectProgressCard = ({
+  subject,
+  subjectProgress,
+}: SubjectProgressCardProps) => {
+  const theme = getProgressTheme(subjectProgress.percentage);
+
+  return (
+    <Link
+      href={routes.myCourseSubject(
+        subject.info.course.slug,
+        subject.info.semester.number,
+        subject.number,
+      )}
+      className="group block"
+    >
+      <Card
+        className={cn(
+          "flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 transition-all duration-300 ease-out hover:bg-zinc-800/75 hover:translate-x-1 hover:shadow-lg p-4 sm:p-6",
+          theme.background,
+        )}
+      >
+        <div className="relative shrink-0">
+          <div className="flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-lg border border-zinc-600/70 bg-zinc-900/80 shadow-inner text-2xl sm:text-3xl font-semibold leading-none tracking-tight text-zinc-200">
+            {subject.name.substring(0, 2).toUpperCase()}
+          </div>
+          <div className="absolute -bottom-1 -right-1 rounded-full border border-zinc-600/70 bg-zinc-900 p-0.5">
+            <theme.icon className={theme.iconColor} />
+          </div>
+        </div>
+
+        <div className="flex-1 min-w-0 space-y-2 w-full">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <h3 className="text-base sm:text-lg font-medium text-zinc-200 group-hover:text-white truncate pr-4">
+              {subject.name}
+            </h3>
+            <div
+              className={cn(
+                "hidden sm:flex items-center gap-2 text-xs font-medium transition-colors border rounded-full px-3 py-1 cursor-pointer",
+                subjectProgress.percentage === 100
+                  ? "border-emerald-300/40 bg-emerald-500/10 text-emerald-100/90"
+                  : subjectProgress.percentage > 0
+                    ? "border-blue-400/35 bg-blue-950/30 text-blue-200/85"
+                    : "border-zinc-500/40 bg-zinc-800/30 text-zinc-300/90",
+              )}
+            >
+              {subjectProgress.percentage === 100
+                ? "Revisar"
+                : subjectProgress.percentage > 0
+                  ? "Continuar"
+                  : "Iniciar"}
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </div>
+          </div>
+
+          <div className="space-y-1.5 text-xs">
+            <div className="flex items-center justify-between text-zinc-300">
+              <span>
+                {subjectProgress.percentage === 100
+                  ? "Concluído"
+                  : subjectProgress.percentage > 0
+                    ? "Progresso"
+                    : "Comece a assistir"}
+              </span>
+              <span className={theme.color}>
+                {`${subjectProgress.percentage}%`}
+              </span>
+            </div>
+
+            {subjectProgress.percentage > 0 ? (
+              <div className="h-1.5 w-full overflow-hidden rounded-full border border-zinc-600/60 bg-zinc-900/80">
+                <div className="h-full w-full">
+                  <Progress value={subjectProgress.percentage} />
+                </div>
+              </div>
+            ) : null}
+
+            <div className="pt-0.5 text-xs text-zinc-400">
+              {`${subjectProgress.completed} de ${subjectProgress.total} aulas concluídas`}
+            </div>
+          </div>
+        </div>
+      </Card>
+    </Link>
+  );
+};
+
+export default SubjectProgressCard;

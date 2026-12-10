@@ -1,6 +1,6 @@
 import "server-only";
 
-import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
+import { toSubjectsGroupedByLessonIds } from "@/server/mappers/subject.mapper";
 import { toUserLessonProgressFromLessonModels } from "@/server/mappers/user-lesson-progress.mapper";
 import { LessonModel } from "@/server/models/lesson.model";
 import { getLessonModelsByUserId } from "@/server/repositories/lesson.repository";
@@ -9,8 +9,8 @@ import {
   syncUserLessonProgressModels,
   toggleUserLessonProgressModelByUserIdAndLessonId,
 } from "@/server/repositories/user-lesson-progress.repository";
-import { Subject } from "@/types/course/subject.interface";
-import { UserLessonProgress } from "@/types/user-progress/user-lesson-progress.interface";
+import { Subject } from "@/shared/types/course/subject.interface";
+import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-progress.interface";
 
 export async function getUserProgressByUserId(userId: string): Promise<UserLessonProgress> {
   const lessons: Pick<LessonModel, "id">[] = await getLessonModelsByUserId(userId);
@@ -29,14 +29,10 @@ export async function getSubjectsGroupedByUserId(
     return [];
   }
 
-  const completedLessonIds = new Set(completedLessons.map((lesson) => lesson.id));
-
-  return subjects.map((subject) => [
-    subject.lessons
-      .filter((lesson) => completedLessonIds.has(lesson.id))
-      .map((lesson) => lesson.id),
-    toSubjectFromModel(subject),
-  ]);
+  return toSubjectsGroupedByLessonIds(
+    subjects,
+    new Set(completedLessons.map((lesson) => lesson.id)),
+  );
 }
 
 export async function toggleLessonProgressByUserIdAndLessonId(
