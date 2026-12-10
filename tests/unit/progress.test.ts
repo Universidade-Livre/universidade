@@ -3,6 +3,7 @@ import {
   calculateProgressPercentage,
   computeSubjectProgressFromLessons,
   sortGroupedSubjects,
+  toggleLessonIdInList,
   UserSubjectLessonProgressOrder,
 } from "@/features/progress/lib/progress";
 import { Subject } from "@/shared/types/course/subject.interface";
@@ -36,6 +37,13 @@ const makeSubject = (overrides: {
 });
 
 describe("progress domain helpers", () => {
+  it("toggles lesson IDs cleanly without mutating the source array", () => {
+    const initial = ["l1", "l2"];
+    expect(toggleLessonIdInList(initial, "l3")).toEqual(["l1", "l2", "l3"]);
+    expect(toggleLessonIdInList(initial, "l1")).toEqual(["l2"]);
+    expect(initial).toEqual(["l1", "l2"]);
+  });
+
   it("calculates percentages safely and clamps out-of-range values", () => {
     expect(calculateProgressPercentage(0, 0)).toBe(0);
     expect(calculateProgressPercentage(0, 10)).toBe(0);
