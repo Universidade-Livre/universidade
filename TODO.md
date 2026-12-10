@@ -1,14 +1,15 @@
-## Páginas
+# Roadmap — Plataforma UBL
 
-### Estilização de Páginas
-- [X] Página de Visualização do Curso (por ID) — otimizar design e usabilidade para diferentes cursos
+## Concluído
+- [x] Banco de dados PostgreSQL + Prisma (`Course`, `Semester`, `Subject`, `SubjectPrerequisite`, `SubjectBook`, `Lesson`, `UserLessonProgress`)
+- [x] Sistema de Autenticação (`Better Auth` com login, cadastro, logout e rate limiting)
+- [x] Persistência de progresso no DB + fallback offline em `localStorage` com sincronização automática ao autenticar
+- [x] Página de Visualização do Curso (`/grade-curricular/[courseSlug]`) com grafo interativo de pré-requisitos
+- [x] Cursos iniciais disponíveis: Ciência da Computação e Matemática
 
-## Components
-- [ ] MeuCurso/Estatísticas do Usuário
-- [X] MeuCurso/Visualização Curso Matemática
-
-# Backend
-- [ ] Criar Banco de Dados
-  - [ ] Mover dados do LocalStorage para DB    
-## Features
-- [ ] Sistema de Login
+## Próximos Passos
+- [ ] **Painel de Estatísticas do Estudante**: horas estudadas (`durationSeconds`), progresso geral por curso e etapa
+- [ ] **Fluxo Contínuo no Player**: botões de Aula Anterior / Próxima Aula e "Concluir e avançar"
+- [ ] **Busca Global (`Ctrl+K`)**: pesquisa rápida de disciplinas, livros e aulas
+- [ ] **Recuperação de Senha e Verificação de Email**: fluxo completo usando a tabela `Verification`
+- [ ] **Observabilidade**: endpoint `/api/health` e healthcheck no container `nextjs` em produção

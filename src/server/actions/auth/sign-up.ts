@@ -26,16 +26,17 @@ const formSchema = z
       .min(MIN_NAME_LENGTH, { message: `O nome deve ter pelo menos ${MIN_NAME_LENGTH} caracteres.` })
       .max(MAX_NAME_LENGTH, { message: `O nome deve ter no máximo ${MAX_NAME_LENGTH} caracteres.` }),
     email: z
-      .email({ message: "Email inválido." })
-      .max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` }),
-    password: z
       .string()
       .trim()
+      .toLowerCase()
+      .pipe(z.email({ message: "Email inválido." }))
+      .pipe(z.string().max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` })),
+    password: z
+      .string()
       .min(MIN_PASSWORD_LENGTH, { message: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` })
       .max(MAX_PASSWORD_LENGTH, { message: `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.` }),
     confirmPassword: z
       .string()
-      .trim()
       .min(MIN_PASSWORD_LENGTH, { message: `A confirmação de senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` })
       .max(MAX_PASSWORD_LENGTH, { message: `A confirmação de senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.` }),
   })
@@ -75,11 +76,18 @@ export const signUpAction = async (
   }
 
   const { name, email, password } = data.data;
-  const response = await auth.api.signUpEmail({
-    body: { name, email, password },
-    headers: requestHeaders,
-    asResponse: true,
-  });
+  let response: Response;
+  try {
+    response = await auth.api.signUpEmail({
+      body: { name, email, password },
+      headers: requestHeaders,
+      asResponse: true,
+    });
+  } catch {
+    return {
+      errorMessages: ["Ocorreu um erro inesperado ao cadastrar sua conta. Tente novamente mais tarde."],
+    };
+  }
 
   if (response.status === 422) {
     return {

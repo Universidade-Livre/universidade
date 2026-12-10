@@ -12,6 +12,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { routes } from "@/lib/routes";
 import { Subject } from "@/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/types/user-progress/user-subject-lesson-progress.interface";
 import Link from "next/link";
@@ -60,7 +61,11 @@ export const HomeProgressItem = ({ subject, subjectProgress }: HomeProgressItemP
           className="w-full h-10 bg-zinc-200 text-zinc-900 hover:bg-zinc-300"
         >
           <Link
-            href={`/meu-curso/${subject.info.course.slug}/etapas/${subject.info.semester.number}/disciplinas/${subject.number}`}
+            href={routes.myCourseSubject(
+              subject.info.course.slug,
+              subject.info.semester.number,
+              subject.number,
+            )}
           >
             Retomar
           </Link>

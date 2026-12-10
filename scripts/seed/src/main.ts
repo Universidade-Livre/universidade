@@ -1,6 +1,6 @@
 import courseCC from "@/data/courseCC";
 import courseMath from "@/data/courseMath";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import CourseService from "@/services/course.service";
 import YoutubeService from "@/services/youtube.service";
 
@@ -17,7 +17,7 @@ async function main() {
       await courseService.create(course);
     }
   } finally {
-    await prisma.$disconnect();
+    await db.close();
   }
 }
 

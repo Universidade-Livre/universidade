@@ -1,3 +1,5 @@
+"use client";
+
 import UserAvatar from "@/components/common/user/user-avatar";
 import {
   DropdownMenu,
@@ -7,30 +9,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { auth } from "@/lib/auth";
+import { Skeleton } from "@/components/ui/skeleton";
+import { authClient } from "@/lib/auth-client";
+import { routes } from "@/lib/routes";
 import { logoutAction } from "@/server/actions/auth/logout";
 import { ChevronDown, CircleUserRound, LogOut } from "lucide-react";
-import { headers } from "next/headers";
 import Link from "next/link";
 
-export const NavbarAccount = async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+export const NavbarAccount = () => {
+  const { data: session, isPending } = authClient.useSession();
+
+  if (isPending) {
+    return <Skeleton className="h-8 w-28 rounded-full bg-zinc-800" />;
+  }
 
   const user = session?.user ?? null;
-  const isAuthenticated: boolean = Boolean(user);
-  if (!isAuthenticated) {
+  if (!user) {
     return (
       <div className="flex items-center gap-2">
         <Link
-          href="/sign-up"
+          href={routes.signUp()}
           className="hidden text-sm text-zinc-300 transition hover:text-zinc-100 sm:inline-flex"
         >
           Criar conta
         </Link>
         <Link
-          href="/login"
+          href={routes.login()}
           className="inline-flex items-center gap-2 rounded-full border border-blue-400/60 bg-blue-400/10 px-3.5 py-1.5 text-sm font-medium text-blue-400 transition hover:bg-blue-400/20"
         >
           <CircleUserRound className="h-4 w-4" />
@@ -40,13 +44,13 @@ export const NavbarAccount = async () => {
     );
   }
 
-  const name: string = user?.name?.trim() || "Estudante";
-  const email: string = user?.email?.trim() || "";
+  const name: string = user.name?.trim() || "Estudante";
+  const email: string = user.email?.trim() || "";
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="flex cursor-pointer items-center gap-1.5">
-          <UserAvatar src={user?.image ?? undefined} alt={name} />
+          <UserAvatar src={user.image ?? undefined} alt={name} />
           <ChevronDown className="text-zinc-400 w-4 h-4" />
         </button>
       </DropdownMenuTrigger>

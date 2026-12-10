@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/prisma";
 import type { Course as CourseData } from "@/types/course.interface";
 import type { Lesson as LessonData } from "@/types/lesson.interface";
 import type { Semester as SemesterData } from "@/types/semester.interface";
@@ -11,34 +11,51 @@ export default class LessonRepository {
     subjectData: SubjectData,
     lessonsData: LessonData[],
   ): Promise<void> {
-    const subjectModel = await prisma.subject.findFirst({
-      where: {
-        number: subjectData.number,
-        semester: {
-          number: semesterData.number,
-          course: {
-            slug: courseData.slug,
-          },
-        },
-      },
-      select: {
-        id: true,
-      },
-    });
+    const course = await db.orm.public.Course
+      .where({ slug: courseData.slug })
+      .include("semesters", (semester) =>
+        semester
+          .where({ number: semesterData.number })
+          .select("id")
+          .include("subjects", (subject) =>
+            subject.where({ number: subjectData.number }).select("id"),
+          ),
+      )
+      .select("id")
+      .first();
 
+    const subjectModel = course?.semesters[0]?.subjects[0];
     if (!subjectModel) {
-      throw new Error(`Disciplina não encontrada: Curso ${courseData.slug}, Etapa ${semesterData.number}, Disciplina ${subjectData.number}`);
+      throw new Error(
+        `Disciplina não encontrada: Curso ${courseData.slug}, Etapa ${semesterData.number}, Disciplina ${subjectData.number}`,
+      );
     }
 
-    await prisma.lesson.createMany({
-      data: lessonsData.map((lessonData) => ({
+    if (lessonsData.length === 0) {
+      return;
+    }
+
+    const existingLessons = await db.orm.public.Lesson
+      .where({ subjectId: subjectModel.id })
+      .select("number")
+      .all();
+
+    const existingNumbers = new Set(existingLessons.map((lesson) => lesson.number));
+    const missingRows = lessonsData
+      .filter((lessonData) => !existingNumbers.has(lessonData.number))
+      .map((lessonData) => ({
+        id: crypto.randomUUID(),
         number: lessonData.number,
         name: lessonData.name,
         durationSeconds: lessonData.durationSeconds ?? null,
         embedUrl: lessonData.embedUrl,
         subjectId: subjectModel.id,
-      })),
-      skipDuplicates: true,
-    });
+      }));
+
+    if (missingRows.length === 0) {
+      return;
+    }
+
+    await db.execute(db.sql.public.lesson.insert(missingRows).build());
   }
 }

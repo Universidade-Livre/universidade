@@ -22,7 +22,7 @@ jobs:
       paths: |
         changes:
           - .github/workflows/**
-          - prisma/**
+          - src/prisma/**
           - prisma.config.ts
           - package.json
           - package-lock.json

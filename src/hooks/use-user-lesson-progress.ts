@@ -4,22 +4,56 @@ import { authClient } from "@/lib/auth-client";
 import { trpc } from "@/lib/trpc";
 import useUserLessonProgressStore from "@/stores/user-lesson-progress-store";
 import { UserLessonProgress } from "@/types/user-progress/user-lesson-progress.interface";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 export const useUserLessonProgress = () => {
-  const { data: session, isPending, refetch } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const isAuthenticated: boolean = !!session?.user?.id;
+  const hasAttemptedSyncRef = useRef(false);
 
-  useEffect(() => {
-    void refetch();
-  }, [refetch]);
+  const [localProgress, localToggleUserLessonProgress, clearLocalProgress] =
+    useUserLessonProgressStore(
+      useShallow((state) => [
+        state.progress,
+        state.toggleUserLessonProgress,
+        state.clearProgress,
+      ]),
+    );
 
   const { data: serverProgress, isLoading, isError } = trpc.userLessonProgress.get.useQuery(undefined, {
     enabled: !isPending && isAuthenticated,
   });
 
   const trpcUtils = trpc.useUtils();
+  const syncLessonsMutation = trpc.userLessonProgress.syncLessons.useMutation({
+    onSuccess: () => {
+      clearLocalProgress();
+      void trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.getGroupedSubjects.invalidate();
+    },
+    onError: () => {
+      hasAttemptedSyncRef.current = false;
+    },
+  });
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      hasAttemptedSyncRef.current = false;
+      return;
+    }
+
+    if (
+      !isPending &&
+      localProgress.lessons.length > 0 &&
+      !hasAttemptedSyncRef.current &&
+      !syncLessonsMutation.isPending
+    ) {
+      hasAttemptedSyncRef.current = true;
+      syncLessonsMutation.mutate({ lessonIds: localProgress.lessons });
+    }
+  }, [isAuthenticated, isPending, localProgress.lessons, syncLessonsMutation]);
+
   const serverToggleUserLessonProgress = trpc.userLessonProgress.toggleLessonProgress.useMutation({
     onMutate: async ({ lessonId }) => {
       await trpcUtils.userLessonProgress.get.cancel();
@@ -42,16 +76,10 @@ export const useUserLessonProgress = () => {
       trpcUtils.userLessonProgress.get.setData(undefined, context?.previousData);
     },
     onSettled: () => {
-      trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.get.invalidate();
+      void trpcUtils.userLessonProgress.getGroupedSubjects.invalidate();
     },
   });
-
-  const [localProgress, localToggleUserLessonProgress] = useUserLessonProgressStore(
-    useShallow((state) => [
-      state.progress,
-      state.toggleUserLessonProgress
-    ]),
-  );
 
   return {
     progress: isAuthenticated
@@ -60,7 +88,7 @@ export const useUserLessonProgress = () => {
     toggleUserLessonProgress: async (lessonId: string) => isAuthenticated
       ? await serverToggleUserLessonProgress.mutateAsync({ lessonId })
       : localToggleUserLessonProgress(lessonId),
-    isLoading: isPending || (isAuthenticated && isLoading),
+    isLoading: isPending || (isAuthenticated && (isLoading || syncLessonsMutation.isPending)),
     isError: isAuthenticated && isError,
   };
 };

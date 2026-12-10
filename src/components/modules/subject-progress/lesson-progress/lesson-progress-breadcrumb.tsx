@@ -6,6 +6,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { routes } from "@/lib/routes";
 import { Lesson } from "@/types/course/lesson.interface";
 import { ChevronRight, HomeIcon } from "lucide-react";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export const LessonProgressBreadcrumb = ({ lesson }: LessonProgressBreadcrumbPro
       <BreadcrumbList className="min-w-0 flex-nowrap text-sm text-zinc-400">
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href="/" className="hover:text-zinc-200">
+            <Link href={routes.home()} className="hover:text-zinc-200">
               <HomeIcon size={14} />
             </Link>
           </BreadcrumbLink>
@@ -32,7 +33,13 @@ export const LessonProgressBreadcrumb = ({ lesson }: LessonProgressBreadcrumbPro
 
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
-            <Link href="../../.." className="hover:text-zinc-200">
+            <Link
+              href={routes.myCourseSemester(
+                lesson.info.course.slug,
+                lesson.info.semester.number,
+              )}
+              className="hover:text-zinc-200"
+            >
               {lesson.info.course.name}
             </Link>
           </BreadcrumbLink>
@@ -44,7 +51,14 @@ export const LessonProgressBreadcrumb = ({ lesson }: LessonProgressBreadcrumbPro
 
         <BreadcrumbItem className="min-w-0">
           <BreadcrumbLink asChild>
-            <Link href=".." className="block truncate hover:text-zinc-200">
+            <Link
+              href={routes.myCourseSubject(
+                lesson.info.course.slug,
+                lesson.info.semester.number,
+                lesson.info.subject.number,
+              )}
+              className="block truncate hover:text-zinc-200"
+            >
               {lesson.info.subject.name}
             </Link>
           </BreadcrumbLink>

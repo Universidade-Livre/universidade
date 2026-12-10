@@ -13,6 +13,7 @@ const progressSchema: z.ZodType<UserLessonProgress> = z.object({
 interface UserLessonProgressStore {
   progress: UserLessonProgress;
   toggleUserLessonProgress: (lessonId: string) => void;
+  clearProgress: () => void;
 }
 
 export const useUserLessonProgressStore = create<UserLessonProgressStore>()(
@@ -25,6 +26,11 @@ export const useUserLessonProgressStore = create<UserLessonProgressStore>()(
           state.progress.lessons = lessons.includes(lessonId)
             ? lessons.filter((id) => id !== lessonId)
             : [...lessons, lessonId];
+        });
+      },
+      clearProgress: () => {
+        set((state) => {
+          state.progress = { lessons: [] };
         });
       },
     })),

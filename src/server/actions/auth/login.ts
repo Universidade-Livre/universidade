@@ -18,11 +18,13 @@ const MAX_PASSWORD_LENGTH: number = 128;
 
 const formSchema = z.object({
   email: z
-    .email({ message: "Email inválido." })
-    .max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` }),
-  password: z
     .string()
     .trim()
+    .toLowerCase()
+    .pipe(z.email({ message: "Email inválido." }))
+    .pipe(z.string().max(MAX_EMAIL_LENGTH, { message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.` })),
+  password: z
+    .string()
     .min(MIN_PASSWORD_LENGTH, { message: `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.` })
     .max(MAX_PASSWORD_LENGTH, { message: `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.` }),
   rememberMe: z.preprocess((value) => value === "true", z.boolean()),
@@ -59,11 +61,18 @@ export const loginAction = async (
   }
 
   const { email, password, rememberMe } = data.data;
-  const response = await auth.api.signInEmail({
-    body: { email, password, rememberMe },
-    headers: requestHeaders,
-    asResponse: true,
-  });
+  let response: Response;
+  try {
+    response = await auth.api.signInEmail({
+      body: { email, password, rememberMe },
+      headers: requestHeaders,
+      asResponse: true,
+    });
+  } catch {
+    return {
+      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
+    };
+  }
 
   if (response.status === 401) {
     return {
