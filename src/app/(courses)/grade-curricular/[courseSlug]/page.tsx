@@ -1,14 +1,46 @@
-import Course from "@/features/courses/components/course/course";
+import type { Metadata } from "next";
+import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
 import { getCourseBySlug } from "@/server/services/course.service";
 import { Course as CourseType } from "@/shared/types/course/course.interface";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const paramsSchema = z.object({
   courseSlug: z.string().min(1),
 });
 
-export const CoursePage = async ({ params: rawParams }: { params: Promise<z.input<typeof paramsSchema>> }) => {
+export const generateMetadata = async ({
+  params: rawParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+}): Promise<Metadata> => {
+  const params = paramsSchema.safeParse(await rawParams);
+  if (!params.success) {
+    return {
+      title: "Grade Curricular | Universidade Brasileira Livre",
+    };
+  }
+
+  const course = await getCourseBySlug(params.data.courseSlug);
+  if (!course) {
+    return {
+      title: "Grade Curricular | Universidade Brasileira Livre",
+    };
+  }
+
+  return {
+    title: `${course.name} | Grade Curricular | Universidade Brasileira Livre`,
+    description: `Explore as etapas, disciplinas, carga horária e pré-requisitos de ${course.name}.`,
+  };
+};
+
+export const CoursePage = async ({
+  params: rawParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+}) => {
   const params = paramsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -20,7 +52,13 @@ export const CoursePage = async ({ params: rawParams }: { params: Promise<z.inpu
     notFound();
   }
 
-  return <Course course={course} />;
+  return (
+    <CoursesOverview
+      courses={[course]}
+      headingLevel="h2"
+      singleCourseMode
+    />
+  );
 };
 
 export default CoursePage;

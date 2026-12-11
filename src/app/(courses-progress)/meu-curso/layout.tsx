@@ -56,9 +56,9 @@ export const Layout = async ({ children }: { children: ReactNode }) => {
           </div>
         </div>
       </header>
-      <main className="flex min-h-0 w-full flex-1 items-center justify-center">
+      <div className="flex min-h-0 w-full flex-1 flex-col items-stretch">
         {children}
-      </main>
+      </div>
     </div>
   );
 };
