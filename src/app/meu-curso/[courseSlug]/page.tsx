@@ -1,17 +1,47 @@
+import type { Metadata } from "next";
+import CourseProgressDashboard from "@/features/progress/components/workspace/course-progress-dashboard";
 import { getCourseBySlug } from "@/server/services/course.service";
-import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { z } from "zod";
+
+export const dynamic = "force-dynamic";
 
 const paramsSchema = z.object({
   courseSlug: z.string().min(1),
 });
 
-export const CourseProgressRedirectPage = async ({
+export const generateMetadata = async ({
   params: rawParams,
 }: {
   params: Promise<z.input<typeof paramsSchema>>;
+}): Promise<Metadata> => {
+  const params = paramsSchema.safeParse(await rawParams);
+  if (!params.success) {
+    return {
+      title: "Meu Curso | Universidade Brasileira Livre",
+    };
+  }
+
+  const course = await getCourseBySlug(params.data.courseSlug);
+  if (!course) {
+    return {
+      title: "Meu Curso | Universidade Brasileira Livre",
+    };
+  }
+
+  return {
+    title: `${course.name} | Meu Curso | Universidade Brasileira Livre`,
+    description: `Acompanhe todas as etapas e disciplinas de ${course.name} em uma única página.`,
+  };
+};
+
+export const CourseProgressPage = async ({
+  params: rawParams,
+  searchParams: rawSearchParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+  searchParams?: Promise<{ etapa?: string }>;
 }) => {
   const params = paramsSchema.safeParse(await rawParams);
   if (!params.success) {
@@ -20,14 +50,28 @@ export const CourseProgressRedirectPage = async ({
 
   const { courseSlug } = params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
-  if (!course || course.semesters.length === 0) {
+  if (!course) {
     notFound();
   }
 
-  const firstSemesterNumber: number = Math.min(
-    ...course.semesters.map((semester) => semester.number),
+  const resolvedSearchParams = rawSearchParams ? await rawSearchParams : {};
+  const parsedStage = Number(resolvedSearchParams.etapa);
+  const initialSemesterNumber =
+    Number.isInteger(parsedStage) &&
+    course.semesters.some((semester) => semester.number === parsedStage)
+      ? parsedStage
+      : null;
+
+  return (
+    <div className="w-full pb-12">
+      <CourseProgressDashboard
+        course={course}
+        headingLevel="h1"
+        showAllCoursesLink
+        initialSemesterNumber={initialSemesterNumber}
+      />
+    </div>
   );
-  redirect(routes.myCourseSemester(courseSlug, firstSemesterNumber));
 };
 
-export default CourseProgressRedirectPage;
+export default CourseProgressPage;

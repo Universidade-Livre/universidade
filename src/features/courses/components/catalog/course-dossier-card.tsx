@@ -107,7 +107,7 @@ const StageSection = ({
           )}
 
           <Link
-            href={routes.myCourseSemester(courseSlug, semester.number)}
+            href={`${routes.myCourse(courseSlug)}?etapa=${semester.number}`}
             className={cn(
               "inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium transition-colors hover:border-zinc-600",
               accentText,

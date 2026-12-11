@@ -1,8 +1,5 @@
-import CourseProgress from "@/features/progress/components/courses-progress/course-progress/course-progress";
-import { getCourseBySlug } from "@/server/services/course.service";
-import { Course } from "@/shared/types/course/course.interface";
-import { Semester } from "@/shared/types/course/semester.interface";
-import { notFound } from "next/navigation";
+import { routes } from "@/shared/lib/routes";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 
 const paramsSchema = z.object({
@@ -10,7 +7,7 @@ const paramsSchema = z.object({
   semesterNumber: z.coerce.number().int().positive(),
 });
 
-export const CourseProgressPage = async ({
+export const LegacyCourseSemesterRedirectPage = async ({
   params: rawParams,
 }: {
   params: Promise<z.input<typeof paramsSchema>>;
@@ -21,15 +18,7 @@ export const CourseProgressPage = async ({
   }
 
   const { courseSlug, semesterNumber } = params.data;
-  const course: Course | null = await getCourseBySlug(courseSlug);
-  const semester: Semester | undefined = course?.semesters.find(
-    (item) => item.number === semesterNumber,
-  );
-  if (!course || !semester) {
-    notFound();
-  }
-
-  return <CourseProgress semester={semester} semesters={course.semesters} />;
+  redirect(`${routes.myCourse(courseSlug)}?etapa=${semesterNumber}`);
 };
 
-export default CourseProgressPage;
+export default LegacyCourseSemesterRedirectPage;
