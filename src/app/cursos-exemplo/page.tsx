@@ -5,9 +5,9 @@ import { getAllCourses } from "@/server/services/course.service";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Explorar Cursos | Universidade Brasileira Livre",
+  title: "Trilhas de Formação | Universidade Brasileira Livre",
   description:
-    "Visão geral das graduações abertas da Universidade Brasileira Livre, com grades curriculares, carga horária e explorador de disciplinas.",
+    "Explore as trilhas de formação da Universidade Brasileira Livre por etapas, disciplinas, carga horária e pré-requisitos.",
 };
 
 export default async function CoursesExamplePage() {
