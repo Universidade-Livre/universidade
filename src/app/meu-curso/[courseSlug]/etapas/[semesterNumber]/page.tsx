@@ -10,7 +10,11 @@ const paramsSchema = z.object({
   semesterNumber: z.coerce.number().int().positive(),
 });
 
-export const CourseProgressPage = async ({ params: rawParams }: { params: Promise<z.input<typeof paramsSchema>> }) => {
+export const CourseProgressPage = async ({
+  params: rawParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+}) => {
   const params = paramsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -18,7 +22,9 @@ export const CourseProgressPage = async ({ params: rawParams }: { params: Promis
 
   const { courseSlug, semesterNumber } = params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
-  const semester: Semester | undefined = course?.semesters.find((semester) => semester.number === semesterNumber);
+  const semester: Semester | undefined = course?.semesters.find(
+    (item) => item.number === semesterNumber,
+  );
   if (!course || !semester) {
     notFound();
   }
