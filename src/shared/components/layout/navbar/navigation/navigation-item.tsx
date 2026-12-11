@@ -36,13 +36,19 @@ export const NavigationItem = ({
             gap-2
             items-center
             group/nav-item
-            tracking-widest
+            rounded-lg
+            px-3
+            py-1.5
+            text-sm
+            font-medium
             text-zinc-400
-            hover:bg-transparent
-            focus:bg-transparent
-            focus-visible:bg-transparent
+            transition-colors
+            hover:bg-zinc-800/70
             hover:text-blue-400
-            focus:text-blue-400
+            focus:bg-zinc-800/70
+            focus-visible:bg-zinc-800/70
+            focus-visible:text-blue-400
+            aria-[current=page]:bg-zinc-800/90
             aria-[current=page]:text-blue-400
           "
         >
