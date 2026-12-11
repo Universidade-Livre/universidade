@@ -1,15 +1,40 @@
-import Course from "@/features/courses/components/course/course";
+import type { Metadata } from "next";
+import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
 import { getCourseBySlug } from "@/server/services/course.service";
-import { routes } from "@/shared/lib/routes";
 import { Course as CourseType } from "@/shared/types/course/course.interface";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+
+export const dynamic = "force-dynamic";
 
 const paramsSchema = z.object({
   courseSlug: z.string().min(1),
 });
+
+export const generateMetadata = async ({
+  params: rawParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+}): Promise<Metadata> => {
+  const params = paramsSchema.safeParse(await rawParams);
+  if (!params.success) {
+    return {
+      title: "Grade Curricular | Universidade Brasileira Livre",
+    };
+  }
+
+  const course = await getCourseBySlug(params.data.courseSlug);
+  if (!course) {
+    return {
+      title: "Grade Curricular | Universidade Brasileira Livre",
+    };
+  }
+
+  return {
+    title: `${course.name} | Grade Curricular | Universidade Brasileira Livre`,
+    description: `Explore as etapas, disciplinas, carga horária e pré-requisitos de ${course.name}.`,
+  };
+};
 
 export const CoursePage = async ({
   params: rawParams,
@@ -28,18 +53,11 @@ export const CoursePage = async ({
   }
 
   return (
-    <div className="flex w-full flex-col items-center">
-      <div className="container mx-auto mb-4 w-full max-w-6xl px-6 sm:px-8">
-        <Link
-          href={routes.curriculum()}
-          className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Voltar para trilhas de formação</span>
-        </Link>
-      </div>
-      <Course course={course} />
-    </div>
+    <CoursesOverview
+      courses={[course]}
+      headingLevel="h2"
+      singleCourseMode
+    />
   );
 };
 

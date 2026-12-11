@@ -1,5 +1,6 @@
 "use client";
 
+import CourseGraphDialog from "@/features/courses/components/course/node-graphs/course-graph-dialog";
 import { getCourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
 import {
   CourseSummary,
@@ -8,6 +9,7 @@ import {
 } from "@/features/courses/lib/catalog";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
+import { Separator } from "@/shared/components/ui/separator";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
@@ -28,6 +30,7 @@ import { useMemo, useState } from "react";
 
 interface CourseDossierCardProps {
   summary: CourseSummary;
+  singleCourseMode?: boolean;
 }
 
 const formatPrerequisites = (
@@ -45,6 +48,7 @@ const StageSection = ({
   showExpandToggle,
   totalSemesters,
   showAllStages,
+  singleCourseMode,
   onToggleShowAll,
 }: {
   courseSlug: string;
@@ -53,6 +57,7 @@ const StageSection = ({
   showExpandToggle: boolean;
   totalSemesters: number;
   showAllStages: boolean;
+  singleCourseMode: boolean;
   onToggleShowAll: () => void;
 }) => {
   const { semester } = semesterSummary;
@@ -174,12 +179,14 @@ const StageSection = ({
                 <span>Assistir aulas</span>
               </Link>
 
-              <Link
-                href={routes.curriculum(courseSlug)}
-                className="text-xs text-zinc-400 transition-colors hover:text-zinc-200"
-              >
-                Ver na grade
-              </Link>
+              {!singleCourseMode && (
+                <Link
+                  href={routes.curriculum(courseSlug)}
+                  className="text-xs text-zinc-400 transition-colors hover:text-zinc-200"
+                >
+                  Ver na grade
+                </Link>
+              )}
             </div>
           </div>
         ))}
@@ -188,7 +195,10 @@ const StageSection = ({
   );
 };
 
-export const CourseDossierCard = ({ summary }: CourseDossierCardProps) => {
+export const CourseDossierCard = ({
+  summary,
+  singleCourseMode = false,
+}: CourseDossierCardProps) => {
   const { course } = summary;
   const theme = getCourseVisualTheme(course.slug);
   const semesterSummaries = useMemo(
@@ -281,16 +291,20 @@ export const CourseDossierCard = ({ summary }: CourseDossierCardProps) => {
             </dl>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <Button
-                asChild
-                variant="outline"
-                className="h-10 border-zinc-700 bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800"
-              >
-                <Link href={routes.curriculum(course.slug)} className="flex items-center gap-2">
-                  <GitBranch className="h-4 w-4" />
-                  <span>Explorar grade</span>
-                </Link>
-              </Button>
+              {singleCourseMode ? (
+                <CourseGraphDialog course={course} />
+              ) : (
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-10 border-zinc-700 bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800"
+                >
+                  <Link href={routes.curriculum(course.slug)} className="flex items-center gap-2">
+                    <GitBranch className="h-4 w-4" />
+                    <span>Explorar grade</span>
+                  </Link>
+                </Button>
+              )}
               <Button asChild className={cn("h-10 font-medium", theme.buttonPrimary)}>
                 <Link href={routes.myCourse(course.slug)} className="flex items-center gap-2">
                   <Play className="h-4 w-4" />
@@ -302,7 +316,7 @@ export const CourseDossierCard = ({ summary }: CourseDossierCardProps) => {
         </div>
       </div>
 
-      <div className={cn("h-0.5 w-full", theme.accentBar)} />
+      <Separator className={cn("data-[orientation=horizontal]:h-0.5", theme.accentBar)} />
 
       {semesterSummaries.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)]">
@@ -386,6 +400,7 @@ export const CourseDossierCard = ({ summary }: CourseDossierCardProps) => {
                   showExpandToggle={index === 0}
                   totalSemesters={semesterSummaries.length}
                   showAllStages={showAllStages}
+                  singleCourseMode={singleCourseMode}
                   onToggleShowAll={() => setShowAllStages((prev) => !prev)}
                 />
               ))}

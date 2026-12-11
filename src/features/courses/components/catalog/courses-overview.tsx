@@ -3,16 +3,19 @@ import { summarizeCourse } from "@/features/courses/lib/catalog";
 import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 interface CoursesOverviewProps {
   courses: Course[];
   headingLevel?: "h1" | "h2";
+  singleCourseMode?: boolean;
 }
 
 export const CoursesOverview = ({
   courses,
   headingLevel = "h1",
+  singleCourseMode = false,
 }: CoursesOverviewProps) => {
   const summaries = courses.map(summarizeCourse);
   const HeadingTag = headingLevel;
@@ -54,24 +57,38 @@ export const CoursesOverview = ({
               </p>
             </div>
 
-            {summaries.length > 1 && (
-              <nav aria-label="Atalhos para cursos" className="flex flex-wrap items-center gap-2">
-                {summaries.map(({ course }) => (
-                  <a
-                    key={course.id}
-                    href={`#curso-${course.slug}`}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white"
-                  >
-                    {course.alternativeName || course.name}
-                  </a>
-                ))}
-              </nav>
+            {singleCourseMode ? (
+              <Link
+                href={routes.curriculum()}
+                className="inline-flex items-center gap-2 self-start rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white md:self-auto"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Ver todos os cursos</span>
+              </Link>
+            ) : (
+              summaries.length > 1 && (
+                <nav aria-label="Atalhos para cursos" className="flex flex-wrap items-center gap-2">
+                  {summaries.map(({ course }) => (
+                    <a
+                      key={course.id}
+                      href={`#curso-${course.slug}`}
+                      className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white"
+                    >
+                      {course.alternativeName || course.name}
+                    </a>
+                  ))}
+                </nav>
+              )
             )}
           </div>
 
           <div className="flex flex-col gap-10">
             {summaries.map((summary) => (
-              <CourseDossierCard key={summary.course.id} summary={summary} />
+              <CourseDossierCard
+                key={summary.course.id}
+                summary={summary}
+                singleCourseMode={singleCourseMode}
+              />
             ))}
           </div>
         </section>

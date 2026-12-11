@@ -23,8 +23,7 @@ const CourseGraphDialog = ({ course }: CourseGraphDialogProps) => {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <Button
         variant="outline"
-        size="lg"
-        className="cursor-pointer h-10 w-full justify-center rounded-lg border-white/10 bg-zinc-950/40 px-4 text-xs font-semibold uppercase tracking-wide text-zinc-200 hover:bg-zinc-800/70 hover:text-white md:w-auto"
+        className="h-10 cursor-pointer justify-center border-zinc-700 bg-zinc-900/80 px-4 text-sm font-medium text-zinc-100 hover:bg-zinc-800 hover:text-white"
         onClick={() => setIsOpen(true)}
       >
         <Network className="h-4 w-4 text-ubl-green" />
