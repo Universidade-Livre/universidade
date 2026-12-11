@@ -25,16 +25,16 @@ export const VideoPlayer = ({ url }: VideoPlayerProps) => {
   }
 
   return (
-    <div className="w-full h-full bg-card rounded-xl shadow-2xl shadow-black/40 overflow-hidden border">
+    <div className="h-full w-full overflow-hidden rounded-xl border border-white/10 bg-black">
       <iframe
         src={embedUrl}
-        title="YouTube video player"
+        title="Player de vídeo da aula"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         loading="lazy"
         referrerPolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
         allowFullScreen
-        className="w-full h-full"
+        className="h-full w-full"
       />
     </div>
   );
