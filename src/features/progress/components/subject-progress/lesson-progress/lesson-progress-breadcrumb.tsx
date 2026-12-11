@@ -34,10 +34,7 @@ export const LessonProgressBreadcrumb = ({ lesson }: LessonProgressBreadcrumbPro
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
             <Link
-              href={routes.myCourseSemester(
-                lesson.info.course.slug,
-                lesson.info.semester.number,
-              )}
+              href={routes.myCourse(lesson.info.course.slug)}
               className="hover:text-zinc-200"
             >
               {lesson.info.course.name}

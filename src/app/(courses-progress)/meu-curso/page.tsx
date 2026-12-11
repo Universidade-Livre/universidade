@@ -1,29 +1,19 @@
-import CourseProgressSelector from "@/features/progress/components/courses-progress/course-progress-selector";
-import { Binary, Calculator } from "lucide-react";
+import type { Metadata } from "next";
+import MyCoursesWorkspace from "@/features/progress/components/workspace/my-courses-workspace";
+import { getAllCourses } from "@/server/services/course.service";
 
-export const courses = [
-  {
-    slug: "matematica",
-    name: "Matemática",
-    description: "Fundamentos e modelos para resolver problemas complexos.",
-    icon: Calculator,
-    accentText: "text-blue-300",
-    accentBorder: "border-blue-400/35",
-    accentBackground: "bg-blue-400/10",
-  },
-  {
-    slug: "ciencia-da-computacao",
-    name: "Ciência da Computação",
-    description: "Algoritmos, dados e sistemas para construir software.",
-    icon: Binary,
-    accentText: "text-emerald-300",
-    accentBorder: "border-emerald-400/35",
-    accentBackground: "bg-emerald-400/10",
-  },
-];
+export const dynamic = "force-dynamic";
 
-export const CourseProgressSelectorPage = () => {
-  return <CourseProgressSelector courses={courses} />;
+export const metadata: Metadata = {
+  title: "Meu Curso | Universidade Brasileira Livre",
+  description:
+    "Acompanhe o progresso completo de cada curso da Universidade Brasileira Livre em uma visão unificada.",
 };
 
-export default CourseProgressSelectorPage;
+export const MyCoursesPage = async () => {
+  const courses = await getAllCourses();
+
+  return <MyCoursesWorkspace courses={courses} />;
+};
+
+export default MyCoursesPage;
