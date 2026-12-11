@@ -8,11 +8,9 @@ import { useCourseWorkspace } from "@/features/progress/components/workspace/cou
 import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
 import { computeSubjectProgressFromLessons } from "@/features/progress/lib/progress";
 import { VideoPlayer } from "@/shared/components/common/video-player";
-import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
-import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 interface LessonStudyViewProps {
@@ -28,7 +26,6 @@ export const LessonStudyView = ({
   lessons,
   currentLesson,
 }: LessonStudyViewProps) => {
-  const router = useRouter();
   const { isFocusMode, setMobileDrawerOpen, toggleFocusMode } =
     useCourseWorkspace();
   const { progress, toggleUserLessonProgress, isLoading } =
@@ -72,31 +69,6 @@ export const LessonStudyView = ({
     [toggleUserLessonProgress],
   );
 
-  const handleCompleteAndAdvance = useCallback(async () => {
-    if (isLoading) {
-      return;
-    }
-    if (!isCurrentCompleted) {
-      await toggleUserLessonProgress(currentLesson.id);
-    }
-    if (nextLesson) {
-      router.push(
-        routes.myCourseLesson(
-          nextLesson.info.course.slug,
-          nextLesson.info.semester.number,
-          nextLesson.info.subject.number,
-          nextLesson.number,
-        ),
-      );
-    }
-  }, [
-    isLoading,
-    isCurrentCompleted,
-    toggleUserLessonProgress,
-    currentLesson.id,
-    nextLesson,
-    router,
-  ]);
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -115,13 +87,9 @@ export const LessonStudyView = ({
 
           <LessonActionBar
             currentLesson={currentLesson}
-            totalLessons={orderedLessons.length}
             previousLesson={previousLesson}
             nextLesson={nextLesson}
             isCompleted={isCurrentCompleted}
-            isLoading={isLoading}
-            onToggleCompleted={() => handleToggleLesson(currentLesson.id)}
-            onCompleteAndAdvance={() => void handleCompleteAndAdvance()}
           />
 
           <LessonStudyTabs
