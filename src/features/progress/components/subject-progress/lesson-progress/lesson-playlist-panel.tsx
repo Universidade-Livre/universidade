@@ -7,7 +7,7 @@ import { Skeleton } from "@/shared/components/ui/skeleton";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
-import { Search, X } from "lucide-react";
+import { PanelRightClose, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
@@ -17,6 +17,7 @@ interface LessonPlaylistPanelProps {
   completedLessonIds: ReadonlySet<string>;
   isLoading: boolean;
   onToggleLessonProgress: (lessonId: string) => void;
+  onCollapseDesktop?: () => void;
   className?: string;
 }
 
@@ -26,6 +27,7 @@ export const LessonPlaylistPanel = ({
   completedLessonIds,
   isLoading,
   onToggleLessonProgress,
+  onCollapseDesktop,
   className,
 }: LessonPlaylistPanelProps) => {
   const router = useRouter();
@@ -60,13 +62,26 @@ export const LessonPlaylistPanel = ({
           <h3 className="text-sm font-semibold tracking-tight text-zinc-100">
             Aulas da disciplina
           </h3>
-          {isLoading ? (
-            <Skeleton className="h-4 w-16 rounded-sm bg-zinc-300/25" />
-          ) : (
-            <span className="text-xs font-semibold tabular-nums text-zinc-200">
-              {`${subjectProgress.completed} / ${subjectProgress.total}`}
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {isLoading ? (
+              <Skeleton className="h-4 w-16 rounded-sm bg-zinc-300/25" />
+            ) : (
+              <span className="text-xs font-semibold tabular-nums text-zinc-200">
+                {`${subjectProgress.completed} / ${subjectProgress.total}`}
+              </span>
+            )}
+            {onCollapseDesktop ? (
+              <button
+                type="button"
+                onClick={onCollapseDesktop}
+                aria-label="Ocultar aulas"
+                title="Ocultar aulas"
+                className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white lg:inline-flex"
+              >
+                <PanelRightClose className="h-4 w-4" />
+              </button>
+            ) : null}
+          </div>
         </div>
 
         <Progress

@@ -12,23 +12,23 @@ import {
 } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
+import { PanelLeftOpen } from "lucide-react";
 import { ReactNode } from "react";
 
 interface CourseWorkspaceShellProps {
   course: Course;
-  allCourses: Course[];
   children: ReactNode;
 }
 
 const WorkspaceFrame = ({
   course,
-  allCourses,
   children,
 }: CourseWorkspaceShellProps) => {
   const {
     isSidebarOpen,
     isMobileDrawerOpen,
     isFocusMode,
+    toggleSidebar,
     setMobileDrawerOpen,
   } = useCourseWorkspace();
 
@@ -39,15 +39,34 @@ const WorkspaceFrame = ({
       <aside
         aria-label="Navegação do curso"
         className={cn(
-          "hidden shrink-0 transition-[width] duration-150 ease-out lg:block",
-          showDesktopSidebar
-            ? "w-72 border-r border-zinc-800 xl:w-76"
-            : "w-0 overflow-hidden border-r-0",
+          "hidden shrink-0 transition-[width] duration-150 ease-out lg:flex lg:flex-col",
+          isFocusMode
+            ? "w-0 overflow-hidden border-r-0"
+            : showDesktopSidebar
+              ? "w-72 border-r border-zinc-800 xl:w-76"
+              : "w-11 border-r border-zinc-800 bg-sidebar",
         )}
       >
-        <div className="h-full w-72 xl:w-76">
-          <CourseWorkspaceSidebar course={course} allCourses={allCourses} />
-        </div>
+        {showDesktopSidebar ? (
+          <div className="h-full w-72 xl:w-76">
+            <CourseWorkspaceSidebar
+              course={course}
+              onCollapseDesktop={toggleSidebar}
+            />
+          </div>
+        ) : !isFocusMode ? (
+          <div className="flex h-full w-11 flex-col items-center py-3">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-label="Mostrar trilha do curso"
+              title="Mostrar trilha do curso"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
       </aside>
 
       <Dialog open={isMobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
@@ -60,7 +79,6 @@ const WorkspaceFrame = ({
           </DialogTitle>
           <CourseWorkspaceSidebar
             course={course}
-            allCourses={allCourses}
             onNavigate={() => setMobileDrawerOpen(false)}
             onCloseMobile={() => setMobileDrawerOpen(false)}
           />
@@ -76,14 +94,11 @@ const WorkspaceFrame = ({
 
 export const CourseWorkspaceShell = ({
   course,
-  allCourses,
   children,
 }: CourseWorkspaceShellProps) => {
   return (
     <CourseWorkspaceProvider>
-      <WorkspaceFrame course={course} allCourses={allCourses}>
-        {children}
-      </WorkspaceFrame>
+      <WorkspaceFrame course={course}>{children}</WorkspaceFrame>
     </CourseWorkspaceProvider>
   );
 };

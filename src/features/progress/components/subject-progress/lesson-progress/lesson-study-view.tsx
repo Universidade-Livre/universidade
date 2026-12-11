@@ -31,7 +31,7 @@ import {
   Minimize2,
   NotebookPen,
   PanelLeft,
-  PanelRight,
+  PanelRightOpen,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -54,9 +54,7 @@ export const LessonStudyView = ({
 }: LessonStudyViewProps) => {
   const router = useRouter();
   const {
-    isSidebarOpen,
     isFocusMode,
-    toggleSidebar,
     setMobileDrawerOpen,
     toggleFocusMode,
   } = useCourseWorkspace();
@@ -331,22 +329,6 @@ export const LessonStudyView = ({
               <PanelLeft className="h-4 w-4" />
             </Button>
 
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={toggleSidebar}
-              aria-pressed={isSidebarOpen && !isFocusMode}
-              className="hidden cursor-pointer gap-1.5 text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white lg:inline-flex"
-            >
-              <PanelLeft className="h-4 w-4" />
-              <span>
-                {isSidebarOpen && !isFocusMode ? "Recolher trilha" : "Trilha"}
-              </span>
-            </Button>
-
-            <div className="hidden h-4 w-px bg-zinc-800 lg:block" />
-
             <LessonProgressBreadcrumb lesson={currentLesson} />
           </div>
 
@@ -375,25 +357,6 @@ export const LessonStudyView = ({
                   <span className="hidden sm:inline">Modo foco</span>
                 </>
               )}
-            </Button>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                if (isFocusMode) {
-                  toggleFocusMode();
-                  setIsPlaylistOpen(true);
-                } else {
-                  setIsPlaylistOpen((prev) => !prev);
-                }
-              }}
-              aria-pressed={showRightRail}
-              className="hidden cursor-pointer gap-1.5 text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white lg:inline-flex"
-            >
-              <PanelRight className="h-4 w-4" />
-              <span>{showRightRail ? "Ocultar aulas" : "Aulas"}</span>
             </Button>
           </div>
         </div>
@@ -632,22 +595,39 @@ export const LessonStudyView = ({
       <aside
         aria-label="Playlist de aulas"
         className={cn(
-          "hidden shrink-0 transition-[width] duration-150 ease-out lg:flex",
-          showRightRail
-            ? "w-80 border-l border-zinc-800 xl:w-88"
-            : "w-0 overflow-hidden border-l-0",
+          "hidden shrink-0 transition-[width] duration-150 ease-out lg:flex lg:flex-col",
+          isFocusMode
+            ? "w-0 overflow-hidden border-l-0"
+            : showRightRail
+              ? "w-80 border-l border-zinc-800 xl:w-88"
+              : "w-11 border-l border-zinc-800 bg-sidebar",
         )}
       >
-        <LessonPlaylistPanel
-          currentLesson={currentLesson}
-          lessons={orderedLessons}
-          completedLessonIds={completedLessonIds}
-          isLoading={isLoading}
-          onToggleLessonProgress={(lessonId) => {
-            void toggleUserLessonProgress(lessonId);
-          }}
-          className="h-full w-80 xl:w-88"
-        />
+        {showRightRail ? (
+          <LessonPlaylistPanel
+            currentLesson={currentLesson}
+            lessons={orderedLessons}
+            completedLessonIds={completedLessonIds}
+            isLoading={isLoading}
+            onToggleLessonProgress={(lessonId) => {
+              void toggleUserLessonProgress(lessonId);
+            }}
+            onCollapseDesktop={() => setIsPlaylistOpen(false)}
+            className="h-full w-80 xl:w-88"
+          />
+        ) : !isFocusMode ? (
+          <div className="flex h-full w-11 flex-col items-center py-3">
+            <button
+              type="button"
+              onClick={() => setIsPlaylistOpen(true)}
+              aria-label="Mostrar aulas da disciplina"
+              title="Mostrar aulas da disciplina"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+            >
+              <PanelRightOpen className="h-4 w-4" />
+            </button>
+          </div>
+        ) : null}
       </aside>
     </div>
   );

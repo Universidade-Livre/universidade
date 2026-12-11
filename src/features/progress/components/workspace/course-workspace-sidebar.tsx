@@ -2,31 +2,19 @@
 
 import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
-import {
-  computeCourseProgress,
-  computeSemesterProgress,
-} from "@/features/progress/lib/course-progress-summary";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/shared/components/ui/dropdown-menu";
-import { Progress } from "@/shared/components/ui/progress";
+import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
 import {
   ArrowLeft,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Circle,
   GitBranch,
   LogIn,
+  PanelLeftClose,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -35,15 +23,15 @@ import { useMemo, useState } from "react";
 
 interface CourseWorkspaceSidebarProps {
   course: Course;
-  allCourses: Course[];
   onNavigate?: () => void;
+  onCollapseDesktop?: () => void;
   onCloseMobile?: () => void;
 }
 
 export const CourseWorkspaceSidebar = ({
   course,
-  allCourses,
   onNavigate,
+  onCollapseDesktop,
   onCloseMobile,
 }: CourseWorkspaceSidebarProps) => {
   const params = useParams<{
@@ -95,14 +83,9 @@ export const CourseWorkspaceSidebar = ({
     }));
   };
 
-  const courseMetrics = useMemo(
-    () => computeCourseProgress(course, getSubjectLessonProgress),
-    [course, getSubjectLessonProgress],
-  );
-
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="shrink-0 space-y-3 border-b border-zinc-800 px-4 py-4">
+      <div className="shrink-0 space-y-2.5 border-b border-zinc-800 px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
           <Link
             href={routes.myCourse()}
@@ -112,6 +95,19 @@ export const CourseWorkspaceSidebar = ({
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Todos os cursos</span>
           </Link>
+
+          {onCollapseDesktop ? (
+            <button
+              type="button"
+              onClick={onCollapseDesktop}
+              aria-label="Ocultar trilha"
+              title="Ocultar trilha"
+              className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white lg:inline-flex"
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          ) : null}
+
           {onCloseMobile ? (
             <button
               type="button"
@@ -124,61 +120,9 @@ export const CourseWorkspaceSidebar = ({
           ) : null}
         </div>
 
-        {allCourses.length > 1 ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-left transition-colors hover:border-zinc-700 hover:bg-zinc-800"
-              >
-                <span className="truncate text-sm font-semibold text-zinc-50">
-                  {course.name}
-                </span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-zinc-400" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64">
-              <DropdownMenuLabel className="text-xs text-zinc-400">
-                Trocar trilha de estudo
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {allCourses.map((candidate) => (
-                <DropdownMenuItem key={candidate.id} asChild>
-                  <Link
-                    href={routes.myCourse(candidate.slug)}
-                    onClick={onNavigate}
-                    className="flex w-full cursor-pointer items-center justify-between gap-2"
-                  >
-                    <span className="truncate">{candidate.name}</span>
-                    {candidate.slug === course.slug ? (
-                      <Check className="h-4 w-4 text-ubl-green" />
-                    ) : null}
-                  </Link>
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <h2 className="truncate text-base font-semibold tracking-tight text-zinc-50">
-            {course.name}
-          </h2>
-        )}
-
-        <div className="space-y-1.5 pt-0.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-zinc-400">Progresso no curso</span>
-            <span className="font-medium tabular-nums text-zinc-200">
-              {courseMetrics.percentage}%
-            </span>
-          </div>
-          <Progress
-            value={courseMetrics.percentage}
-            className="h-1.5 bg-zinc-800"
-          />
-          <p className="text-[11px] tabular-nums text-zinc-400">
-            {`${courseMetrics.completedLessons} de ${courseMetrics.totalLessons} aulas concluídas`}
-          </p>
-        </div>
+        <h2 className="truncate text-base font-semibold tracking-tight text-zinc-50">
+          {course.name}
+        </h2>
       </div>
 
       <nav

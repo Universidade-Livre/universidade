@@ -41,8 +41,7 @@ export const CourseProgress = ({
   semester,
   semesters,
 }: CourseProgressProps) => {
-  const { isSidebarOpen, toggleSidebar, setMobileDrawerOpen } =
-    useCourseWorkspace();
+  const { setMobileDrawerOpen } = useCourseWorkspace();
   const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
 
   const orderedSemesters = useMemo(
@@ -84,20 +83,6 @@ export const CourseProgress = ({
           >
             <PanelLeft className="h-4 w-4" />
           </Button>
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={toggleSidebar}
-            aria-pressed={isSidebarOpen}
-            className="hidden cursor-pointer gap-1.5 text-xs text-zinc-300 hover:bg-zinc-800 hover:text-white lg:inline-flex"
-          >
-            <PanelLeft className="h-4 w-4" />
-            <span>{isSidebarOpen ? "Recolher trilha" : "Trilha"}</span>
-          </Button>
-
-          <div className="hidden h-4 w-px bg-zinc-800 lg:block" />
 
           <Breadcrumb className="min-w-0">
             <BreadcrumbList className="min-w-0 flex-nowrap text-xs text-zinc-400 sm:text-sm">
