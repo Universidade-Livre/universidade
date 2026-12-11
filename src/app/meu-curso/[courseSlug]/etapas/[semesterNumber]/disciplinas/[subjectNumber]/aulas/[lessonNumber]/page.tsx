@@ -14,29 +14,38 @@ const paramsSchema = z.object({
   lessonNumber: z.coerce.number().int().positive(),
 });
 
-export const LessonPage = async ({ params: rawParams }: { params: Promise<z.input<typeof paramsSchema>> }) => {
+export const LessonPage = async ({
+  params: rawParams,
+}: {
+  params: Promise<z.input<typeof paramsSchema>>;
+}) => {
   const params = paramsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const { courseSlug, semesterNumber, subjectNumber, lessonNumber } = params.data;
+  const { courseSlug, semesterNumber, subjectNumber, lessonNumber } =
+    params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
   const subject: Subject | undefined = course?.semesters
     .find((semester) => semester.number === semesterNumber)
-    ?.subjects.find((subject) => subject.number === subjectNumber);
+    ?.subjects.find((item) => item.number === subjectNumber);
   if (!course || !subject) {
     notFound();
   }
 
   const lessons: Lesson[] | undefined = await getLessonsBySubjectId(subject.id);
-  const lesson: Lesson | undefined = lessons?.find((currentLesson) => currentLesson.number === lessonNumber);
+  const lesson: Lesson | undefined = lessons?.find(
+    (currentLesson) => currentLesson.number === lessonNumber,
+  );
   if (!lessons || !lesson) {
     notFound();
   }
 
   return (
     <SubjectProgress
+      course={course}
+      subject={subject}
       lessons={lessons}
       currentLesson={lesson}
     />

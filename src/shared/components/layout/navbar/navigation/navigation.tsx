@@ -31,7 +31,7 @@ export const Navigation = ({
       )}
     >
       <NavigationMenuList
-        className={cn("gap-6 font-mono", mobile && "flex-col items-start")}
+        className={cn("gap-1.5 font-sans", mobile && "flex-col items-start gap-2")}
       >
         {items.map((item) => (
           <NavigationItem key={item.href} href={item.href}>

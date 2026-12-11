@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 const START_YEAR: number = 2025;
 const CURRENT_YEAR: number = new Date().getFullYear();
 const COPYRIGHT_LABEL: string =
@@ -6,9 +10,14 @@ const COPYRIGHT_LABEL: string =
     : START_YEAR.toString();
 
 const Footer = () => {
+  const pathname = usePathname();
+  if (pathname.startsWith("/meu-curso/")) {
+    return null;
+  }
+
   return (
-    <footer className="w-full h-14 bg-card border-t border-secondary flex items-center justify-center">
-      <p className="text-xs text-zinc-600">
+    <footer className="w-full h-14 bg-card border-t border-secondary flex items-center justify-center px-4">
+      <p className="text-xs text-zinc-400">
         © <time dateTime={COPYRIGHT_LABEL}>{COPYRIGHT_LABEL}</time> Universidade Brasileira Livre.
       </p>
     </footer>

@@ -63,11 +63,10 @@ export const CourseProgressPage = async ({
       : null;
 
   return (
-    <div className="w-full pb-12">
+    <div className="min-h-0 w-full flex-1 lg:overflow-y-auto">
       <CourseProgressDashboard
+        key={initialSemesterNumber ?? "all"}
         course={course}
-        headingLevel="h1"
-        showAllCoursesLink
         initialSemesterNumber={initialSemesterNumber}
       />
     </div>
