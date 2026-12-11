@@ -1,25 +1,19 @@
-import bannerCCImg from "@/assets/bannerCC.png";
-import bannerMathImg from "@/assets/bannerMath.jpeg";
+import type { Metadata } from "next";
+import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
+import { getAllCourses } from "@/server/services/course.service";
 
-export const courses = [
-  {
-    slug: "matematica",
-    name: "Matemática",
-    description: "Um caminho para a educação autodidata em Matemática.",
-    image: bannerMathImg,
-    className: "bg-gradient-to-r from-ubl-blue/90 via-blue-500/70 to-sky-400/70",
-  },
-  {
-    slug: "ciencia-da-computacao",
-    name: "Ciência da Computação",
-    description: "Um caminho para a educação autodidata em Ciência da Computação",
-    image: bannerCCImg,
-    className: "bg-gradient-to-r from-ubl-green/95 via-emerald-500/85 to-green-400/80",
-  },
-];
+export const dynamic = "force-dynamic";
 
-export const CoursesPage = () => {
-  return <></>;
+export const metadata: Metadata = {
+  title: "Grade Curricular | Universidade Brasileira Livre",
+  description:
+    "Explore as trilhas de formação da Universidade Brasileira Livre por etapas, disciplinas, carga horária e pré-requisitos.",
+};
+
+export const CoursesPage = async () => {
+  const courses = await getAllCourses();
+
+  return <CoursesOverview courses={courses} headingLevel="h2" />;
 };
 
 export default CoursesPage;

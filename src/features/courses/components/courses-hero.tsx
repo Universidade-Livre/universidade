@@ -3,7 +3,7 @@ import Image from "next/image";
 
 export const CoursesHero = () => {
   return (
-    <main className="relative mb-8 flex min-h-72 w-full items-center justify-center overflow-hidden shadow-lg sm:min-h-88 md:min-h-112">
+    <section className="relative mb-8 flex min-h-72 w-full items-center justify-center overflow-hidden shadow-lg sm:min-h-88 md:min-h-112">
       <div className="absolute inset-0">
         <Image
           src={bannerStudyImg}
@@ -23,7 +23,7 @@ export const CoursesHero = () => {
           ritmo, onde e quando quiser.
         </p>
       </div>
-    </main>
+    </section>
   );
 };
 

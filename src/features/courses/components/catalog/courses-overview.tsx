@@ -7,18 +7,30 @@ import Link from "next/link";
 
 interface CoursesOverviewProps {
   courses: Course[];
+  headingLevel?: "h1" | "h2";
 }
 
-export const CoursesOverview = ({ courses }: CoursesOverviewProps) => {
+export const CoursesOverview = ({
+  courses,
+  headingLevel = "h1",
+}: CoursesOverviewProps) => {
   const summaries = courses.map(summarizeCourse);
+  const HeadingTag = headingLevel;
+  const EmptyHeadingTag = headingLevel;
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-10 sm:px-8 sm:py-12 lg:px-10">
+    <div
+      className={
+        headingLevel === "h2"
+          ? "mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 pt-2 pb-12 sm:px-8 sm:pt-4 sm:pb-14 lg:px-10"
+          : "mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-10 sm:px-8 sm:py-12 lg:px-10"
+      }
+    >
       {summaries.length === 0 ? (
         <section className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/70 p-10 text-center">
-          <h1 className="text-2xl font-semibold text-zinc-100">
+          <EmptyHeadingTag className="text-2xl font-semibold text-zinc-100">
             Nenhum curso encontrado no banco de dados
-          </h1>
+          </EmptyHeadingTag>
           <p className="mt-2 text-sm text-zinc-400">
             Execute{" "}
             <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-zinc-200">
@@ -31,12 +43,12 @@ export const CoursesOverview = ({ courses }: CoursesOverviewProps) => {
         <section aria-labelledby="trilhas-disponiveis" className="space-y-8">
           <div className="flex flex-col gap-4 border-b border-zinc-800/80 pb-6 md:flex-row md:items-end md:justify-between">
             <div className="space-y-2">
-              <h1
+              <HeadingTag
                 id="trilhas-disponiveis"
                 className="text-3xl font-bold tracking-tight text-white sm:text-4xl"
               >
                 Trilhas de formação
-              </h1>
+              </HeadingTag>
               <p className="max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
                 Escolha um curso e navegue pelas etapas para visualizar todas as disciplinas, carga horária, pré-requisitos e iniciar qualquer aula.
               </p>
