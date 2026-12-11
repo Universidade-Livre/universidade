@@ -1,6 +1,6 @@
 {
   "name": "ubl",
-  "version": "2.0.0-alpha.2",
+  "version": "2.0.0",
   "type": "module",
   "private": true,
   "scripts": {
