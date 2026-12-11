@@ -4,6 +4,7 @@ export const routes = {
   signUp: () => "/sign-up",
   curriculum: (courseSlug?: string) =>
     courseSlug ? `/grade-curricular/${courseSlug}` : "/grade-curricular",
+  coursesExample: () => "/cursos-exemplo",
   myCourse: (courseSlug?: string) =>
     courseSlug ? `/meu-curso/${courseSlug}` : "/meu-curso",
   myCourseSemester: (courseSlug: string, semesterNumber: number) =>

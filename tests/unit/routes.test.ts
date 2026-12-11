@@ -10,6 +10,7 @@ describe("routes", () => {
     expect(routes.curriculum("ciencia-da-computacao")).toBe(
       "/grade-curricular/ciencia-da-computacao",
     );
+    expect(routes.coursesExample()).toBe("/cursos-exemplo");
     expect(routes.myCourse()).toBe("/meu-curso");
     expect(routes.myCourse("matematica")).toBe("/meu-curso/matematica");
     expect(routes.myCourseSemester("matematica", 2)).toBe(
