@@ -32,7 +32,6 @@ export const LessonStudyTabs = ({
   lessons,
   currentLesson,
   completedLessonIds,
-  subjectProgress,
   isLoading,
   onToggleLessonProgress,
 }: LessonStudyTabsProps) => {
@@ -78,7 +77,6 @@ export const LessonStudyTabs = ({
           <LessonSubjectOverview
             course={course}
             subject={subject}
-            subjectProgress={subjectProgress}
           />
         );
     }

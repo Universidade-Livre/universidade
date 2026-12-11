@@ -1,20 +1,17 @@
 import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
-import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
 import Link from "next/link";
 import { useMemo } from "react";
 
 interface LessonSubjectOverviewProps {
   course: Course;
   subject: Subject;
-  subjectProgress: UserSubjectLessonProgress;
 }
 
 export const LessonSubjectOverview = ({
   course,
   subject,
-  subjectProgress,
 }: LessonSubjectOverviewProps) => {
 
   const prerequisiteLinks = useMemo(() => {
