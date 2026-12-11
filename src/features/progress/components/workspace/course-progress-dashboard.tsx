@@ -6,6 +6,7 @@ import SubjectProgressTile from "@/features/progress/components/workspace/subjec
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import {
   buildCourseProgressSummary,
+  CourseProgressSummary,
   filterCourseProgressSemesters,
   ProgressStatusFilter,
 } from "@/features/progress/lib/course-progress";
@@ -30,46 +31,170 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 
-interface CourseProgressDashboardProps {
+type CourseVisualTheme = ReturnType<typeof getCourseVisualTheme>;
+
+const STATUS_TABS: ReadonlyArray<{
+  value: ProgressStatusFilter;
+  label: string;
+}> = [
+    { value: "all", label: "Todas" },
+    { value: "in_progress", label: "Em andamento" },
+    { value: "completed", label: "Concluídas" },
+  ];
+
+const INACTIVE_TAB_CLASS =
+  "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200";
+
+interface CourseHeaderProps {
   course: Course;
-  initialSemesterNumber?: number | null;
+  summary: CourseProgressSummary;
+  theme: CourseVisualTheme;
+  onOpenMobileDrawer: () => void;
 }
 
-export const CourseProgressDashboard = ({
+const CourseHeader = ({
   course,
-  initialSemesterNumber = null,
-}: CourseProgressDashboardProps) => {
+  summary,
+  theme,
+  onOpenMobileDrawer,
+}: CourseHeaderProps) => {
+  const primaryActionLabel =
+    summary.inProgressSubjects > 0
+      ? "Continuar estudos"
+      : summary.completedSubjects === summary.totalSubjects &&
+        summary.totalSubjects > 0
+        ? "Revisar curso"
+        : "Começar estudos";
+
+  return (
+    <header className="relative overflow-hidden px-5 pt-6 pb-5 sm:px-8 sm:pt-10 sm:pb-6">
+      <Image
+        src={theme.image}
+        alt={`Capa do curso ${course.name}`}
+        priority
+        fill
+        sizes="100vw"
+        className="object-cover opacity-45"
+      />
+      <div className="absolute inset-0 bg-linear-to-r from-zinc-900 via-zinc-950/88 to-zinc-950/65" />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <button
+              type="button"
+              onClick={onOpenMobileDrawer}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white"
+            >
+              <PanelLeftOpen className="h-3.5 w-3.5" />
+              <span>Menu do curso</span>
+            </button>
+          </div>
+
+          <h1 className="text-3xl font-bold tracking-tight text-white">
+            {course.name}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-300 sm:text-sm">
+            <span className="inline-flex items-center gap-1.5">
+              <PlayCircle className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="font-mono text-zinc-100">
+                {`${summary.completedLessons}/${summary.totalLessons}`}
+              </span>
+              <span>aulas</span>
+            </span>
+
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="font-mono text-zinc-100">
+                {`${summary.completedSubjects}/${summary.totalSubjects}`}
+              </span>
+              <span>disciplinas</span>
+            </span>
+
+            {summary.totalDurationSeconds > 0 ? (
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-zinc-400" />
+                <span>{formatDuration(summary.totalDurationSeconds)}</span>
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="flex min-w-44 flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-3 text-xs">
+              <span className="text-zinc-300">Progresso no curso</span>
+              <span className="font-mono font-semibold text-white">
+                {`${summary.percentage}%`}
+              </span>
+            </div>
+            <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
+          </div>
+
+          {summary.nextSubject ? (
+            <Button
+              asChild
+              className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}
+            >
+              <Link
+                href={routes.myCourseSubject(
+                  course.slug,
+                  summary.nextSubject.info.semester.number,
+                  summary.nextSubject.number,
+                )}
+                className="flex items-center gap-2"
+              >
+                <Play className="h-4 w-4" />
+                <span>{primaryActionLabel}</span>
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </header>
+  );
+};
+
+interface CourseContentProps {
+  courseSlug: string;
+  summary: CourseProgressSummary;
+  theme: CourseVisualTheme;
+  initialSemesterNumber: number | null;
+}
+
+const CourseContent = ({
+  courseSlug,
+  summary,
+  theme,
+  initialSemesterNumber,
+}: CourseContentProps) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { setMobileDrawerOpen } = useCourseWorkspace();
-  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
-  const theme = getCourseVisualTheme(course.slug);
 
   const [statusFilter, setStatusFilter] = useState<ProgressStatusFilter>("all");
   const [selectedSemester, setSelectedSemester] = useState<number | null>(
     initialSemesterNumber,
   );
   const [query, setQuery] = useState("");
-
-  const summary = useMemo(
-    () => buildCourseProgressSummary(course, getSubjectLessonProgress),
-    [course, getSubjectLessonProgress],
-  );
+  const deferredQuery = useDeferredValue(query);
 
   const filteredSemesters = useMemo(
     () =>
       filterCourseProgressSemesters(summary.semesters, {
         status: statusFilter,
         semesterNumber: selectedSemester,
-        query,
+        query: deferredQuery,
       }),
-    [summary.semesters, statusFilter, selectedSemester, query],
+    [summary.semesters, statusFilter, selectedSemester, deferredQuery],
   );
 
   const hasActiveFilters =
-    statusFilter !== "all" || selectedSemester !== null || query.trim().length > 0;
+    statusFilter !== "all" ||
+    selectedSemester !== null ||
+    query.trim().length > 0;
 
   const selectSemester = (semesterNumber: number | null) => {
     setSelectedSemester(semesterNumber);
@@ -84,110 +209,9 @@ export const CourseProgressDashboard = ({
     setQuery("");
   };
 
-  const primaryActionLabel =
-    summary.inProgressSubjects > 0
-      ? "Continuar estudos"
-      : summary.completedSubjects === summary.totalSubjects && summary.totalSubjects > 0
-        ? "Revisar curso"
-        : "Começar estudos";
-
-  const statusTabs: Array<{
-    value: ProgressStatusFilter;
-    label: string;
-  }> = [
-    { value: "all", label: "Todas" },
-    { value: "in_progress", label: "Em andamento" },
-    { value: "completed", label: "Concluídas" },
-  ];
-
   return (
-    <div className="flex w-full flex-col">
-      <header className="relative overflow-hidden px-5 pt-6 pb-5 sm:px-8 sm:pt-7 sm:pb-6">
-        <Image
-          src={theme.image}
-          alt={`Capa do curso ${course.name}`}
-          priority
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
-        />
-        <div className="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/88 to-zinc-950/65" />
-
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileDrawerOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white"
-              >
-                <PanelLeftOpen className="h-3.5 w-3.5" />
-                <span>Menu do curso</span>
-              </button>
-            </div>
-
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-              {course.name}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-300 sm:text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <PlayCircle className="h-3.5 w-3.5 text-zinc-400" />
-                <span className="font-mono text-zinc-100">
-                  {`${summary.completedLessons}/${summary.totalLessons}`}
-                </span>
-                <span>aulas</span>
-              </span>
-
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
-                <span className="font-mono text-zinc-100">
-                  {`${summary.completedSubjects}/${summary.totalSubjects}`}
-                </span>
-                <span>disciplinas</span>
-              </span>
-
-              {summary.totalDurationSeconds > 0 ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>{formatDuration(summary.totalDurationSeconds)}</span>
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-            <div className="flex min-w-44 flex-col gap-1.5">
-              <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-zinc-300">Progresso no curso</span>
-                <span className="font-mono font-semibold text-white">
-                  {`${summary.percentage}%`}
-                </span>
-              </div>
-              <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
-            </div>
-
-            {summary.nextSubject ? (
-              <Button asChild className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}>
-                <Link
-                  href={routes.myCourseSubject(
-                    course.slug,
-                    summary.nextSubject.info.semester.number,
-                    summary.nextSubject.number,
-                  )}
-                  className="flex items-center gap-2"
-                >
-                  <Play className="h-4 w-4" />
-                  <span>{primaryActionLabel}</span>
-                </Link>
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      </header>
-
-      <Separator className={cn("data-[orientation=horizontal]:h-0.5", theme.accentBar)} />
-
-      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">
-        <div className="flex flex-col gap-3 border-b border-zinc-800/80 py-4 xl:flex-row xl:items-center xl:justify-between">
+    <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">
+      <div className="flex flex-col gap-3 border-b border-zinc-800/80 py-4 xl:flex-row xl:items-center xl:justify-between">
         {summary.semesters.length > 1 ? (
           <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
             <legend className="sr-only">Filtrar por etapa</legend>
@@ -196,9 +220,7 @@ export const CourseProgressDashboard = ({
               onClick={() => selectSemester(null)}
               className={cn(
                 "cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                selectedSemester === null
-                  ? theme.activeTab
-                  : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                selectedSemester === null ? theme.activeTab : INACTIVE_TAB_CLASS,
               )}
             >
               Todas as etapas
@@ -214,9 +236,7 @@ export const CourseProgressDashboard = ({
                   }
                   className={cn(
                     "cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                    isSelected
-                      ? theme.activeTab
-                      : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                    isSelected ? theme.activeTab : INACTIVE_TAB_CLASS,
                   )}
                 >
                   {percentage > 0
@@ -233,7 +253,7 @@ export const CourseProgressDashboard = ({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <fieldset className="m-0 flex flex-wrap items-center gap-1 border-0 p-0">
             <legend className="sr-only">Filtrar por status</legend>
-            {statusTabs.map((tab) => {
+            {STATUS_TABS.map((tab) => {
               const isSelected = statusFilter === tab.value;
               return (
                 <button
@@ -242,9 +262,7 @@ export const CourseProgressDashboard = ({
                   onClick={() => setStatusFilter(tab.value)}
                   className={cn(
                     "cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
-                    isSelected
-                      ? theme.activeTab
-                      : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200",
+                    isSelected ? theme.activeTab : INACTIVE_TAB_CLASS,
                   )}
                 >
                   {tab.label}
@@ -254,21 +272,21 @@ export const CourseProgressDashboard = ({
           </fieldset>
 
           <div className="relative w-full sm:w-56">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
             <Input
               type="search"
               aria-label="Buscar disciplina no curso"
               placeholder="Buscar disciplina..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-8 border-zinc-800 bg-zinc-900/70 pl-8 pr-8 text-xs text-zinc-100 placeholder:text-zinc-500"
+              className="h-8 border-zinc-800 bg-zinc-900/70 pr-8 pl-8 text-xs text-zinc-100 placeholder:text-zinc-500"
             />
             {query ? (
               <button
                 type="button"
                 aria-label="Limpar busca"
                 onClick={() => setQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-100"
+                className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer rounded p-0.5 text-zinc-400 hover:text-zinc-100"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -285,7 +303,8 @@ export const CourseProgressDashboard = ({
               Nenhuma disciplina encontrada com esses filtros
             </h2>
             <p className="mt-1 text-sm text-zinc-400">
-              Limpe os filtros para visualizar todas as matérias do curso novamente.
+              Limpe os filtros para visualizar todas as matérias do curso
+              novamente.
             </p>
             {hasActiveFilters ? (
               <Button
@@ -333,7 +352,7 @@ export const CourseProgressDashboard = ({
                 {semesterEntry.subjects.map((item) => (
                   <SubjectProgressTile
                     key={item.subject.id}
-                    courseSlug={course.slug}
+                    courseSlug={courseSlug}
                     semesterNumber={semesterEntry.semester.number}
                     item={item}
                   />
@@ -342,8 +361,48 @@ export const CourseProgressDashboard = ({
             </section>
           ))
         )}
-        </div>
       </div>
+    </div>
+  );
+};
+
+interface CourseProgressDashboardProps {
+  course: Course;
+  initialSemesterNumber?: number | null;
+}
+
+export const CourseProgressDashboard = ({
+  course,
+  initialSemesterNumber = null,
+}: CourseProgressDashboardProps) => {
+  const { setMobileDrawerOpen } = useCourseWorkspace();
+  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
+  const theme = getCourseVisualTheme(course.slug);
+
+  const summary = useMemo(
+    () => buildCourseProgressSummary(course, getSubjectLessonProgress),
+    [course, getSubjectLessonProgress],
+  );
+
+  return (
+    <div className="flex w-full flex-col">
+      <CourseHeader
+        course={course}
+        summary={summary}
+        theme={theme}
+        onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+      />
+
+      <Separator
+        className={cn("data-[orientation=horizontal]:h-0.5", theme.accentBar)}
+      />
+
+      <CourseContent
+        courseSlug={course.slug}
+        summary={summary}
+        theme={theme}
+        initialSemesterNumber={initialSemesterNumber}
+      />
     </div>
   );
 };
