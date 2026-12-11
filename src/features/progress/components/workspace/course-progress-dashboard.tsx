@@ -27,6 +27,7 @@ import {
   Search,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -100,82 +101,93 @@ export const CourseProgressDashboard = ({
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col px-5 py-6 sm:px-8 sm:py-7">
-      <header className="flex flex-col gap-5 pb-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(true)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white"
-            >
-              <PanelLeftOpen className="h-3.5 w-3.5" />
-              <span>Menu do curso</span>
-            </button>
+    <div className="flex w-full flex-col">
+      <header className="relative overflow-hidden px-5 pt-6 pb-5 sm:px-8 sm:pt-7 sm:pb-6">
+        <Image
+          src={theme.image}
+          alt={`Capa do curso ${course.name}`}
+          priority
+          className="absolute inset-0 h-full w-full object-cover opacity-45"
+        />
+        <div className="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/88 to-zinc-950/65" />
+
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileDrawerOpen(true)}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 hover:text-white"
+              >
+                <PanelLeftOpen className="h-3.5 w-3.5" />
+                <span>Menu do curso</span>
+              </button>
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              {course.name}
+            </h1>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-300 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5">
+                <PlayCircle className="h-3.5 w-3.5 text-zinc-400" />
+                <span className="font-mono text-zinc-100">
+                  {`${summary.completedLessons}/${summary.totalLessons}`}
+                </span>
+                <span>aulas</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
+                <span className="font-mono text-zinc-100">
+                  {`${summary.completedSubjects}/${summary.totalSubjects}`}
+                </span>
+                <span>disciplinas</span>
+              </span>
+
+              {summary.totalDurationSeconds > 0 ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-zinc-400" />
+                  <span>{formatDuration(summary.totalDurationSeconds)}</span>
+                </span>
+              ) : null}
+            </div>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            {course.name}
-          </h1>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <div className="flex min-w-44 flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="text-zinc-300">Progresso no curso</span>
+                <span className="font-mono font-semibold text-white">
+                  {`${summary.percentage}%`}
+                </span>
+              </div>
+              <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
+            </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-zinc-400 sm:text-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <PlayCircle className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono text-zinc-200">
-                {`${summary.completedLessons}/${summary.totalLessons}`}
-              </span>
-              <span>aulas</span>
-            </span>
-
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-zinc-500" />
-              <span className="font-mono text-zinc-200">
-                {`${summary.completedSubjects}/${summary.totalSubjects}`}
-              </span>
-              <span>disciplinas</span>
-            </span>
-
-            {summary.totalDurationSeconds > 0 ? (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-zinc-500" />
-                <span>{formatDuration(summary.totalDurationSeconds)}</span>
-              </span>
+            {summary.nextSubject ? (
+              <Button asChild className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}>
+                <Link
+                  href={routes.myCourseSubject(
+                    course.slug,
+                    summary.nextSubject.info.semester.number,
+                    summary.nextSubject.number,
+                  )}
+                  className="flex items-center gap-2"
+                >
+                  <Play className="h-4 w-4" />
+                  <span>{primaryActionLabel}</span>
+                </Link>
+              </Button>
             ) : null}
           </div>
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
-          <div className="flex min-w-44 flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="text-zinc-400">Progresso no curso</span>
-              <span className="font-mono font-semibold text-white">
-                {`${summary.percentage}%`}
-              </span>
-            </div>
-            <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
-          </div>
-
-          {summary.nextSubject ? (
-            <Button asChild className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}>
-              <Link
-                href={routes.myCourseSubject(
-                  course.slug,
-                  summary.nextSubject.info.semester.number,
-                  summary.nextSubject.number,
-                )}
-                className="flex items-center gap-2"
-              >
-                <Play className="h-4 w-4" />
-                <span>{primaryActionLabel}</span>
-              </Link>
-            </Button>
-          ) : null}
         </div>
       </header>
 
       <Separator className={cn("data-[orientation=horizontal]:h-0.5", theme.accentBar)} />
 
-      <div className="flex flex-col gap-3 border-b border-zinc-800/80 py-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">
+        <div className="flex flex-col gap-3 border-b border-zinc-800/80 py-4 xl:flex-row xl:items-center xl:justify-between">
         {summary.semesters.length > 1 ? (
           <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
             <legend className="sr-only">Filtrar por etapa</legend>
@@ -330,6 +342,7 @@ export const CourseProgressDashboard = ({
             </section>
           ))
         )}
+        </div>
       </div>
     </div>
   );
