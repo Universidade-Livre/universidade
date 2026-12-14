@@ -5,6 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { PasswordInput } from "@/shared/components/ui/password-input";
 import { loginAction } from "@/server/actions/auth/login";
 import { ArrowRight } from "lucide-react";
 import { useActionState, useState } from "react";
@@ -41,10 +42,9 @@ export const LoginForm = () => {
         <Label htmlFor="password" className="text-sm font-medium text-zinc-200">
           Senha
         </Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           placeholder="Digite sua senha"
           minLength={8}
