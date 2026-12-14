@@ -10,6 +10,9 @@
 
 ## Próximos Passos
 - [ ] **Painel de Estatísticas do Estudante**: horas estudadas (`durationSeconds`), progresso geral por curso e etapa
-- [ ] **Fluxo Contínuo no Player**: botões de Aula Anterior / Próxima Aula e "Concluir e avançar"
+- [X] **Fluxo Contínuo no Player**: botões de Aula Anterior / Próxima Aula e "Concluir e avançar"
 - [ ] **Busca Global (`Ctrl+K`)**: pesquisa rápida de disciplinas, livros e aulas
 - [ ] **Recuperação de Senha e Verificação de Email**: fluxo completo usando a tabela `Verification`
+- [ ] **Quiz por Aula**: perguntas rápidas de fixação ao final de cada aula (`/aulas/[lessonNumber]`) para validar o aprendizado antes/depois de concluir
+- [ ] **Flashcards com Revisão Espaçada**: cartões de conceitos/fórmulas por disciplina com progresso em `localStorage` (visitante) e Postgres (logado)
+- [ ] **Roadmaps e Trilhas por Objetivo**: sequências temáticas (ex.: *Fundamentos de CS*, *Backend & Sistemas*, *Dados & IA*) reutilizando as disciplinas existentes

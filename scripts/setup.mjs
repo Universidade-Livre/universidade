@@ -36,7 +36,7 @@ const ensureDockerRunning = () => {
     execSync("docker info", { stdio: "ignore" });
   } catch {
     console.error(
-      "✖ Docker não está em execução. Inicie o Docker Desktop / Docker Engine e rode `npm run setup` novamente.",
+      "✖ Docker não está em execução. Inicie o Docker Desktop / Docker Engine e rode `pnpm setup` novamente.",
     );
     process.exit(1);
   }
@@ -73,16 +73,16 @@ ensureEnvFile();
 ensureDockerRunning();
 run("docker compose up -d --wait", "Subindo PostgreSQL via Docker Compose...");
 run(
-  "npx prisma contract emit",
+  "pnpm exec prisma contract emit",
   "Emitindo contrato Prisma 8 (contract.json e contract.d.ts)...",
 );
 run(
-  "npx prisma db update --yes",
+  "pnpm exec prisma db update --yes",
   "Aplicando contrato Prisma 8 no banco de dados...",
 );
 await seedDatabaseIfEmpty();
 
 console.log("\n✔ Ambiente local pronto!");
-console.log("  • Iniciar app:        npm run dev (http://localhost:3000)");
-console.log("  • Rodar verificações: npm run check");
-console.log("  • Abrir banco:        npm run db:studio\n");
+console.log("  • Iniciar app:        pnpm dev (http://localhost:3000)");
+console.log("  • Rodar verificações: pnpm check");
+console.log("  • Abrir banco:        pnpm db:studio\n");
