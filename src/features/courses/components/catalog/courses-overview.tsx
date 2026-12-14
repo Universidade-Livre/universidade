@@ -37,7 +37,7 @@ export const CoursesOverview = ({
           <p className="mt-2 text-sm text-zinc-400">
             Execute{" "}
             <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-zinc-200">
-              npm run setup
+              pnpm setup
             </code>{" "}
             para aplicar o contrato e popular os currículos iniciais.
           </p>

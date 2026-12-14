@@ -8,8 +8,8 @@ Este documento padroniza a validação manual dos fluxos críticos da plataforma
 
 Execute o setup automatizado (cria `.env` a partir de `.env.example`, sobe o PostgreSQL via `compose.yaml`, emite o contrato Prisma 8, aplica o schema e popula os cursos iniciais automaticamente):
 ```bash
-npm run setup
-npm run dev
+pnpm setup
+pnpm dev
 ```
 
 Acesse `http://localhost:3000`.
@@ -20,7 +20,7 @@ Acesse `http://localhost:3000`.
 
 Execute o pacote enxuto de validação (`oxlint`, `tsc --noEmit` e `vitest`):
 ```bash
-npm run check
+pnpm check
 ```
 
 ---
@@ -67,7 +67,7 @@ npm run check
   2. Fazer login em uma conta existente (ou criar uma nova).
   3. Abrir `/meu-curso` e a disciplina onde as aulas foram marcadas.
   4. Verificar no DevTools (`Application > Local Storage`) a chave `user-progress`.
-  5. *(Opcional)* Conferir na tabela `user_lesson_progress` via `npm run db:studio`.
+  5. *(Opcional)* Conferir na tabela `user_lesson_progress` via `pnpm db:studio`.
 - **Resultado esperado:**
   - As 2 aulas marcadas offline aparecem concluídas na conta autenticada.
   - O `localStorage` (`user-progress`) é limpo automaticamente após a sincronização bem-sucedida.
@@ -93,10 +93,10 @@ npm run check
 - **Passos:**
   1. Suba a stack completa containerizada localmente (Postgres + Migrations + Next.js em Node 24 distroless, sem rede externa):
      ```bash
-     npm run docker:full
+     pnpm docker:full
      ```
   2. Acesse `http://localhost:3000` e valide carregamento da Home, grade curricular e login.
-  3. Encerre com `npm run docker:full:down`.
+  3. Encerre com `pnpm docker:full:down`.
 - **Resultado esperado:**
   - Ambas as imagens (`Dockerfile.prisma` e `Dockerfile.nextjs`) constroem sem erros e o app sobe saudável em `http://localhost:3000`.
 

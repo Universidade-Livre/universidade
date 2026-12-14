@@ -22,13 +22,13 @@ Portal de estudos open-source inspirado na iniciativa da **Universidade Brasilei
 
 ```bash
 # 1. Instale as dependências
-npm install
+pnpm install
 
 # 2. Suba o banco, emita o contrato Prisma 8, aplique o schema e popule os cursos iniciais
-npm run setup
+pnpm setup
 
 # 3. Inicie a aplicação
-npm run dev
+pnpm dev
 ```
 
 Acesse `http://localhost:3000`.
@@ -55,8 +55,8 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 
 | Arquivo | Uso | Comando |
 | --- | --- | --- |
-| `compose.yaml` (padrão) | Desenvolvimento local (sobe apenas PostgreSQL 18 com healthcheck) | `npm run db:up` / `npm run db:down` |
-| `compose.yaml` (`--profile full`) | Teste local fullstack em containers (Postgres + Prisma + Next.js Node 24) | `npm run docker:full` / `npm run docker:full:down` |
+| `compose.yaml` (padrão) | Desenvolvimento local (sobe apenas PostgreSQL 18 com healthcheck) | `pnpm db:up` / `pnpm db:down` |
+| `compose.yaml` (`--profile full`) | Teste local fullstack em containers (Postgres + Prisma + Next.js Node 24) | `pnpm docker:full` / `pnpm docker:full:down` |
 | `docker/compose.prod.yml` | Deploy em produção via GHCR (usado pelo workflow `ci-cd.yml`) | `docker compose -f docker/compose.prod.yml up -d` |
 
 ---
@@ -65,24 +65,24 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run setup` | Cria `.env`, sobe Postgres, emite contrato Prisma 8, aplica schema e popula cursos iniciais |
-| `npm run dev` | Inicia o servidor Next.js em modo desenvolvimento |
-| `npm run check` | Executa as 3 validações essenciais: `oxlint`, `tsc --noEmit` e `vitest` |
-| `npm test` / `npm run test:watch` | Executa os testes unitários em `tests/unit/` |
-| `npm run lint` / `npm run lint:fix` | Executa o Oxlint (com opção de correção automática) |
-| `npm run build` | Gera o build de produção do Next.js |
-| `npm run db:emit` | Emite `src/server/db/contract.json` e `contract.d.ts` a partir de `contract.prisma` |
-| `npm run db:update` | Aplica alterações de `src/server/db/contract.prisma` no banco local |
-| `npm run db:verify` | Verifica se o banco e a assinatura do contrato estão sincronizados |
-| `npm run db:studio` | Abre o Prisma Studio para inspecionar o banco |
+| `pnpm setup` | Cria `.env`, sobe Postgres, emite contrato Prisma 8, aplica schema e popula cursos iniciais |
+| `pnpm dev` | Inicia o servidor Next.js em modo desenvolvimento |
+| `pnpm check` | Executa as 3 validações essenciais: `oxlint`, `tsc --noEmit` e `vitest` |
+| `pnpm test` / `pnpm test:watch` | Executa os testes unitários em `tests/unit/` |
+| `pnpm lint` / `pnpm lint:fix` | Executa o Oxlint (com opção de correção automática) |
+| `pnpm build` | Gera o build de produção do Next.js |
+| `pnpm db:emit` | Emite `src/server/db/contract.json` e `contract.d.ts` a partir de `contract.prisma` |
+| `pnpm db:update` | Aplica alterações de `src/server/db/contract.prisma` no banco local |
+| `pnpm db:verify` | Verifica se o banco e a assinatura do contrato estão sincronizados |
+| `pnpm db:studio` | Abre o Prisma Studio para inspecionar o banco |
 
 ---
 
 ## Como Contribuir
 
 1. Faça um **Fork** do projeto e crie uma branch (`git switch -c feat/minha-melhoria`).
-2. Rode `npm install && npm run setup` para preparar o ambiente.
-3. Antes de abrir o PR, valide com `npm run check` (mesma checagem leve executada no CI apenas em PRs) e consulte [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md) se alterar fluxos de usuário.
+2. Rode `pnpm install && pnpm setup` para preparar o ambiente (em novas worktrees Git, `pnpm install --offline` reutiliza o store local).
+3. Antes de abrir o PR, valide com `pnpm check` (mesma checagem leve executada no CI apenas em PRs) e consulte [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md) se alterar fluxos de usuário.
 4. Use commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
 
 ---

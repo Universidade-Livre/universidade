@@ -4,9 +4,10 @@ FROM gcr.io/distroless/nodejs24-debian13:nonroot AS base-distroless
 
 # Deps Stage
 FROM base AS deps
+RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
 WORKDIR /app
-COPY package*.json .
-RUN npm ci
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # Build Stage
 FROM base AS build
@@ -14,7 +15,7 @@ WORKDIR /app
 COPY --from=deps /app/node_modules node_modules
 COPY . .
 ENV SKIP_ENV_VALIDATION=true
-RUN npx prisma contract emit && npm run build
+RUN pnpm exec prisma contract emit && pnpm build
 
 # Runtime Stage
 FROM base-distroless AS runtime
