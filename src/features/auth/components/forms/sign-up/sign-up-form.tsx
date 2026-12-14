@@ -4,6 +4,7 @@ import { AuthFormErrorAlert } from "@/features/auth/components/forms/auth-form-e
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { PasswordInput } from "@/shared/components/ui/password-input";
 import { signUpAction } from "@/server/actions/auth/sign-up";
 import { ArrowRight } from "lucide-react";
 import { useActionState } from "react";
@@ -58,10 +59,9 @@ export const SignUpForm = () => {
           >
             Senha
           </Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="new-password"
             placeholder="Digite uma senha"
             minLength={8}
@@ -76,10 +76,9 @@ export const SignUpForm = () => {
           >
             Confirmar senha
           </Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type="password"
             autoComplete="new-password"
             placeholder="Repita a senha"
             minLength={8}
