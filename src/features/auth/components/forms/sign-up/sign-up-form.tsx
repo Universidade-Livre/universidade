@@ -1,32 +1,34 @@
 "use client";
 
 import { AuthFormErrorAlert } from "@/features/auth/components/forms/auth-form-error-alert";
+import { useAuthRedirect } from "@/features/auth/hooks/use-auth-redirect";
 import { signUpAction } from "@/server/actions/auth/sign-up";
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
 import { SignUpInput, signUpSchema } from "@/shared/schemas/auth.schema";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { startTransition, useActionState } from "react";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
+import { FormTextField } from "../FormTextField";
+
+interface SignUpFormProps {
+  redirectTo?: string;
+}
 
 const INITIAL_AUTH_STATE: AuthActionState = {
   errorMessages: [],
 };
 
-export function SignUpForm() {
+export function SignUpForm({ redirectTo }: SignUpFormProps) {
   const [state, formAction, isPending] = useActionState(
     signUpAction,
     INITIAL_AUTH_STATE,
   );
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<SignUpInput>({
+  useAuthRedirect(state.redirectTo);
+
+  const methods = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
       name: "",
@@ -36,129 +38,83 @@ export function SignUpForm() {
     },
   });
 
-  const onSubmit = handleSubmit((_, event) => {
-    const form = event?.currentTarget as HTMLFormElement | undefined;
-    const formData = form ? new FormData(form) : new FormData();
-
+  const onSubmit = methods.handleSubmit((data) => {
     startTransition(() => {
-      formAction(formData);
+      formAction({ ...data, redirectTo });
     });
   });
 
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <AuthFormErrorAlert
-        title="Não foi possível cadastrar sua conta."
-        messages={state.errorMessages}
-        className="-mt-4"
-      />
+  const isLocked = isPending || Boolean(state.redirectTo);
 
-      <div className="space-y-2">
-        <Label htmlFor="name" className="text-sm font-medium text-zinc-200">
-          Nome
-        </Label>
-        <Input
-          id="name"
+  return (
+    <FormProvider {...methods}>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-busy={isLocked}
+        className="space-y-4"
+      >
+        <AuthFormErrorAlert
+          title="Não foi possível cadastrar sua conta."
+          messages={state.errorMessages}
+        />
+
+        <FormTextField<SignUpInput>
+          name="name"
+          label="Nome"
           type="text"
           autoComplete="name"
           placeholder="Seu nome"
-          disabled={isPending}
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby={errors.name ? "name-error" : undefined}
-          {...register("name")}
+          readOnly={isLocked}
         />
-        {errors.name?.message && (
-          <p id="name-error" className="text-xs text-red-400" role="alert">
-            {errors.name.message}
-          </p>
-        )}
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium text-zinc-200">
-          E-mail
-        </Label>
-        <Input
-          id="email"
+        <FormTextField<SignUpInput>
+          name="email"
+          label="E-mail"
           type="email"
           autoComplete="email"
-          placeholder="Digite seu email"
-          disabled={isPending}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
+          placeholder="Digite seu e-mail"
+          readOnly={isLocked}
         />
-        {errors.email?.message && (
-          <p id="email-error" className="text-xs text-red-400" role="alert">
-            {errors.email.message}
-          </p>
-        )}
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label
-            htmlFor="password"
-            className="text-sm font-medium text-zinc-200"
-          >
-            Senha
-          </Label>
-          <Input
-            id="password"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormTextField<SignUpInput>
+            name="password"
+            label="Senha"
             type="password"
             autoComplete="new-password"
             placeholder="Digite uma senha"
-            disabled={isPending}
-            aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? "password-error" : undefined}
-            {...register("password")}
+            readOnly={isLocked}
           />
-          {errors.password?.message && (
-            <p id="password-error" className="text-xs text-red-400" role="alert">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
 
-        <div className="space-y-2">
-          <Label
-            htmlFor="confirmPassword"
-            className="text-sm font-medium text-zinc-200"
-          >
-            Confirmar senha
-          </Label>
-          <Input
-            id="confirmPassword"
+          <FormTextField<SignUpInput>
+            name="confirmPassword"
+            label="Confirmar senha"
             type="password"
             autoComplete="new-password"
             placeholder="Repita a senha"
-            disabled={isPending}
-            aria-invalid={Boolean(errors.confirmPassword)}
-            aria-describedby={
-              errors.confirmPassword ? "confirmPassword-error" : undefined
-            }
-            {...register("confirmPassword")}
+            readOnly={isLocked}
           />
-          {errors.confirmPassword?.message && (
-            <p
-              id="confirmPassword-error"
-              className="text-xs text-red-400"
-              role="alert"
-            >
-              {errors.confirmPassword.message}
-            </p>
-          )}
         </div>
-      </div>
 
-      <Button
-        type="submit"
-        disabled={isPending}
-        className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-      >
-        {isPending ? "Criando conta..." : "Criar conta"}
-        <ArrowRight className="h-4 w-4" />
-      </Button>
-    </form>
+        <Button
+          type="submit"
+          disabled={isLocked}
+          className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+        >
+          {isLocked ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span>Criando conta...</span>
+            </>
+          ) : (
+            <>
+              <span>Criar conta</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </form>
+    </FormProvider>
   );
 }

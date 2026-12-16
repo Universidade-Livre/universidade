@@ -1,12 +1,12 @@
 "use client";
 
-import NavbarAccount from "@/shared/components/layout/navbar/navbar-account";
 import Navigation from "@/shared/components/layout/navbar/navigation/navigation";
 import NavigationMobile from "@/shared/components/layout/navbar/navigation/navigation-mobile";
 import { isStudyWorkspacePath } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { NavbarAccount } from "./navbar-account";
 
 export const Navbar = () => {
   const pathname = usePathname();

@@ -1,54 +1,66 @@
 "use server";
 
 import {
-  completeAuthRedirect,
   enforceAuthRateLimit,
-  getFormBoolean,
-  getFormString,
   handleAuthError,
+  resolveAuthSuccess,
   validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
+import { routes } from "@/shared/lib/routes";
 import { LoginInput, loginSchema } from "@/shared/schemas/auth.schema";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
 
-const RATE_LIMIT = {
+export type LoginActionPayload = LoginInput & {
+  redirectTo?: string;
+};
+
+const IP_RATE_LIMIT = {
   namespace: "action:auth:login:ip",
-  limit: 5,
+  limit: 20,
   windowInSeconds: 60,
 } as const;
 
-export const loginAction = async (
-  _prevState: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> => {
-  const requestHeaders = await headers();
-  const rateLimitError = await enforceAuthRateLimit(requestHeaders, RATE_LIMIT);
-  if (rateLimitError) {
-    return rateLimitError;
+const sanitizeDestination = (redirectTo?: string): string | undefined => {
+  if (
+    redirectTo &&
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//") &&
+    !redirectTo.startsWith("/\\")
+  ) {
+    return redirectTo;
   }
 
-  const validation = validateAuthInput(loginSchema, {
-    email: getFormString(formData, "email"),
-    password: getFormString(formData, "password"),
-    rememberMe: getFormBoolean(formData, "rememberMe"),
-  });
+  return routes.home();
+};
 
+export const loginAction = async (
+  _prevState: AuthActionState,
+  rawInput: LoginActionPayload,
+): Promise<AuthActionState> => {
+  const validation = validateAuthInput(loginSchema, rawInput);
   if (!validation.success) {
     return validation.state;
   }
 
-  const body: LoginInput = validation.data;
+  const requestHeaders = await headers();
+  const rateLimitError = await enforceAuthRateLimit(
+    requestHeaders,
+    IP_RATE_LIMIT,
+  );
+  if (rateLimitError) {
+    return rateLimitError;
+  }
 
   try {
     await auth.api.signInEmail({
-      body,
+      body: validation.data,
       headers: requestHeaders,
     });
   } catch (error) {
     return handleAuthError(error, "login");
   }
 
-  return completeAuthRedirect();
+  return resolveAuthSuccess(sanitizeDestination(rawInput.redirectTo));
 };

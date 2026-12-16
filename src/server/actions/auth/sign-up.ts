@@ -1,16 +1,19 @@
 "use server";
 
 import {
-  completeAuthRedirect,
   enforceAuthRateLimit,
-  getFormString,
   handleAuthError,
+  resolveAuthSuccess,
   validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
 import { SignUpInput, signUpSchema } from "@/shared/schemas/auth.schema";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
+
+export type SignUpActionPayload = SignUpInput & {
+  redirectTo?: string;
+};
 
 const RATE_LIMIT = {
   namespace: "action:auth:sign-up:ip",
@@ -20,26 +23,20 @@ const RATE_LIMIT = {
 
 export const signUpAction = async (
   _prevState: AuthActionState,
-  formData: FormData,
+  rawInput: SignUpActionPayload,
 ): Promise<AuthActionState> => {
+  const validation = validateAuthInput(signUpSchema, rawInput);
+  if (!validation.success) {
+    return validation.state;
+  }
+
   const requestHeaders = await headers();
   const rateLimitError = await enforceAuthRateLimit(requestHeaders, RATE_LIMIT);
   if (rateLimitError) {
     return rateLimitError;
   }
 
-  const validation = validateAuthInput(signUpSchema, {
-    name: getFormString(formData, "name"),
-    email: getFormString(formData, "email"),
-    password: getFormString(formData, "password"),
-    confirmPassword: getFormString(formData, "confirmPassword"),
-  });
-
-  if (!validation.success) {
-    return validation.state;
-  }
-
-  const { name, email, password }: SignUpInput = validation.data;
+  const { name, email, password } = validation.data;
 
   try {
     await auth.api.signUpEmail({
@@ -50,5 +47,5 @@ export const signUpAction = async (
     return handleAuthError(error, "sign-up");
   }
 
-  return completeAuthRedirect();
+  return resolveAuthSuccess(rawInput.redirectTo);
 };

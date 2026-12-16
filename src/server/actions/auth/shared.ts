@@ -5,7 +5,6 @@ import { routes } from "@/shared/lib/routes";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { APIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 
 type AuthFlow = "login" | "sign-up";
@@ -126,8 +125,13 @@ export const handleAuthError = (
   return { errorMessages: [UNEXPECTED_ERROR_MESSAGE] };
 };
 
-export function completeAuthRedirect(destination = routes.home()): never {
+export function resolveAuthSuccess(
+  destination = routes.home(),
+): AuthActionState {
   revalidatePath("/", "layout");
-  revalidatePath("/", "page");
-  redirect(destination);
+
+  return {
+    errorMessages: [],
+    redirectTo: destination,
+  };
 }
