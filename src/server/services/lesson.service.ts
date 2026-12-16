@@ -3,12 +3,27 @@ import "server-only";
 import { toLessonFromModel } from "@/server/mappers/lesson.mapper";
 import { LessonModel } from "@/server/models/lesson.model";
 import {
-  getLessonModelsBySubjectId
+  getLessonModelsBySubjectId,
+  getLessonSubjectIdById,
 } from "@/server/repositories/lesson.repository";
+import { createCachedQuery } from "@/server/services/cache";
+import { getSubjectById } from "@/server/services/subject.service";
 import { Lesson } from "@/shared/types/course/lesson.interface";
-import { unstable_cache } from "next/cache";
+import { Subject } from "@/shared/types/course/subject.interface";
+import { cache } from "react";
 
-export const getLessonsBySubjectId = unstable_cache(
+const getSubjectIdByLessonId = createCachedQuery(
+  async (lessonId: string): Promise<string | null> => {
+    return await getLessonSubjectIdById(lessonId);
+  },
+  ["service:lesson:get-subject-id-by-id"],
+  {
+    revalidate: false,
+    tags: ["lesson"],
+  },
+);
+
+export const getLessonsBySubjectId = createCachedQuery(
   async (subjectId: string): Promise<Lesson[]> => {
     const lessons: LessonModel[] = await getLessonModelsBySubjectId(subjectId);
     return lessons.map(toLessonFromModel);
@@ -17,5 +32,36 @@ export const getLessonsBySubjectId = unstable_cache(
   {
     revalidate: false,
     tags: ["lesson"],
+  },
+);
+
+export interface LessonStudyContext {
+  subject: Subject;
+  lessons: Lesson[];
+  currentLesson: Lesson;
+}
+
+export const getLessonStudyContextById = cache(
+  async (lessonId: string): Promise<LessonStudyContext | null> => {
+    const subjectId = await getSubjectIdByLessonId(lessonId);
+    if (!subjectId) {
+      return null;
+    }
+
+    const [subject, lessons] = await Promise.all([
+      getSubjectById(subjectId),
+      getLessonsBySubjectId(subjectId),
+    ]);
+
+    if (!subject || lessons.length === 0) {
+      return null;
+    }
+
+    const currentLesson = lessons.find((lesson) => lesson.id === lessonId);
+    if (!currentLesson) {
+      return null;
+    }
+
+    return { subject, lessons, currentLesson };
   },
 );

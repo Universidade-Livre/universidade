@@ -4,36 +4,118 @@ import { db } from "@/server/db/client";
 import { UserLessonProgressModel } from "@/server/models/user-lesson-progress.model";
 import { and } from "@prisma/orm-postgres/orm-client";
 
+type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const refreshUserSubjectProgress = async (
+  tx: DbTx,
+  userId: string,
+  subjectId: string,
+  preferredLastLessonId?: string,
+): Promise<void> => {
+  const subjectLessons = await tx.orm.public.Lesson.where({ subjectId })
+    .select("id")
+    .all();
+  const subjectLessonIds = subjectLessons.map((lesson) => lesson.id);
+
+  const completedRows =
+    subjectLessonIds.length === 0
+      ? []
+      : await tx.orm.public.UserLessonProgress.where((progress) =>
+          and(
+            progress.userId.eq(userId),
+            progress.lessonId.in(subjectLessonIds),
+          ),
+        )
+          .orderBy((progress) => progress.completedAt.desc())
+          .select("lessonId")
+          .all();
+
+  const existingSummary = await tx.orm.public.UserSubjectProgress.where({
+    userId,
+    subjectId,
+  })
+    .select("userId")
+    .first();
+
+  if (completedRows.length === 0) {
+    if (existingSummary) {
+      await tx.orm.public.UserSubjectProgress.where({
+        userId,
+        subjectId,
+      }).delete();
+    }
+    return;
+  }
+
+  const lastLessonId =
+    preferredLastLessonId ?? completedRows[0]?.lessonId ?? null;
+
+  if (existingSummary) {
+    await tx.orm.public.UserSubjectProgress.where({
+      userId,
+      subjectId,
+    }).update({
+      completedCount: completedRows.length,
+      lastLessonId,
+      updatedAt: new Date(),
+    });
+    return;
+  }
+
+  await tx.orm.public.UserSubjectProgress.create({
+    userId,
+    subjectId,
+    completedCount: completedRows.length,
+    lastLessonId,
+  });
+};
+
 export async function toggleUserLessonProgressModelByUserIdAndLessonId(
   userId: string,
   lessonId: string,
 ): Promise<UserLessonProgressModel | null> {
-  return await db.transaction(async (tx): Promise<UserLessonProgressModel | null> => {
-    const existing = await tx.orm.public.UserLessonProgress
-      .where({ userId, lessonId })
-      .select("userId", "lessonId")
-      .first();
+  return await db.transaction(
+    async (tx): Promise<UserLessonProgressModel | null> => {
+      const lesson = await tx.orm.public.Lesson.where({ id: lessonId })
+        .select("id", "subjectId")
+        .first();
 
-    if (existing) {
-      return await tx.orm.public.UserLessonProgress
-        .where({ userId, lessonId })
+      if (!lesson) {
+        return null;
+      }
+
+      const existing = await tx.orm.public.UserLessonProgress.where({
+        userId,
+        lessonId,
+      })
         .select("userId", "lessonId")
-        .delete();
-    }
+        .first();
 
-    const lessonExists = await tx.orm.public.Lesson
-      .where({ id: lessonId })
-      .select("id")
-      .first();
+      let result: UserLessonProgressModel | null;
+      if (existing) {
+        result = await tx.orm.public.UserLessonProgress.where({
+          userId,
+          lessonId,
+        })
+          .select("userId", "lessonId")
+          .delete();
+        await refreshUserSubjectProgress(tx, userId, lesson.subjectId);
+      } else {
+        result = await tx.orm.public.UserLessonProgress.select(
+          "userId",
+          "lessonId",
+        ).create({ userId, lessonId });
+        await refreshUserSubjectProgress(
+          tx,
+          userId,
+          lesson.subjectId,
+          lessonId,
+        );
+      }
 
-    if (!lessonExists) {
-      return null;
-    }
-
-    return await tx.orm.public.UserLessonProgress
-      .select("userId", "lessonId")
-      .create({ userId, lessonId });
-  });
+      return result;
+    },
+  );
 }
 
 export async function syncUserLessonProgressModels(
@@ -45,9 +127,10 @@ export async function syncUserLessonProgressModels(
   }
 
   return await db.transaction(async (tx): Promise<number> => {
-    const validLessons = await tx.orm.public.Lesson
-      .where((lesson) => lesson.id.in(lessonIds))
-      .select("id")
+    const validLessons = await tx.orm.public.Lesson.where((lesson) =>
+      lesson.id.in(lessonIds),
+    )
+      .select("id", "subjectId")
       .all();
 
     if (validLessons.length === 0) {
@@ -55,8 +138,10 @@ export async function syncUserLessonProgressModels(
     }
 
     const validIds = validLessons.map((lesson) => lesson.id);
-    const existingProgress = await tx.orm.public.UserLessonProgress
-      .where((progress) => and(progress.userId.eq(userId), progress.lessonId.in(validIds)))
+    const existingProgress = await tx.orm.public.UserLessonProgress.where(
+      (progress) =>
+        and(progress.userId.eq(userId), progress.lessonId.in(validIds)),
+    )
       .select("lessonId")
       .all();
 
@@ -71,6 +156,16 @@ export async function syncUserLessonProgressModels(
 
     const plan = tx.sql.public.user_lesson_progress.insert(missingRows).build();
     const { affectedRows } = await tx.execute(plan);
+
+    const affectedSubjectIds = new Set(
+      validLessons
+        .filter((lesson) => !existingIds.has(lesson.id))
+        .map((lesson) => lesson.subjectId),
+    );
+    for (const subjectId of affectedSubjectIds) {
+      await refreshUserSubjectProgress(tx, userId, subjectId);
+    }
+
     return affectedRows;
   });
 }

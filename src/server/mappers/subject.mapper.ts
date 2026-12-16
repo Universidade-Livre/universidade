@@ -3,17 +3,21 @@ import "server-only";
 import { toSubjectBookFromModel } from "@/server/mappers/subject-book.mapper";
 import { SubjectModel } from "@/server/models/subject.model";
 import { Subject } from "@/shared/types/course/subject.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 
 export function toSubjectFromModel(subject: SubjectModel): Subject {
-  const prerequisiteById = new Map<string, Pick<Subject, "id" | "name" | "number">>();
-  subject.dependents.forEach((relation) => {
-    const prerequisite = relation.prerequisite;
+  const prerequisiteById = new Map<
+    string,
+    Pick<Subject, "id" | "slug" | "name" | "number">
+  >();
+  subject.prerequisites.forEach((prerequisite) => {
     if (!prerequisite?.id || prerequisite.id === subject.id) {
       return;
     }
 
     prerequisiteById.set(prerequisite.id, {
       id: prerequisite.id,
+      slug: prerequisite.slug,
       name: prerequisite.name,
       number: prerequisite.number,
     });
@@ -21,33 +25,43 @@ export function toSubjectFromModel(subject: SubjectModel): Subject {
 
   return {
     id: subject.id,
+    slug: subject.slug,
     name: subject.name,
+    description: subject.description,
+    category: subject.category,
     number: subject.number,
-    lessons: subject.lessons.length,
-    lessonsDurationSeconds: subject.lessons.reduce(
-      (acc, lesson) => acc + (lesson.durationSeconds ?? 0),
-      0,
-    ),
+    lessons: subject.lessonsCount,
+    lessonsDurationSeconds: subject.lessonsDurationSeconds,
+    firstLessonId: subject.firstLessonId,
     books: subject.books.map(toSubjectBookFromModel),
     prerequisites: Array.from(prerequisiteById.values()),
-    info: {
-      course: subject.semester.course,
+    tracks: subject.tracks.map((track) => ({
+      number: track.number,
+      course: track.semester.course,
       semester: {
-        id: subject.semester.id,
-        number: subject.semester.number,
+        id: track.semester.id,
+        number: track.semester.number,
       },
-    },
+    })),
   };
 }
 
-export function toSubjectsGroupedByLessonIds(
+export function toUserSubjectProgressEntries(
   subjects: SubjectModel[],
-  completedLessonIds: ReadonlySet<string>,
-): Array<[lessonIds: string[], subject: Subject]> {
-  return subjects.map((subject) => [
-    subject.lessons
-      .filter((lesson) => completedLessonIds.has(lesson.id))
-      .map((lesson) => lesson.id),
-    toSubjectFromModel(subject),
-  ]);
+  completedLessonIdsBySubjectId: ReadonlyMap<string, string[]>,
+  lastLessonIdBySubjectId?: ReadonlyMap<string, string | null>,
+): UserSubjectProgressEntry[] {
+  return subjects.map((subject) => {
+    const lessonIds = completedLessonIdsBySubjectId.get(subject.id) ?? [];
+    const lastLessonId =
+      lastLessonIdBySubjectId?.get(subject.id) ??
+      lessonIds[lessonIds.length - 1] ??
+      null;
+
+    return {
+      lessonIds,
+      subject: toSubjectFromModel(subject),
+      lastLessonId,
+    };
+  });
 }
