@@ -1,5 +1,6 @@
 "use client";
 
+import { isStudyWorkspacePath } from "@/shared/lib/routes";
 import { usePathname } from "next/navigation";
 
 const START_YEAR: number = 2025;
@@ -11,7 +12,7 @@ const COPYRIGHT_LABEL: string =
 
 const Footer = () => {
   const pathname = usePathname();
-  if (pathname.startsWith("/meu-curso/")) {
+  if (isStudyWorkspacePath(pathname)) {
     return null;
   }
 

@@ -3,13 +3,14 @@
 import NavbarAccount from "@/shared/components/layout/navbar/navbar-account";
 import Navigation from "@/shared/components/layout/navbar/navigation/navigation";
 import NavigationMobile from "@/shared/components/layout/navbar/navigation/navigation-mobile";
+import { isStudyWorkspacePath } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export const Navbar = () => {
   const pathname = usePathname();
-  const isCourseWorkspace = pathname.startsWith("/meu-curso/");
+  const isCourseWorkspace = isStudyWorkspacePath(pathname);
 
   return (
     <header className="sticky top-0 z-40 h-14 border-b border-secondary bg-card/95 backdrop-blur-md">
