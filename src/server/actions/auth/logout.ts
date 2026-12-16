@@ -10,7 +10,7 @@ const RATE_LIMIT = {
   windowInSeconds: 60,
 } as const;
 
-export const logoutAction = async () => {
+export const logoutAction = async (): Promise<never> => {
   const requestHeaders = await headers();
   const ratelimit = await rateLimit({
     namespace: "action:auth:logout:ip",
@@ -24,7 +24,9 @@ export const logoutAction = async () => {
         headers: requestHeaders,
       });
     }
-  } finally {
-    completeAuthRedirect();
+  } catch (error) {
+    console.error("[auth:logout] Sign-out error:", error);
   }
+
+  return completeAuthRedirect();
 };

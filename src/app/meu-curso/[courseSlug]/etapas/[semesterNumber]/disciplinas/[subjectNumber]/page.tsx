@@ -1,28 +1,26 @@
 import { getCourseBySlug } from "@/server/services/course.service";
 import { getLessonsBySubjectId } from "@/server/services/lesson.service";
 import { routes } from "@/shared/lib/routes";
+import {
+  SubjectParams,
+  SubjectParamsInput,
+  subjectParamsSchema,
+} from "@/shared/schemas/params.schema";
 import { Course } from "@/shared/types/course/course.interface";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { notFound, redirect } from "next/navigation";
-import { z } from "zod";
-
-const paramsSchema = z.object({
-  courseSlug: z.string().min(1),
-  semesterNumber: z.coerce.number().int().positive(),
-  subjectNumber: z.coerce.number().int().positive(),
-});
 
 export const SubjectPage = async ({
   params: rawParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<SubjectParamsInput>;
 }) => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = subjectParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const { courseSlug, semesterNumber, subjectNumber } = params.data;
+  const { courseSlug, semesterNumber, subjectNumber }: SubjectParams = params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
   const subject = course?.semesters
     .find((semester) => semester.number === semesterNumber)

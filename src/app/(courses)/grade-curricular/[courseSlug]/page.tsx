@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
 import { getCourseBySlug } from "@/server/services/course.service";
+import {
+  CourseParams,
+  CourseParamsInput,
+  courseParamsSchema,
+} from "@/shared/schemas/params.schema";
 import { Course as CourseType } from "@/shared/types/course/course.interface";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 
 export const dynamic = "force-dynamic";
-
-const paramsSchema = z.object({
-  courseSlug: z.string().min(1),
-});
 
 export const generateMetadata = async ({
   params: rawParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<CourseParamsInput>;
 }): Promise<Metadata> => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     return {
       title: "Grade Curricular | Universidade Brasileira Livre",
@@ -39,14 +39,14 @@ export const generateMetadata = async ({
 export const CoursePage = async ({
   params: rawParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<CourseParamsInput>;
 }) => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const { courseSlug } = params.data;
+  const { courseSlug }: CourseParams = params.data;
   const course: CourseType | null = await getCourseBySlug(courseSlug);
   if (!course) {
     notFound();

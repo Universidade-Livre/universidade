@@ -1,28 +1,23 @@
 "use server";
 
 import {
-  AuthActionState,
   completeAuthRedirect,
-  emailFieldSchema,
   enforceAuthRateLimit,
-  parseAuthFormData,
-  passwordFieldSchema,
+  getFormBoolean,
+  getFormString,
+  handleAuthError,
+  validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
+import { LoginInput, loginSchema } from "@/shared/schemas/auth.schema";
+import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
-import { z } from "zod";
 
 const RATE_LIMIT = {
   namespace: "action:auth:login:ip",
   limit: 5,
   windowInSeconds: 60,
 } as const;
-
-const formSchema = z.object({
-  email: emailFieldSchema,
-  password: passwordFieldSchema("A senha"),
-  rememberMe: z.preprocess((value) => value === "true", z.boolean()),
-});
 
 export const loginAction = async (
   _prevState: AuthActionState,
@@ -34,35 +29,25 @@ export const loginAction = async (
     return rateLimitError;
   }
 
-  const parsed = parseAuthFormData(formSchema, formData);
-  if (!parsed.success) {
-    return parsed.error;
+  const validation = validateAuthInput(loginSchema, {
+    email: getFormString(formData, "email"),
+    password: getFormString(formData, "password"),
+    rememberMe: getFormBoolean(formData, "rememberMe"),
+  });
+
+  if (!validation.success) {
+    return validation.state;
   }
 
-  const { email, password, rememberMe } = parsed.data;
-  let response: Response;
+  const body: LoginInput = validation.data;
+
   try {
-    response = await auth.api.signInEmail({
-      body: { email, password, rememberMe },
+    await auth.api.signInEmail({
+      body,
       headers: requestHeaders,
-      asResponse: true,
     });
-  } catch {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
-    };
-  }
-
-  if (response.status === 401) {
-    return {
-      errorMessages: ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
-    };
+  } catch (error) {
+    return handleAuthError(error, "login");
   }
 
   return completeAuthRedirect();

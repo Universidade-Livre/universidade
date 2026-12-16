@@ -2,38 +2,50 @@ import "server-only";
 
 import { rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
 import { routes } from "@/shared/lib/routes";
+import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
+import { APIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-export const MAX_EMAIL_LENGTH = 254;
-export const MIN_PASSWORD_LENGTH = 8;
-export const MAX_PASSWORD_LENGTH = 128;
+type AuthFlow = "login" | "sign-up";
 
-export interface AuthActionState {
-  errorMessages: string[];
-}
+const RATE_LIMIT_MESSAGE =
+  "Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.";
+const INVALID_CREDENTIALS_MESSAGE = "E-mail ou senha inválidos.";
+const EMAIL_NOT_VERIFIED_MESSAGE =
+  "Confirme seu e-mail antes de acessar sua conta.";
+const SIGN_UP_CONFLICT_MESSAGE =
+  "Verifique os dados informados ou tente utilizar outro e-mail.";
+const UNEXPECTED_ERROR_MESSAGE =
+  "Ocorreu um erro interno. Tente novamente mais tarde.";
 
-export const emailFieldSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .pipe(z.email({ message: "Email inválido." }))
-  .pipe(
-    z.string().max(MAX_EMAIL_LENGTH, {
-      message: `O email deve ter no máximo ${MAX_EMAIL_LENGTH} caracteres.`,
-    }),
-  );
+const ERROR_MESSAGES_BY_FLOW: Record<AuthFlow, Record<string, string>> = {
+  login: {
+    INVALID_EMAIL: INVALID_CREDENTIALS_MESSAGE,
+    INVALID_PASSWORD: INVALID_CREDENTIALS_MESSAGE,
+    INVALID_EMAIL_OR_PASSWORD: INVALID_CREDENTIALS_MESSAGE,
+    EMAIL_NOT_VERIFIED: EMAIL_NOT_VERIFIED_MESSAGE,
+  },
+  "sign-up": {
+    INVALID_EMAIL: "Informe um e-mail válido.",
+    INVALID_PASSWORD: "Informe uma senha válida.",
+    PASSWORD_TOO_SHORT: "A senha deve ter pelo menos 8 caracteres.",
+    PASSWORD_TOO_LONG: "A senha deve ter no máximo 128 caracteres.",
+    USER_ALREADY_EXISTS: SIGN_UP_CONFLICT_MESSAGE,
+    USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: SIGN_UP_CONFLICT_MESSAGE,
+  },
+};
 
-export const passwordFieldSchema = (label = "A senha") =>
-  z
-    .string()
-    .min(MIN_PASSWORD_LENGTH, {
-      message: `${label} deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-    })
-    .max(MAX_PASSWORD_LENGTH, {
-      message: `${label} deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.`,
-    });
+const STATUS_FALLBACKS_BY_FLOW: Record<AuthFlow, Record<number, string>> = {
+  login: {
+    401: INVALID_CREDENTIALS_MESSAGE,
+    403: EMAIL_NOT_VERIFIED_MESSAGE,
+  },
+  "sign-up": {
+    422: SIGN_UP_CONFLICT_MESSAGE,
+  },
+};
 
 export const enforceAuthRateLimit = async (
   requestHeaders: Headers,
@@ -48,18 +60,30 @@ export const enforceAuthRateLimit = async (
 
   if (!ratelimit.allowed) {
     return {
-      errorMessages: ["Muitas requisições. Tente novamente em alguns instantes."],
+      errorMessages: [RATE_LIMIT_MESSAGE],
     };
   }
 
   return null;
 };
 
-export const parseAuthFormData = <T>(
-  schema: z.ZodType<T>,
-  formData: FormData,
-): { success: true; data: T } | { success: false; error: AuthActionState } => {
-  const parsed = schema.safeParse(Object.fromEntries(formData));
+export const getFormString = (formData: FormData, key: string): string => {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : "";
+};
+
+export const getFormBoolean = (formData: FormData, key: string): boolean => {
+  const value = formData.get(key);
+  return value === "true" || value === "on";
+};
+
+export const validateAuthInput = <TSchema extends z.ZodType>(
+  schema: TSchema,
+  input: unknown,
+):
+  | { success: true; data: z.infer<TSchema> }
+  | { success: false; state: AuthActionState } => {
+  const parsed = schema.safeParse(input);
   if (parsed.success) {
     return { success: true, data: parsed.data };
   }
@@ -70,17 +94,40 @@ export const parseAuthFormData = <T>(
 
   return {
     success: false,
-    error: {
+    state: {
       errorMessages:
         messages.length > 0
           ? messages
-          : ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
+          : ["Verifique os dados informados e tente novamente."],
     },
   };
 };
 
-export const completeAuthRedirect = (): never => {
+export const handleAuthError = (
+  error: unknown,
+  flow: AuthFlow,
+): AuthActionState => {
+  if (error instanceof APIError) {
+    if (error.statusCode === 429 || error.body?.code === "TOO_MANY_REQUESTS") {
+      return { errorMessages: [RATE_LIMIT_MESSAGE] };
+    }
+
+    const code = typeof error.body?.code === "string" ? error.body.code : "";
+    const mappedMessage =
+      ERROR_MESSAGES_BY_FLOW[flow][code] ??
+      STATUS_FALLBACKS_BY_FLOW[flow][error.statusCode];
+
+    if (mappedMessage) {
+      return { errorMessages: [mappedMessage] };
+    }
+  }
+
+  console.error(`[auth:${flow}] Authentication error:`, error);
+  return { errorMessages: [UNEXPECTED_ERROR_MESSAGE] };
+};
+
+export function completeAuthRedirect(destination = routes.home()): never {
   revalidatePath("/", "layout");
   revalidatePath("/", "page");
-  redirect(routes.home());
-};
+  redirect(destination);
+}

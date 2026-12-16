@@ -1,15 +1,13 @@
 "use client";
 
 import { toggleLessonIdInList } from "@/features/progress/lib/progress";
-import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-progress.interface";
-import z from "zod";
+import {
+  UserLessonProgress,
+  userLessonProgressSchema,
+} from "@/shared/schemas/user-lesson-progress.schema";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
-
-const progressSchema: z.ZodType<UserLessonProgress> = z.object({
-  lessons: z.array(z.string()),
-});
 
 interface UserLessonProgressStore {
   progress: UserLessonProgress;
@@ -44,7 +42,7 @@ export const useUserLessonProgressStore = create<UserLessonProgressStore>()(
           return;
         }
 
-        const progress = progressSchema.safeParse(state.progress);
+        const progress = userLessonProgressSchema.safeParse(state.progress);
         if (!progress.success) {
           console.error("O progresso salvo no Local Storage está corrompido ou em formato inválido.");
           state.progress = { lessons: [] };

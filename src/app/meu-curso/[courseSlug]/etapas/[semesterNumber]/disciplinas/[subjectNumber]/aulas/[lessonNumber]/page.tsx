@@ -1,30 +1,27 @@
 import SubjectProgress from "@/features/progress/components/subject-progress/subject-progress";
 import { getCourseBySlug } from "@/server/services/course.service";
 import { getLessonsBySubjectId } from "@/server/services/lesson.service";
+import {
+  LessonParams,
+  LessonParamsInput,
+  lessonParamsSchema,
+} from "@/shared/schemas/params.schema";
 import { Course } from "@/shared/types/course/course.interface";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { notFound } from "next/navigation";
-import { z } from "zod";
-
-const paramsSchema = z.object({
-  courseSlug: z.string().min(1),
-  semesterNumber: z.coerce.number().int().positive(),
-  subjectNumber: z.coerce.number().int().positive(),
-  lessonNumber: z.coerce.number().int().positive(),
-});
 
 export const LessonPage = async ({
   params: rawParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<LessonParamsInput>;
 }) => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = lessonParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const { courseSlug, semesterNumber, subjectNumber, lessonNumber } =
+  const { courseSlug, semesterNumber, subjectNumber, lessonNumber }: LessonParams =
     params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
   const subject: Subject | undefined = course?.semesters
