@@ -13,47 +13,56 @@ const sampleCourses: Course[] = [
         id: "s1",
         number: 1,
         subjectsDurationSeconds: 10800,
-        info: {
-          course: {
-            slug: "ciencia-da-computacao",
-            name: "Ciência da Computação",
-            alternativeName: "Computação",
-          },
-        },
         subjects: [
           {
             id: "sub1",
+            slug: "circuitos-digitais",
             number: 1,
             name: "Circuitos Digitais",
+            description: null,
+            category: "Computação",
             lessons: 12,
             lessonsDurationSeconds: 7200,
+            firstLessonId: "l1",
             books: [{ id: "b1", name: "Sistemas Digitais", url: "https://example.com/1" }],
             prerequisites: [],
-            info: {
-              course: {
-                slug: "ciencia-da-computacao",
-                name: "Ciência da Computação",
-                alternativeName: "Computação",
+            tracks: [
+              {
+                number: 1,
+                course: {
+                  slug: "ciencia-da-computacao",
+                  name: "Ciência da Computação",
+                  alternativeName: "Computação",
+                },
+                semester: { id: "s1", number: 1 },
               },
-              semester: { id: "s1", number: 1 },
-            },
+            ],
           },
           {
             id: "sub2",
+            slug: "matematica-discreta",
             number: 2,
             name: "Matemática Discreta",
+            description: null,
+            category: "Computação",
             lessons: 8,
             lessonsDurationSeconds: 3600,
+            firstLessonId: "l13",
             books: [],
-            prerequisites: [{ id: "sub1", name: "Circuitos Digitais", number: 1 }],
-            info: {
-              course: {
-                slug: "ciencia-da-computacao",
-                name: "Ciência da Computação",
-                alternativeName: "Computação",
+            prerequisites: [
+              { id: "sub1", slug: "circuitos-digitais", name: "Circuitos Digitais", number: 1 },
+            ],
+            tracks: [
+              {
+                number: 2,
+                course: {
+                  slug: "ciencia-da-computacao",
+                  name: "Ciência da Computação",
+                  alternativeName: "Computação",
+                },
+                semester: { id: "s1", number: 1 },
               },
-              semester: { id: "s1", number: 1 },
-            },
+            ],
           },
         ],
       },
@@ -61,33 +70,35 @@ const sampleCourses: Course[] = [
         id: "s1b",
         number: 2,
         subjectsDurationSeconds: 14400,
-        info: {
-          course: {
-            slug: "ciencia-da-computacao",
-            name: "Ciência da Computação",
-            alternativeName: "Computação",
-          },
-        },
         subjects: [
           {
             id: "sub4",
+            slug: "estruturas-de-dados",
             number: 1,
             name: "Estruturas de Dados",
+            description: null,
+            category: "Computação",
             lessons: 15,
             lessonsDurationSeconds: 14400,
+            firstLessonId: "l21",
             books: [
               { id: "b3", name: "Algoritmos", url: "https://example.com/3" },
               { id: "b4", name: "Estruturas", url: "https://example.com/4" },
             ],
-            prerequisites: [{ id: "sub2", name: "Matemática Discreta", number: 2 }],
-            info: {
-              course: {
-                slug: "ciencia-da-computacao",
-                name: "Ciência da Computação",
-                alternativeName: "Computação",
+            prerequisites: [
+              { id: "sub2", slug: "matematica-discreta", name: "Matemática Discreta", number: 2 },
+            ],
+            tracks: [
+              {
+                number: 1,
+                course: {
+                  slug: "ciencia-da-computacao",
+                  name: "Ciência da Computação",
+                  alternativeName: "Computação",
+                },
+                semester: { id: "s1b", number: 2 },
               },
-              semester: { id: "s1b", number: 2 },
-            },
+            ],
           },
         ],
       },

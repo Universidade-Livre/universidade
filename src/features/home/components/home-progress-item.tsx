@@ -16,13 +16,36 @@ import { routes } from "@/shared/lib/routes";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
 import Link from "next/link";
+import { memo } from "react";
 
 interface HomeProgressItemProps {
   subject: Subject;
+  resumeLessonId?: string | null;
   subjectProgress: UserSubjectLessonProgress;
 }
 
-export const HomeProgressItem = ({ subject, subjectProgress }: HomeProgressItemProps) => {
+const formatSubjectTrackLabel = (subject: Subject): string => {
+  if (subject.tracks.length === 0) {
+    return subject.category ?? "Curso livre";
+  }
+
+  if (subject.tracks.length === 1) {
+    const track = subject.tracks[0]!;
+    return `${track.course.alternativeName || track.course.name} - Etapa ${track.semester.number}`;
+  }
+
+  return subject.tracks
+    .map((track) => track.course.alternativeName || track.course.name)
+    .join(" · ");
+};
+
+export const HomeProgressItem = memo(({
+  subject,
+  resumeLessonId,
+  subjectProgress,
+}: HomeProgressItemProps) => {
+  const targetLessonId = resumeLessonId ?? subject.firstLessonId;
+
   return (
     <Card
       key={subject.id}
@@ -30,8 +53,7 @@ export const HomeProgressItem = ({ subject, subjectProgress }: HomeProgressItemP
     >
       <CardHeader className="p-0 space-y-1">
         <CardDescription className="font-semibold text-gray-400 leading-tight line-clamp-2 sm:min-h-10 lg:min-h-0">
-          {subject.info.course.alternativeName || subject.info.course.name} -
-          Etapa {subject.info.semester.number}
+          {formatSubjectTrackLabel(subject)}
         </CardDescription>
         <CardTitle className="p-0 text-left text-xl text-white font-semibold leading-tight line-clamp-1">
           <Tooltip>
@@ -61,11 +83,11 @@ export const HomeProgressItem = ({ subject, subjectProgress }: HomeProgressItemP
           className="w-full h-10 bg-zinc-200 text-zinc-900 hover:bg-zinc-300"
         >
           <Link
-            href={routes.myCourseSubject(
-              subject.info.course.slug,
-              subject.info.semester.number,
-              subject.number,
-            )}
+            href={
+              targetLessonId
+                ? routes.lesson(targetLessonId)
+                : routes.subject(subject.slug)
+            }
           >
             Retomar
           </Link>
@@ -73,6 +95,6 @@ export const HomeProgressItem = ({ subject, subjectProgress }: HomeProgressItemP
       </CardContent>
     </Card>
   );
-};
+});
 
 export default HomeProgressItem;

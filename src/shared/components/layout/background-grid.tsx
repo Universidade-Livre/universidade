@@ -1,10 +1,11 @@
 "use client";
 
+import { isStudyWorkspacePath } from "@/shared/lib/routes";
 import { usePathname } from "next/navigation";
 
 export const BackgroundGrid = () => {
   const pathname = usePathname();
-  if (pathname.startsWith("/meu-curso/")) {
+  if (isStudyWorkspacePath(pathname)) {
     return null;
   }
 

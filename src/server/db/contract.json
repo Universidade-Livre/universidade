@@ -20,6 +20,10 @@
       "model": "Semester",
       "namespace": "public"
     },
+    "semester_subject": {
+      "model": "SemesterSubject",
+      "namespace": "public"
+    },
     "session": {
       "model": "Session",
       "namespace": "public"
@@ -42,6 +46,10 @@
     },
     "user_lesson_progress": {
       "model": "UserLessonProgress",
+      "namespace": "public"
+    },
+    "user_subject_progress": {
+      "model": "UserSubjectProgress",
       "namespace": "public"
     },
     "verification": {
@@ -255,6 +263,21 @@
               }
             },
             "relations": {
+              "prerequisites": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "courseId"
+                  ]
+                },
+                "to": {
+                  "model": "SubjectPrerequisite",
+                  "namespace": "public"
+                }
+              },
               "semesters": {
                 "cardinality": "1:N",
                 "on": {
@@ -445,7 +468,7 @@
                   ]
                 },
                 "to": {
-                  "model": "Subject",
+                  "model": "SemesterSubject",
                   "namespace": "public"
                 }
               }
@@ -464,6 +487,80 @@
               },
               "namespaceId": "public",
               "table": "semester"
+            }
+          },
+          "SemesterSubject": {
+            "fields": {
+              "number": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "semesterId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "semester": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "semesterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Semester",
+                  "namespace": "public"
+                }
+              },
+              "subject": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "subjectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Subject",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "number": {
+                  "column": "number"
+                },
+                "semesterId": {
+                  "column": "semesterId"
+                },
+                "subjectId": {
+                  "column": "subjectId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "semester_subject"
             }
           },
           "Session": {
@@ -585,10 +682,45 @@
           },
           "Subject": {
             "fields": {
+              "category": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "firstLessonId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lessonsCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lessonsDurationSeconds": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -599,14 +731,7 @@
                   "kind": "scalar"
                 }
               },
-              "number": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "semesterId": {
+              "slug": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -682,36 +807,62 @@
                   "namespace": "public"
                 }
               },
-              "semester": {
-                "cardinality": "N:1",
-                "nullable": false,
+              "semesters": {
+                "cardinality": "1:N",
                 "on": {
                   "localFields": [
-                    "semesterId"
+                    "id"
                   ],
                   "targetFields": [
-                    "id"
+                    "subjectId"
                   ]
                 },
                 "to": {
-                  "model": "Semester",
+                  "model": "SemesterSubject",
+                  "namespace": "public"
+                }
+              },
+              "userProgresses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "subjectId"
+                  ]
+                },
+                "to": {
+                  "model": "UserSubjectProgress",
                   "namespace": "public"
                 }
               }
             },
             "storage": {
               "fields": {
+                "category": {
+                  "column": "category"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "firstLessonId": {
+                  "column": "firstLessonId"
+                },
                 "id": {
                   "column": "id"
+                },
+                "lessonsCount": {
+                  "column": "lessonsCount"
+                },
+                "lessonsDurationSeconds": {
+                  "column": "lessonsDurationSeconds"
                 },
                 "name": {
                   "column": "name"
                 },
-                "number": {
-                  "column": "number"
-                },
-                "semesterId": {
-                  "column": "semesterId"
+                "slug": {
+                  "column": "slug"
                 },
                 "url": {
                   "column": "url"
@@ -791,6 +942,13 @@
           },
           "SubjectPrerequisite": {
             "fields": {
+              "courseId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "dependentId": {
                 "nullable": false,
                 "type": {
@@ -807,6 +965,22 @@
               }
             },
             "relations": {
+              "course": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "courseId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Course",
+                  "namespace": "public"
+                }
+              },
               "dependent": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -842,6 +1016,9 @@
             },
             "storage": {
               "fields": {
+                "courseId": {
+                  "column": "courseId"
+                },
                 "dependentId": {
                   "column": "dependentId"
                 },
@@ -956,6 +1133,21 @@
                   "model": "Session",
                   "namespace": "public"
                 }
+              },
+              "subjectProgresses": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserSubjectProgress",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -988,6 +1180,16 @@
           },
           "UserLessonProgress": {
             "fields": {
+              "completedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "lessonId": {
                 "nullable": false,
                 "type": {
@@ -1039,6 +1241,9 @@
             },
             "storage": {
               "fields": {
+                "completedAt": {
+                  "column": "completedAt"
+                },
                 "lessonId": {
                   "column": "lessonId"
                 },
@@ -1048,6 +1253,103 @@
               },
               "namespaceId": "public",
               "table": "user_lesson_progress"
+            }
+          },
+          "UserSubjectProgress": {
+            "fields": {
+              "completedCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastLessonId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "subjectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "subject": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "subjectId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Subject",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "completedCount": {
+                  "column": "completedCount"
+                },
+                "lastLessonId": {
+                  "column": "lastLessonId"
+                },
+                "subjectId": {
+                  "column": "subjectId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "user_subject_progress"
             }
           },
           "Verification": {
@@ -1443,6 +1745,99 @@
                 }
               ]
             },
+            "semester_subject": {
+              "columns": {
+                "number": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "semesterId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "subjectId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "semester_subject_semesterId_idx_c8bca8d0"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "semesterId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "semester_subject"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "semester"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "semester_subject_subjectId_idx_84df2a1d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "subjectId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "semester_subject"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "subject"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "semesterId"
+                  ],
+                  "name": "semester_subject_semesterId_idx_c8bca8d0",
+                  "prefix": "semester_subject_semesterId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "subjectId"
+                  ],
+                  "name": "semester_subject_subjectId_idx_84df2a1d",
+                  "prefix": "semester_subject_subjectId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "semesterId",
+                  "subjectId"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "semesterId",
+                    "number"
+                  ]
+                }
+              ]
+            },
             "session": {
               "columns": {
                 "createdAt": {
@@ -1546,9 +1941,42 @@
             },
             "subject": {
               "columns": {
+                "category": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "firstLessonId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "lessonsCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "lessonsDurationSeconds": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
                   "nullable": false
                 },
                 "name": {
@@ -1556,12 +1984,7 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "number": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
-                },
-                "semesterId": {
+                "slug": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -1572,38 +1995,8 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "subject_semesterId_idx_c8bca8d0"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "semesterId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "subject"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "semester"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "semesterId"
-                  ],
-                  "name": "subject_semesterId_idx_c8bca8d0",
-                  "prefix": "subject_semesterId_idx",
-                  "unique": false
-                }
-              ],
+              "foreignKeys": [],
+              "indexes": [],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -1612,8 +2005,7 @@
               "uniques": [
                 {
                   "columns": [
-                    "semesterId",
-                    "number"
+                    "slug"
                   ]
                 }
               ]
@@ -1682,6 +2074,11 @@
             },
             "subject_prerequisite": {
               "columns": {
+                "courseId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "dependentId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1694,6 +2091,26 @@
                 }
               },
               "foreignKeys": [
+                {
+                  "index": {
+                    "name": "subject_prerequisite_courseId_idx_12f72d2a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "courseId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "subject_prerequisite"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "course"
+                  }
+                },
                 {
                   "index": {
                     "name": "subject_prerequisite_dependentId_idx_c80d5ec1"
@@ -1738,6 +2155,14 @@
               "indexes": [
                 {
                   "columns": [
+                    "courseId"
+                  ],
+                  "name": "subject_prerequisite_courseId_idx_12f72d2a",
+                  "prefix": "subject_prerequisite_courseId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "dependentId"
                   ],
                   "name": "subject_prerequisite_dependentId_idx_c80d5ec1",
@@ -1755,6 +2180,7 @@
               ],
               "primaryKey": {
                 "columns": [
+                  "courseId",
                   "dependentId",
                   "prerequisiteId"
                 ]
@@ -1830,6 +2256,18 @@
             },
             "user_lesson_progress": {
               "columns": {
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "lessonId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1909,6 +2347,122 @@
               },
               "uniques": []
             },
+            "user_subject_progress": {
+              "columns": {
+                "completedCount": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "lastLessonId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "subjectId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "user_subject_progress_subjectId_idx_84df2a1d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "subjectId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_subject_progress"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "subject"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "user_subject_progress_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user_subject_progress"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "subjectId"
+                  ],
+                  "name": "user_subject_progress_subjectId_idx_84df2a1d",
+                  "prefix": "user_subject_progress_subjectId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "user_subject_progress_userId_idx_a489d58a",
+                  "prefix": "user_subject_progress_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId",
+                    "updatedAt"
+                  ],
+                  "name": "user_subject_progress_userId_updatedAt_idx_42f5280d",
+                  "prefix": "user_subject_progress_userId_updatedAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "userId",
+                  "subjectId"
+                ]
+              },
+              "uniques": []
+            },
             "verification": {
               "columns": {
                 "createdAt": {
@@ -1979,10 +2533,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ec0b75d8f46d59e89c82f431fdb1fbf0cacd488625d3cdfc0a2766c7e96ecfea"
+    "storageHash": "83fc214044f987623c90d6e8a4272a0681ab869ab14a3455ed697c439e63aa4e"
   },
   "execution": {
-    "executionHash": "3dcecc6b738ea7e1c0508fbd3c7b1ac146205dcf12d3b694f8a01dd7073db696",
+    "executionHash": "1b30be429e1f16f1964b3244807b1fd1a100ec8f915a4c29f6bc419631d907bc",
     "mutations": {
       "defaults": [
         {
@@ -2099,6 +2653,27 @@
           },
           "ref": {
             "entry": "user",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "user_subject_progress",
             "field": "updatedAt",
             "namespace": "public"
           }

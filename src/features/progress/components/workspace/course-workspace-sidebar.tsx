@@ -4,7 +4,6 @@ import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-pro
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
 import { routes } from "@/shared/lib/routes";
-import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
 import {
   ArrowLeft,
@@ -18,8 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 interface CourseWorkspaceSidebarProps {
   course: Course;
@@ -34,20 +32,9 @@ export const CourseWorkspaceSidebar = ({
   onCollapseDesktop,
   onCloseMobile,
 }: CourseWorkspaceSidebarProps) => {
-  const params = useParams<{
-    semesterNumber?: string;
-    subjectNumber?: string;
-  }>();
-
-  const activeSemesterNumber = params.semesterNumber
-    ? Number(params.semesterNumber)
-    : undefined;
-  const activeSubjectNumber = params.subjectNumber
-    ? Number(params.subjectNumber)
-    : undefined;
-
   const { isAuthenticated, isSessionPending } = useUserLessonProgress();
-  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
+  const { getSubjectLessonProgress, getSubjectResumeLessonId } =
+    useUserSubjectLessonProgress();
 
   const orderedSemesters = useMemo(
     () =>
@@ -69,19 +56,27 @@ export const CourseWorkspaceSidebar = ({
     if (override !== undefined) {
       return override;
     }
-    if (activeSemesterNumber !== undefined) {
-      return activeSemesterNumber === semesterNumber;
-    }
     return orderedSemesters[0]?.number === semesterNumber;
   };
 
-  const toggleSemester = (semesterNumber: number) => {
-    const currentlyExpanded = isSemesterExpanded(semesterNumber);
-    setManualOverrides((prev) => ({
-      ...prev,
-      [semesterNumber]: !currentlyExpanded,
-    }));
-  };
+  const semesterEntries = useMemo(
+    () =>
+      orderedSemesters.map((semester) => ({
+        semester,
+        metrics: computeSemesterProgress(semester, getSubjectLessonProgress),
+      })),
+    [orderedSemesters, getSubjectLessonProgress],
+  );
+
+  const toggleSemester = useCallback(
+    (semesterNumber: number, currentlyExpanded: boolean) => {
+      setManualOverrides((prev) => ({
+        ...prev,
+        [semesterNumber]: !currentlyExpanded,
+      }));
+    },
+    [],
+  );
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -126,31 +121,19 @@ export const CourseWorkspaceSidebar = ({
       </div>
 
       <nav
-        aria-label="Grade do curso"
+        aria-label="Grade recomendada do curso"
         className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3"
       >
         <ul className="space-y-1.5">
-          {orderedSemesters.map((semester) => {
+          {semesterEntries.map(({ semester, metrics: semesterMetrics }) => {
             const isExpanded = isSemesterExpanded(semester.number);
-            const isSemesterActive = activeSemesterNumber === semester.number;
-            const semesterMetrics = computeSemesterProgress(
-              semester,
-              getSubjectLessonProgress,
-            );
             const isSemesterComplete =
               semesterMetrics.totalLessons > 0 &&
               semesterMetrics.completedLessons >= semesterMetrics.totalLessons;
 
             return (
               <li key={semester.id} className="rounded-lg">
-                <div
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors",
-                    isSemesterActive && activeSubjectNumber === undefined
-                      ? "bg-blue-500/15 text-zinc-50"
-                      : "hover:bg-zinc-800/60",
-                  )}
-                >
+                <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-800/60">
                   <button
                     type="button"
                     aria-expanded={isExpanded}
@@ -159,7 +142,7 @@ export const CourseWorkspaceSidebar = ({
                         ? `Recolher Etapa ${semester.number}`
                         : `Expandir Etapa ${semester.number}`
                     }
-                    onClick={() => toggleSemester(semester.number)}
+                    onClick={() => toggleSemester(semester.number, isExpanded)}
                     className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
                   >
                     {isExpanded ? (
@@ -170,16 +153,11 @@ export const CourseWorkspaceSidebar = ({
                   </button>
 
                   <Link
-                    href={routes.myCourseSemester(course.slug, semester.number)}
+                    href={routes.myCourse(course.slug, semester.number)}
                     onClick={onNavigate}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1 pr-1.5 text-left"
                   >
-                    <span
-                      className={cn(
-                        "truncate text-xs font-semibold tracking-tight",
-                        isSemesterActive ? "text-zinc-50" : "text-zinc-300",
-                      )}
-                    >
+                    <span className="truncate text-xs font-semibold tracking-tight text-zinc-300">
                       {`Etapa ${semester.number}`}
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-zinc-400">
@@ -197,9 +175,6 @@ export const CourseWorkspaceSidebar = ({
                 {isExpanded ? (
                   <ul className="mt-1 space-y-0.5 pl-3">
                     {semester.subjects.map((subject) => {
-                      const isSubjectActive =
-                        isSemesterActive &&
-                        activeSubjectNumber === subject.number;
                       const subjectProgress = getSubjectLessonProgress(
                         subject.id,
                         subject.lessons,
@@ -208,45 +183,27 @@ export const CourseWorkspaceSidebar = ({
                         subjectProgress.total > 0 &&
                         subjectProgress.completed >= subjectProgress.total;
 
+                      const targetLessonId = getSubjectResumeLessonId(subject);
+
                       return (
                         <li key={subject.id}>
                           <Link
-                            href={routes.myCourseSubject(
-                              course.slug,
-                              semester.number,
-                              subject.number,
-                            )}
+                            href={
+                              targetLessonId
+                                ? routes.lesson(targetLessonId)
+                                : routes.subject(subject.slug)
+                            }
                             onClick={onNavigate}
-                            aria-current={isSubjectActive ? "page" : undefined}
                             title={subject.name}
-                            className={cn(
-                              "group flex items-start gap-2.5 rounded-lg border px-2.5 py-2 transition-colors",
-                              isSubjectActive
-                                ? "border-blue-400/60 bg-blue-500/15 text-zinc-50"
-                                : "border-transparent text-zinc-300 hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100",
-                            )}
+                            className="group flex items-start gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-zinc-300 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"
                           >
                             <span className="mt-0.5 shrink-0">
                               {isDone ? (
                                 <CheckCircle2 className="h-3.5 w-3.5 text-ubl-green" />
                               ) : subjectProgress.completed > 0 ? (
-                                <span
-                                  className={cn(
-                                    "inline-block h-3.5 w-3.5 rounded-full border-2",
-                                    isSubjectActive
-                                      ? "border-blue-400 bg-blue-400/25"
-                                      : "border-ubl-green bg-ubl-green/20",
-                                  )}
-                                />
+                                <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-ubl-green bg-ubl-green/20" />
                               ) : (
-                                <Circle
-                                  className={cn(
-                                    "h-3.5 w-3.5",
-                                    isSubjectActive
-                                      ? "text-blue-400"
-                                      : "text-zinc-600 group-hover:text-zinc-400",
-                                  )}
-                                />
+                                <Circle className="h-3.5 w-3.5 text-zinc-600 group-hover:text-zinc-400" />
                               )}
                             </span>
 

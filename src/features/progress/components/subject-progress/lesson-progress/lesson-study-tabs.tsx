@@ -5,7 +5,6 @@ import LessonNotesPanel from "@/features/progress/components/subject-progress/le
 import LessonPlaylistPanel from "@/features/progress/components/subject-progress/lesson-progress/lesson-playlist-panel";
 import LessonSubjectOverview from "@/features/progress/components/subject-progress/lesson-progress/lesson-subject-overview";
 import { cn } from "@/shared/lib/utils";
-import { Course } from "@/shared/types/course/course.interface";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
@@ -16,7 +15,6 @@ type StudyTab = "playlist" | "overview" | "books" | "notes";
 type DesktopStudyTab = Exclude<StudyTab, "playlist">;
 
 interface LessonStudyTabsProps {
-  course: Course;
   subject: Subject;
   lessons: Lesson[];
   currentLesson: Lesson;
@@ -27,7 +25,6 @@ interface LessonStudyTabsProps {
 }
 
 export const LessonStudyTabs = ({
-  course,
   subject,
   lessons,
   currentLesson,
@@ -73,12 +70,7 @@ export const LessonStudyTabs = ({
           />
         );
       case "overview":
-        return (
-          <LessonSubjectOverview
-            course={course}
-            subject={subject}
-          />
-        );
+        return <LessonSubjectOverview subject={subject} />;
     }
   };
 

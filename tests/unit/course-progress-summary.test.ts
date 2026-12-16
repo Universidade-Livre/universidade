@@ -16,16 +16,23 @@ const makeSubject = (
   durationSeconds = 3600,
 ): Subject => ({
   id,
+  slug: `disciplina-${number}`,
   number,
   name: `Disciplina ${number}`,
+  description: null,
+  category: "Computação",
   lessons,
   lessonsDurationSeconds: durationSeconds,
+  firstLessonId: `${id}-l1`,
   books: [],
   prerequisites: [],
-  info: {
-    course: { slug: "cc", name: "Ciência da Computação", alternativeName: null },
-    semester: { id: "sem-1", number: 1 },
-  },
+  tracks: [
+    {
+      number,
+      course: { slug: "cc", name: "Ciência da Computação", alternativeName: null },
+      semester: { id: "sem-1", number: 1 },
+    },
+  ],
 });
 
 const makeSemester = (number: number, subjects: Subject[]): Semester => ({
@@ -36,9 +43,6 @@ const makeSemester = (number: number, subjects: Subject[]): Semester => ({
     (acc, item) => acc + item.lessonsDurationSeconds,
     0,
   ),
-  info: {
-    course: { slug: "cc", name: "Ciência da Computação", alternativeName: null },
-  },
 });
 
 describe("course progress summary helpers", () => {
@@ -59,8 +63,8 @@ describe("course progress summary helpers", () => {
     };
 
     const progressMap = new Map<string, string[]>([
-      ["sub-1", ["1", "2", "3", "4"]], // 4/4 (complete)
-      ["sub-2", ["5", "6"]], // 2/6 (in progress)
+      ["sub-1", ["1", "2", "3", "4"]],
+      ["sub-2", ["5", "6"]],
     ]);
 
     const getSubjectProgress = (subjectId: string, total = 0) =>
@@ -103,7 +107,6 @@ describe("course progress summary helpers", () => {
       "sub-2",
     );
 
-    // When none is in progress, picks first unstarted in number order
     expect(
       findNextSubjectInSemester(semester, (_id, total = 0) =>
         buildSubjectLessonProgress([], total),

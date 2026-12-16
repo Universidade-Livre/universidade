@@ -2,6 +2,7 @@
 
 import { useTRPC } from "@/shared/lib/trpc";
 import { Subject } from "@/shared/types/course/subject.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { useQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 
@@ -37,27 +38,39 @@ export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
     ),
   });
 
-  const subjectsGroupedByLessonIds = useMemo<Array<[lessonIds: string[], subject: Subject]>>(() => {
-    const result = new Map<string, { lessonIds: Set<string>; subject: Subject }>();
+  const subjectEntries = useMemo<UserSubjectProgressEntry[]>(() => {
+    const result = new Map<
+      string,
+      { lessonIds: Set<string>; subject: Subject; lastLessonId: string | null }
+    >();
+
     for (const subjectQuery of subjectQueries) {
-      for (const [ids, subject] of subjectQuery.data ?? []) {
-        const subjectGroupedByLessonIds = result.get(subject.id);
-        if (subjectGroupedByLessonIds) {
-          ids.forEach((id) => subjectGroupedByLessonIds.lessonIds.add(id));
+      for (const entry of subjectQuery.data ?? []) {
+        const existing = result.get(entry.subject.id);
+        if (existing) {
+          entry.lessonIds.forEach((id) => existing.lessonIds.add(id));
+          if (entry.lastLessonId) {
+            existing.lastLessonId = entry.lastLessonId;
+          }
         } else {
-          result.set(subject.id, { lessonIds: new Set(ids), subject });
+          result.set(entry.subject.id, {
+            lessonIds: new Set(entry.lessonIds),
+            subject: entry.subject,
+            lastLessonId: entry.lastLessonId,
+          });
         }
       }
     }
 
-    return Array.from(result.values(), ({ lessonIds: ids, subject }) => [
-      [...ids],
+    return Array.from(result.values(), ({ lessonIds: ids, subject, lastLessonId }) => ({
+      lessonIds: [...ids],
       subject,
-    ]);
+      lastLessonId,
+    }));
   }, [subjectQueries]);
 
   return {
-    subjectsGroupedByLessonIds,
+    subjectEntries,
     isLoading: subjectQueries.some((query) => query.isLoading),
     isError: subjectQueries.some((query) => query.isError),
   };

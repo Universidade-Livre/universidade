@@ -1,26 +1,27 @@
 import CourseWorkspaceShell from "@/features/progress/components/workspace/course-workspace-shell";
 import { getCourseBySlug } from "@/server/services/course.service";
+import {
+  CourseParams,
+  CourseParamsInput,
+  courseParamsSchema,
+} from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
 import { ReactNode } from "react";
-import { z } from "zod";
-
-const paramsSchema = z.object({
-  courseSlug: z.string().min(1),
-});
 
 export const CourseWorkspaceLayout = async ({
   children,
   params: rawParams,
 }: {
   children: ReactNode;
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<CourseParamsInput>;
 }) => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const course = await getCourseBySlug(params.data.courseSlug);
+  const { courseSlug }: CourseParams = params.data;
+  const course = await getCourseBySlug(courseSlug);
 
   if (!course) {
     notFound();

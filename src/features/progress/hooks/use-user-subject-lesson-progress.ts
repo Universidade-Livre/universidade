@@ -10,10 +10,14 @@ import {
 import { useTRPC } from "@/shared/lib/trpc";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
 export { UserSubjectLessonProgressOrder };
+
+const EMPTY_LESSON_IDS: string[] = [];
+const EMPTY_ENTRIES: UserSubjectProgressEntry[] = [];
 
 export const useUserSubjectLessonProgress = () => {
   const trpc = useTRPC();
@@ -37,18 +41,18 @@ export const useUserSubjectLessonProgress = () => {
   );
 
   const localGroupedQuery = useSubjectsGroupedByLessonIds(
-    isAuthenticated ? [] : progress.lessons,
+    isAuthenticated ? EMPTY_LESSON_IDS : progress.lessons,
   );
 
-  const subjectsGroupedByLessonIds = useMemo(
+  const subjectEntries = useMemo<UserSubjectProgressEntry[]>(
     () =>
       isAuthenticated
-        ? (serverGroupedQuery.data ?? [])
-        : localGroupedQuery.subjectsGroupedByLessonIds,
+        ? (serverGroupedQuery.data ?? EMPTY_ENTRIES)
+        : localGroupedQuery.subjectEntries,
     [
       isAuthenticated,
       serverGroupedQuery.data,
-      localGroupedQuery.subjectsGroupedByLessonIds,
+      localGroupedQuery.subjectEntries,
     ],
   );
 
@@ -63,12 +67,22 @@ export const useUserSubjectLessonProgress = () => {
   const subjectLessonProgressMap = useMemo<Map<string, UserSubjectLessonProgress>>(
     () =>
       new Map<string, UserSubjectLessonProgress>(
-        subjectsGroupedByLessonIds.map(([lessonIds, subject]) => [
-          subject.id,
-          buildSubjectLessonProgress(lessonIds, subject.lessons),
+        subjectEntries.map((entry) => [
+          entry.subject.id,
+          buildSubjectLessonProgress(entry.lessonIds, entry.subject.lessons),
         ]),
       ),
-    [subjectsGroupedByLessonIds],
+    [subjectEntries],
+  );
+
+  const lastLessonIdBySubjectId = useMemo<Map<string, string>>(
+    () =>
+      new Map<string, string>(
+        subjectEntries.flatMap((entry) =>
+          entry.lastLessonId ? [[entry.subject.id, entry.lastLessonId]] : [],
+        ),
+      ),
+    [subjectEntries],
   );
 
   const getSubjectLessonProgress = useCallback<
@@ -83,14 +97,21 @@ export const useUserSubjectLessonProgress = () => {
     [subjectLessonProgressMap],
   );
 
+  const getSubjectResumeLessonId = useCallback(
+    (subject: Pick<Subject, "id" | "firstLessonId">): string | null =>
+      lastLessonIdBySubjectId.get(subject.id) ?? subject.firstLessonId,
+    [lastLessonIdBySubjectId],
+  );
+
   const subjects = useMemo<Subject[]>(
-    () => sortGroupedSubjects(subjectsGroupedByLessonIds, orderBy),
-    [orderBy, subjectsGroupedByLessonIds],
+    () => sortGroupedSubjects(subjectEntries, orderBy),
+    [orderBy, subjectEntries],
   );
 
   return {
     subjects,
     getSubjectLessonProgress,
+    getSubjectResumeLessonId,
     orderBy,
     setOrderBy,
     toggleLessonProgress: toggleUserLessonProgress,

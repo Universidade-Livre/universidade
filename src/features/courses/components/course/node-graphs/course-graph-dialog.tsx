@@ -1,6 +1,5 @@
 "use client";
 
-import CourseGraph from "@/features/courses/components/course/node-graphs/course-graph";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -10,7 +9,20 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Course } from "@/shared/types/course/course.interface";
 import { Network, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useState } from "react";
+
+const CourseGraph = dynamic(
+  () => import("@/features/courses/components/course/node-graphs/course-graph"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center text-sm text-zinc-400">
+        Carregando mapa de pré-requisitos...
+      </div>
+    ),
+  },
+);
 
 interface CourseGraphDialogProps {
   course: Course;
@@ -47,7 +59,7 @@ const CourseGraphDialog = ({ course }: CourseGraphDialogProps) => {
           </DialogClose>
         </div>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
-          <CourseGraph course={course} />
+          {isOpen ? <CourseGraph course={course} /> : null}
         </div>
       </DialogContent>
     </Dialog>

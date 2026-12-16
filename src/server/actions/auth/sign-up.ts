@@ -1,16 +1,19 @@
 "use server";
 
 import {
-  AuthActionState,
-  completeAuthRedirect,
-  emailFieldSchema,
   enforceAuthRateLimit,
-  parseAuthFormData,
-  passwordFieldSchema,
+  handleAuthError,
+  resolveAuthSuccess,
+  validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
+import { SignUpInput, signUpSchema } from "@/shared/schemas/auth.schema";
+import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
-import { z } from "zod";
+
+export type SignUpActionPayload = SignUpInput & {
+  redirectTo?: string;
+};
 
 const RATE_LIMIT = {
   namespace: "action:auth:sign-up:ip",
@@ -18,69 +21,31 @@ const RATE_LIMIT = {
   windowInSeconds: 300,
 } as const;
 
-const MIN_NAME_LENGTH = 3;
-const MAX_NAME_LENGTH = 100;
-
-const formSchema = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(MIN_NAME_LENGTH, {
-        message: `O nome deve ter pelo menos ${MIN_NAME_LENGTH} caracteres.`,
-      })
-      .max(MAX_NAME_LENGTH, {
-        message: `O nome deve ter no máximo ${MAX_NAME_LENGTH} caracteres.`,
-      }),
-    email: emailFieldSchema,
-    password: passwordFieldSchema("A senha"),
-    confirmPassword: passwordFieldSchema("A confirmação de senha"),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "As senhas não coincidem.",
-    path: ["confirmPassword"],
-  });
-
 export const signUpAction = async (
   _prevState: AuthActionState,
-  formData: FormData,
+  rawInput: SignUpActionPayload,
 ): Promise<AuthActionState> => {
+  const validation = validateAuthInput(signUpSchema, rawInput);
+  if (!validation.success) {
+    return validation.state;
+  }
+
   const requestHeaders = await headers();
   const rateLimitError = await enforceAuthRateLimit(requestHeaders, RATE_LIMIT);
   if (rateLimitError) {
     return rateLimitError;
   }
 
-  const parsed = parseAuthFormData(formSchema, formData);
-  if (!parsed.success) {
-    return parsed.error;
-  }
+  const { name, email, password } = validation.data;
 
-  const { name, email, password } = parsed.data;
-  let response: Response;
   try {
-    response = await auth.api.signUpEmail({
+    await auth.api.signUpEmail({
       body: { name, email, password },
       headers: requestHeaders,
-      asResponse: true,
     });
-  } catch {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao cadastrar sua conta. Tente novamente mais tarde."],
-    };
+  } catch (error) {
+    return handleAuthError(error, "sign-up");
   }
 
-  if (response.status === 422) {
-    return {
-      errorMessages: ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao cadastrar sua conta. Tente novamente mais tarde."],
-    };
-  }
-
-  return completeAuthRedirect();
+  return resolveAuthSuccess(rawInput.redirectTo);
 };

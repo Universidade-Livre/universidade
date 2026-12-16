@@ -9,7 +9,17 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { ReactNode, useEffect, useRef, useState } from "react";
 
 export const Providers = ({ children }: { children: ReactNode }) => {
-  const [queryClient] = useState<QueryClient>(() => new QueryClient());
+  const [queryClient] = useState<QueryClient>(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 60_000,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
   const [trpcClient] = useState(() =>
     createTRPCClient<AppRouter>({
       links: [httpBatchLink({ url: "/api/trpc" })],

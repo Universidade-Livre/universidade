@@ -2,19 +2,21 @@ interface VideoPlayerProps {
   url: string;
 }
 
+const parseSafeYoutubeEmbedUrl = (url: string): string | null => {
+  try {
+    const parsed = new URL(url.trim());
+    return parsed.protocol === "https:" &&
+      parsed.hostname === "www.youtube.com" &&
+      parsed.pathname.startsWith("/embed/")
+      ? parsed.toString()
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 export const VideoPlayer = ({ url }: VideoPlayerProps) => {
-  const embedUrl: string | null = ((): string | null => {
-    try {
-      const embedUrl: URL = new URL(url.trim());
-      return embedUrl.protocol === "https:" &&
-        embedUrl.hostname === "www.youtube.com" &&
-        embedUrl.pathname.startsWith("/embed/")
-        ? embedUrl.toString()
-        : null;
-    } catch {
-      return null;
-    }
-  })();
+  const embedUrl = parseSafeYoutubeEmbedUrl(url);
 
   if (!embedUrl) {
     return (

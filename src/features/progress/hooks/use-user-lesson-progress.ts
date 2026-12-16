@@ -6,8 +6,10 @@ import { authClient } from "@/shared/lib/auth-client";
 import { useTRPC } from "@/shared/lib/trpc";
 import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-progress.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
+
+const EMPTY_PROGRESS: UserLessonProgress = { lessons: [] };
 
 export const useUserLessonProgress = () => {
   const trpc = useTRPC();
@@ -31,7 +33,10 @@ export const useUserLessonProgress = () => {
     }),
   );
 
-  const syncLessonsMutation = useMutation(
+  const {
+    mutate: syncLessons,
+    isPending: isSyncPending,
+  } = useMutation(
     trpc.userLessonProgress.syncLessons.mutationOptions({
       onSuccess: () => {
         clearLocalProgress();
@@ -55,10 +60,10 @@ export const useUserLessonProgress = () => {
       !isPending &&
       localProgress.lessons.length > 0 &&
       !hasAttemptedSyncRef.current &&
-      !syncLessonsMutation.isPending
+      !isSyncPending
     ) {
       hasAttemptedSyncRef.current = true;
-      syncLessonsMutation.mutate(
+      syncLessons(
         { lessonIds: localProgress.lessons },
         {
           onError: () => {
@@ -67,9 +72,15 @@ export const useUserLessonProgress = () => {
         },
       );
     }
-  }, [isAuthenticated, isPending, localProgress.lessons, syncLessonsMutation]);
+  }, [
+    isAuthenticated,
+    isPending,
+    isSyncPending,
+    localProgress.lessons,
+    syncLessons,
+  ]);
 
-  const serverToggleUserLessonProgress = useMutation(
+  const { mutateAsync: mutateToggleLessonProgress } = useMutation(
     trpc.userLessonProgress.toggleLessonProgress.mutationOptions({
       onMutate: async ({ lessonId }) => {
         await queryClient.cancelQueries(
@@ -80,8 +91,8 @@ export const useUserLessonProgress = () => {
           queryClient.getQueryData<UserLessonProgress>(queryKey);
 
         queryClient.setQueryData<UserLessonProgress>(queryKey, (currentData) => {
-          const progress: UserLessonProgress = currentData ??
-            previousData ?? { lessons: [] };
+          const progress: UserLessonProgress =
+            currentData ?? previousData ?? EMPTY_PROGRESS;
           return {
             lessons: toggleLessonIdInList(progress.lessons, lessonId),
           };
@@ -106,19 +117,30 @@ export const useUserLessonProgress = () => {
     }),
   );
 
+  const toggleUserLessonProgress = useCallback(
+    async (lessonId: string) => {
+      if (isAuthenticated) {
+        await mutateToggleLessonProgress({ lessonId });
+        return;
+      }
+
+      localToggleUserLessonProgress(lessonId);
+    },
+    [
+      isAuthenticated,
+      localToggleUserLessonProgress,
+      mutateToggleLessonProgress,
+    ],
+  );
+
   return {
     isAuthenticated,
     isSessionPending: isPending,
     progress: isAuthenticated
-      ? (serverProgress ?? { lessons: [] })
+      ? (serverProgress ?? EMPTY_PROGRESS)
       : localProgress,
-    toggleUserLessonProgress: async (lessonId: string) =>
-      isAuthenticated
-        ? await serverToggleUserLessonProgress.mutateAsync({ lessonId })
-        : localToggleUserLessonProgress(lessonId),
-    isLoading:
-      isPending ||
-      (isAuthenticated && (isLoading || syncLessonsMutation.isPending)),
+    toggleUserLessonProgress,
+    isLoading: isPending || (isAuthenticated && (isLoading || isSyncPending)),
     isError: isAuthenticated && isError,
   };
 };

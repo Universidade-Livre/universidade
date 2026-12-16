@@ -2,38 +2,44 @@
 
 import LessonProgressBreadcrumb from "@/features/progress/components/subject-progress/lesson-progress/lesson-progress-breadcrumb";
 import { Button } from "@/shared/components/ui/button";
+import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
-import { Lesson } from "@/shared/types/course/lesson.interface";
-import { Maximize2, Minimize2, PanelLeft } from "lucide-react";
+import { Subject } from "@/shared/types/course/subject.interface";
+import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
+import Link from "next/link";
 
 interface LessonStudyToolbarProps {
-  lesson: Lesson;
+  subject: Subject;
   isFocusMode: boolean;
-  onOpenMobileDrawer: () => void;
   onToggleFocusMode: () => void;
 }
 
 export const LessonStudyToolbar = ({
-  lesson,
+  subject,
   isFocusMode,
-  onOpenMobileDrawer,
   onToggleFocusMode,
 }: LessonStudyToolbarProps) => {
+  const primaryTrack = subject.tracks[0];
+  const backHref =
+    subject.tracks.length === 1 && primaryTrack
+      ? routes.myCourse(primaryTrack.course.slug, primaryTrack.semester.number)
+      : routes.myCourse();
+
   return (
     <div className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-zinc-800 bg-background/95 px-3 backdrop-blur-md sm:px-5">
       <div className="flex min-w-0 items-center gap-2">
         <Button
-          type="button"
+          asChild
           variant="ghost"
           size="icon-sm"
-          onClick={onOpenMobileDrawer}
-          aria-label="Abrir navegação do curso"
-          className="cursor-pointer text-zinc-300 hover:bg-zinc-800 hover:text-white lg:hidden"
+          className="text-zinc-300 hover:bg-zinc-800 hover:text-white"
         >
-          <PanelLeft className="h-4 w-4" />
+          <Link href={backHref} aria-label="Voltar para a área de estudos">
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
         </Button>
 
-        <LessonProgressBreadcrumb lesson={lesson} />
+        <LessonProgressBreadcrumb subject={subject} />
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">

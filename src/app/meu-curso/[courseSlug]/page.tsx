@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import CourseProgressDashboard from "@/features/progress/components/workspace/course-progress-dashboard";
 import { getCourseBySlug } from "@/server/services/course.service";
+import {
+  CourseParams,
+  CourseParamsInput,
+  courseParamsSchema,
+} from "@/shared/schemas/params.schema";
 import { Course } from "@/shared/types/course/course.interface";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 
 export const dynamic = "force-dynamic";
-
-const paramsSchema = z.object({
-  courseSlug: z.string().min(1),
-});
 
 export const generateMetadata = async ({
   params: rawParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<CourseParamsInput>;
 }): Promise<Metadata> => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     return {
       title: "Meu Curso | Universidade Brasileira Livre",
@@ -40,15 +40,15 @@ export const CourseProgressPage = async ({
   params: rawParams,
   searchParams: rawSearchParams,
 }: {
-  params: Promise<z.input<typeof paramsSchema>>;
+  params: Promise<CourseParamsInput>;
   searchParams?: Promise<{ etapa?: string }>;
 }) => {
-  const params = paramsSchema.safeParse(await rawParams);
+  const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
   }
 
-  const { courseSlug } = params.data;
+  const { courseSlug }: CourseParams = params.data;
   const course: Course | null = await getCourseBySlug(courseSlug);
   if (!course) {
     notFound();

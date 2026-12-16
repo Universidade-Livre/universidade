@@ -5,11 +5,11 @@ import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { CheckCircle2, Clock, Play, PlayCircle } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 
 interface SubjectProgressTileProps {
-  courseSlug: string;
-  semesterNumber: number;
   item: SubjectWithProgress;
+  resumeLessonId?: string | null;
 }
 
 const STATUS_STYLE = {
@@ -39,18 +39,22 @@ const STATUS_STYLE = {
   },
 } as const;
 
-export const SubjectProgressTile = ({
-  courseSlug,
-  semesterNumber,
+export const SubjectProgressTile = memo(({
   item,
+  resumeLessonId,
 }: SubjectProgressTileProps) => {
   const { subject, progress, status } = item;
   const style = STATUS_STYLE[status];
   const StatusIcon = style.Icon;
+  const targetLessonId = resumeLessonId ?? subject.firstLessonId;
 
   return (
     <Link
-      href={routes.myCourseSubject(courseSlug, semesterNumber, subject.number)}
+      href={
+        targetLessonId
+          ? routes.lesson(targetLessonId)
+          : routes.subject(subject.slug)
+      }
       className={cn(
         "group flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
         style.cardClass,
@@ -99,6 +103,6 @@ export const SubjectProgressTile = ({
       </div>
     </Link>
   );
-};
+});
 
 export default SubjectProgressTile;

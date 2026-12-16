@@ -12,12 +12,15 @@ import {
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { authClient } from "@/shared/lib/auth-client";
 import { routes } from "@/shared/lib/routes";
-import { logoutAction } from "@/server/actions/auth/logout";
-import { ChevronDown, CircleUserRound, LogOut } from "lucide-react";
+import { ChevronDown, CircleUserRound, Loader2, LogOut } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
-export const NavbarAccount = () => {
+export function NavbarAccount() {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  const [isLoggingOut, startLogoutTransition] = useTransition();
 
   if (isPending) {
     return <Skeleton className="h-8 w-28 rounded-full bg-zinc-800" />;
@@ -37,45 +40,76 @@ export const NavbarAccount = () => {
           href={routes.login()}
           className="inline-flex items-center gap-2 rounded-full border border-blue-400/60 bg-blue-400/10 px-3.5 py-1.5 text-sm font-medium text-blue-400 transition hover:bg-blue-400/20"
         >
-          <CircleUserRound className="h-4 w-4" />
+          <CircleUserRound aria-hidden="true" className="h-4 w-4" />
           <span>Fazer login</span>
         </Link>
       </div>
     );
   }
 
-  const name: string = user.name?.trim() || "Estudante";
-  const email: string = user.email?.trim() || "";
+  const name = user.name?.trim() || "Estudante";
+  const email = user.email?.trim() || "";
+
+  const handleLogout = () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    startLogoutTransition(async () => {
+      await authClient.signOut({
+        fetchOptions: {
+          onSuccess: () => {
+            router.replace(routes.home());
+            router.refresh();
+          },
+        },
+      });
+    });
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex cursor-pointer items-center gap-1.5">
+        <button
+          type="button"
+          aria-label={`Menu da conta de ${name}`}
+          className="flex cursor-pointer items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60"
+        >
           <UserAvatar src={user.image ?? undefined} alt={name} />
-          <ChevronDown className="text-zinc-400 w-4 h-4" />
+          <ChevronDown aria-hidden="true" className="h-4 w-4 text-zinc-400" />
         </button>
       </DropdownMenuTrigger>
+
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5 py-2">
-          <p className="text-sm text-zinc-100">{name}</p>
-          {email ? (
-            <p className="text-xs font-normal text-zinc-400">{email}</p>
-          ) : null}
+          <p className="truncate text-sm font-medium text-zinc-100">{name}</p>
+          {email && (
+            <p className="truncate text-xs font-normal text-zinc-400">
+              {email}
+            </p>
+          )}
         </DropdownMenuLabel>
+
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="cursor-pointer p-0">
-          <form action={logoutAction} className="w-full">
-            <button
-              type="submit"
-              className="flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm"
-            >
-              <LogOut size={16} />
+
+        <DropdownMenuItem
+          disabled={isLoggingOut}
+          onSelect={handleLogout}
+          className="flex cursor-pointer items-center gap-2 text-sm"
+        >
+          {isLoggingOut ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span>Saindo...</span>
+            </>
+          ) : (
+            <>
+              <LogOut aria-hidden="true" className="h-4 w-4" />
               <span>Sair</span>
-            </button>
-          </form>
+            </>
+          )}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
-};
-
-export default NavbarAccount;
+}

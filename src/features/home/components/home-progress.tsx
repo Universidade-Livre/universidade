@@ -19,9 +19,26 @@ import {
 import useUserSubjectLessonProgress, {
   UserSubjectLessonProgressOrder,
 } from "@/features/progress/hooks/use-user-subject-lesson-progress";
+import { useCallback } from "react";
+
+const ORDER_OPTIONS = Object.values(UserSubjectLessonProgressOrder);
 
 export const HomeProgress = () => {
-  const { subjects, getSubjectLessonProgress, orderBy, setOrderBy, isLoading } = useUserSubjectLessonProgress();
+  const {
+    subjects,
+    getSubjectLessonProgress,
+    getSubjectResumeLessonId,
+    orderBy,
+    setOrderBy,
+    isLoading,
+  } = useUserSubjectLessonProgress();
+
+  const handleOrderChange = useCallback(
+    (value: string) => {
+      setOrderBy(value as UserSubjectLessonProgressOrder);
+    },
+    [setOrderBy],
+  );
 
   if (isLoading) {
     return <HomeProgressSkeleton />;
@@ -45,15 +62,13 @@ export const HomeProgress = () => {
               </span>
               <Select
                 value={orderBy}
-                onValueChange={(value) =>
-                  setOrderBy(value as UserSubjectLessonProgressOrder)
-                }
+                onValueChange={handleOrderChange}
               >
                 <SelectTrigger className="w-32 cursor-pointer">
                   <SelectValue placeholder="Ordenar por" />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.values(UserSubjectLessonProgressOrder).map(
+                  {ORDER_OPTIONS.map(
                     (option) => (
                       <SelectItem
                         key={option}
@@ -79,6 +94,7 @@ export const HomeProgress = () => {
               <HomeProgressItem
                 key={subject.id}
                 subject={subject}
+                resumeLessonId={getSubjectResumeLessonId(subject)}
                 subjectProgress={getSubjectLessonProgress(
                   subject.id,
                   subject.lessons,

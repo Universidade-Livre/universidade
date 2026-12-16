@@ -1,17 +1,61 @@
-import { LoginForm } from "@/features/auth/components/forms/login/login-form";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooter } from "@/features/auth/components/auth-footer";
 import { AuthHighlight } from "@/features/auth/components/auth-highlight";
 import { AuthHighlightContent } from "@/features/auth/components/auth-highlight-content";
+import { LoginForm } from "@/features/auth/components/forms/login/login-form";
+import { auth } from "@/server/auth/auth";
+import { routes } from "@/shared/lib/routes";
 import { BookOpenCheck } from "lucide-react";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-const highlightItems = [
+interface LoginPageProps {
+  searchParams: Promise<{
+    callbackUrl?: string | string[];
+  }>;
+}
+
+const HIGHLIGHT_ITEMS = [
   "Continue exatamente do ponto onde parou.",
   "Acompanhe seu progresso por semestre e disciplina.",
   "Mantenha sua trilha de estudo organizada em um só lugar.",
 ];
 
-export const LoginPage = () => {
+const sanitizeCallbackUrl = (
+  rawCallbackUrl?: string | string[],
+): string | undefined => {
+  const candidate = Array.isArray(rawCallbackUrl)
+    ? rawCallbackUrl[0]
+    : rawCallbackUrl;
+
+  if (!candidate) {
+    return undefined;
+  }
+
+  const isInternalRelativePath =
+    candidate.startsWith("/") &&
+    !candidate.startsWith("//") &&
+    !candidate.startsWith("/\\");
+
+  return isInternalRelativePath ? candidate : undefined;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const [requestHeaders, resolvedSearchParams] = await Promise.all([
+    headers(),
+    searchParams,
+  ]);
+
+  const redirectTo = sanitizeCallbackUrl(resolvedSearchParams.callbackUrl);
+
+  const session = await auth.api.getSession({
+    headers: requestHeaders,
+  });
+
+  if (session) {
+    redirect(redirectTo ?? "/");
+  }
+
   return (
     <AuthCard
       formTitle="Login"
@@ -20,14 +64,14 @@ export const LoginPage = () => {
       gridClassName="md:grid-cols-[1.05fr_0.95fr]"
       highlight={
         <AuthHighlight
-          className="bg-linear-to-br from-ubl-blue/35 via-blue-500/20 to-sky-500/10 border-r border-border/60 md:order-1"
+          className="border-r border-border/60 bg-linear-to-br from-ubl-blue/35 via-blue-500/20 to-sky-500/10 md:order-1"
           topGlowClassName="-right-16 top-12 bg-blue-400/20"
           bottomGlowClassName="-left-16 bottom-12 bg-ubl-green/20"
         >
           <AuthHighlightContent
             title="Entre para continuar sua jornada de estudos."
             description="Faça login para acessar sua trilha personalizada e seguir com seus estudos de forma consistente."
-            items={highlightItems}
+            items={HIGHLIGHT_ITEMS}
             icon={BookOpenCheck}
             iconClassName="text-blue-200"
           />
@@ -36,15 +80,13 @@ export const LoginPage = () => {
       footer={
         <AuthFooter
           text="Ainda não tem conta?"
-          linkHref="/sign-up"
+          linkHref={routes.signUp()}
           linkLabel="Criar conta"
           linkClassName="hover:text-blue-300"
         />
       }
     >
-      <LoginForm />
+      <LoginForm redirectTo={redirectTo} />
     </AuthCard>
   );
-};
-
-export default LoginPage;
+}

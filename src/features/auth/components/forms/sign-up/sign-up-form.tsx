@@ -1,102 +1,120 @@
 "use client";
 
 import { AuthFormErrorAlert } from "@/features/auth/components/forms/auth-form-error-alert";
-import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
-import { Label } from "@/shared/components/ui/label";
-import { PasswordInput } from "@/shared/components/ui/password-input";
+import { useAuthRedirect } from "@/features/auth/hooks/use-auth-redirect";
 import { signUpAction } from "@/server/actions/auth/sign-up";
-import { ArrowRight } from "lucide-react";
-import { useActionState } from "react";
+import { Button } from "@/shared/components/ui/button";
+import { SignUpInput, signUpSchema } from "@/shared/schemas/auth.schema";
+import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { startTransition, useActionState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { FormTextField } from "../FormTextField";
 
-export const SignUpForm = () => {
-  const [state, formAction, isPending] = useActionState(signUpAction, {
-    errorMessages: [],
+interface SignUpFormProps {
+  redirectTo?: string;
+}
+
+const INITIAL_AUTH_STATE: AuthActionState = {
+  errorMessages: [],
+};
+
+export function SignUpForm({ redirectTo }: SignUpFormProps) {
+  const [state, formAction, isPending] = useActionState(
+    signUpAction,
+    INITIAL_AUTH_STATE,
+  );
+
+  useAuthRedirect(state.redirectTo);
+
+  const methods = useForm<SignUpInput>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
   });
 
-  return (
-    <form action={formAction} className="space-y-4">
-      <AuthFormErrorAlert
-        title="Não foi possível cadastrar sua conta."
-        messages={state.errorMessages}
-        className="-mt-4"
-      />
+  const onSubmit = methods.handleSubmit((data) => {
+    startTransition(() => {
+      formAction({ ...data, redirectTo });
+    });
+  });
 
-      <div className="space-y-2">
-        <Label htmlFor="name" className="text-sm font-medium text-zinc-200">
-          Nome
-        </Label>
-        <Input
-          id="name"
+  const isLocked = isPending || Boolean(state.redirectTo);
+
+  return (
+    <FormProvider {...methods}>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-busy={isLocked}
+        className="space-y-4"
+      >
+        <AuthFormErrorAlert
+          title="Não foi possível cadastrar sua conta."
+          messages={state.errorMessages}
+        />
+
+        <FormTextField<SignUpInput>
           name="name"
+          label="Nome"
           type="text"
           autoComplete="name"
           placeholder="Seu nome"
-          minLength={3}
-          required
+          readOnly={isLocked}
         />
-      </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="email" className="text-sm font-medium text-zinc-200">
-          E-mail
-        </Label>
-        <Input
-          id="email"
+        <FormTextField<SignUpInput>
           name="email"
+          label="E-mail"
           type="email"
           autoComplete="email"
-          placeholder="Digite seu email"
-          required
+          placeholder="Digite seu e-mail"
+          readOnly={isLocked}
         />
-      </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label
-            htmlFor="password"
-            className="text-sm font-medium text-zinc-200"
-          >
-            Senha
-          </Label>
-          <PasswordInput
-            id="password"
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormTextField<SignUpInput>
             name="password"
+            label="Senha"
+            type="password"
             autoComplete="new-password"
             placeholder="Digite uma senha"
-            minLength={8}
-            required
+            readOnly={isLocked}
           />
-        </div>
 
-        <div className="space-y-2">
-          <Label
-            htmlFor="confirmPassword"
-            className="text-sm font-medium text-zinc-200"
-          >
-            Confirmar senha
-          </Label>
-          <PasswordInput
-            id="confirmPassword"
+          <FormTextField<SignUpInput>
             name="confirmPassword"
+            label="Confirmar senha"
+            type="password"
             autoComplete="new-password"
             placeholder="Repita a senha"
-            minLength={8}
-            required
+            readOnly={isLocked}
           />
         </div>
-      </div>
 
-      <Button
-        type="submit"
-        disabled={isPending}
-        className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
-      >
-        {isPending ? "Criando conta..." : "Criar conta"}
-        <ArrowRight className="h-4 w-4" />
-      </Button>
-    </form>
+        <Button
+          type="submit"
+          disabled={isLocked}
+          className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+        >
+          {isLocked ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <span>Criando conta...</span>
+            </>
+          ) : (
+            <>
+              <span>Criar conta</span>
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </>
+          )}
+        </Button>
+      </form>
+    </FormProvider>
   );
-};
-
-export default SignUpForm;
+}

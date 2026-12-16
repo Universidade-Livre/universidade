@@ -61,7 +61,31 @@ const seedDatabaseIfEmpty = async () => {
       await pool.query(seedSql);
       console.log("✔ Dados iniciais inseridos com sucesso.");
     } else {
-      console.log("\n✔ Banco já possui cursos cadastrados (seed ignorado).");
+      console.log("\n✔ Banco já possui cursos cadastrados (sincronizando métricas de disciplinas...).");
+      await pool.query(`
+        UPDATE public.subject AS s
+        SET
+          "lessonsCount" = COALESCE(agg.lessons_count, 0),
+          "lessonsDurationSeconds" = COALESCE(agg.total_duration, 0),
+          "firstLessonId" = agg.first_lesson_id
+        FROM (
+          SELECT
+            s2.id AS subject_id,
+            COUNT(l.id)::int AS lessons_count,
+            COALESCE(SUM(l."durationSeconds"), 0)::int AS total_duration,
+            (
+              SELECT l2.id
+              FROM public.lesson AS l2
+              WHERE l2."subjectId" = s2.id
+              ORDER BY l2.number ASC
+              LIMIT 1
+            ) AS first_lesson_id
+          FROM public.subject AS s2
+          LEFT JOIN public.lesson AS l ON l."subjectId" = s2.id
+          GROUP BY s2.id
+        ) AS agg
+        WHERE s.id = agg.subject_id;
+      `);
     }
   } finally {
     await pool.end();

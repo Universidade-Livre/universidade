@@ -31,7 +31,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 
 type CourseVisualTheme = ReturnType<typeof getCourseVisualTheme>;
 
@@ -51,6 +51,7 @@ interface CourseHeaderProps {
   course: Course;
   summary: CourseProgressSummary;
   theme: CourseVisualTheme;
+  resumeLessonId: string | null;
   onOpenMobileDrawer: () => void;
 }
 
@@ -58,6 +59,7 @@ const CourseHeader = ({
   course,
   summary,
   theme,
+  resumeLessonId,
   onOpenMobileDrawer,
 }: CourseHeaderProps) => {
   const primaryActionLabel =
@@ -140,11 +142,11 @@ const CourseHeader = ({
               className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}
             >
               <Link
-                href={routes.myCourseSubject(
-                  course.slug,
-                  summary.nextSubject.info.semester.number,
-                  summary.nextSubject.number,
-                )}
+                href={
+                  resumeLessonId
+                    ? routes.lesson(resumeLessonId)
+                    : routes.subject(summary.nextSubject.slug)
+                }
                 className="flex items-center gap-2"
               >
                 <Play className="h-4 w-4" />
@@ -159,17 +161,20 @@ const CourseHeader = ({
 };
 
 interface CourseContentProps {
-  courseSlug: string;
   summary: CourseProgressSummary;
   theme: CourseVisualTheme;
   initialSemesterNumber: number | null;
+  getSubjectResumeLessonId: (subject: {
+    id: string;
+    firstLessonId: string | null;
+  }) => string | null;
 }
 
 const CourseContent = ({
-  courseSlug,
   summary,
   theme,
   initialSemesterNumber,
+  getSubjectResumeLessonId,
 }: CourseContentProps) => {
   const router = useRouter();
   const pathname = usePathname();
@@ -196,18 +201,21 @@ const CourseContent = ({
     selectedSemester !== null ||
     query.trim().length > 0;
 
-  const selectSemester = (semesterNumber: number | null) => {
-    setSelectedSemester(semesterNumber);
-    if (initialSemesterNumber !== null && semesterNumber === null) {
-      router.replace(pathname, { scroll: false });
-    }
-  };
+  const selectSemester = useCallback(
+    (semesterNumber: number | null) => {
+      setSelectedSemester(semesterNumber);
+      if (initialSemesterNumber !== null && semesterNumber === null) {
+        router.replace(pathname, { scroll: false });
+      }
+    },
+    [initialSemesterNumber, pathname, router],
+  );
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setStatusFilter("all");
     selectSemester(null);
     setQuery("");
-  };
+  }, [selectSemester]);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">
@@ -352,9 +360,8 @@ const CourseContent = ({
                 {semesterEntry.subjects.map((item) => (
                   <SubjectProgressTile
                     key={item.subject.id}
-                    courseSlug={courseSlug}
-                    semesterNumber={semesterEntry.semester.number}
                     item={item}
+                    resumeLessonId={getSubjectResumeLessonId(item.subject)}
                   />
                 ))}
               </div>
@@ -376,7 +383,8 @@ export const CourseProgressDashboard = ({
   initialSemesterNumber = null,
 }: CourseProgressDashboardProps) => {
   const { setMobileDrawerOpen } = useCourseWorkspace();
-  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
+  const { getSubjectLessonProgress, getSubjectResumeLessonId } =
+    useUserSubjectLessonProgress();
   const theme = getCourseVisualTheme(course.slug);
 
   const summary = useMemo(
@@ -384,12 +392,17 @@ export const CourseProgressDashboard = ({
     [course, getSubjectLessonProgress],
   );
 
+  const headerResumeLessonId = summary.nextSubject
+    ? getSubjectResumeLessonId(summary.nextSubject)
+    : null;
+
   return (
     <div className="flex w-full flex-col">
       <CourseHeader
         course={course}
         summary={summary}
         theme={theme}
+        resumeLessonId={headerResumeLessonId}
         onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
       />
 
@@ -398,10 +411,10 @@ export const CourseProgressDashboard = ({
       />
 
       <CourseContent
-        courseSlug={course.slug}
         summary={summary}
         theme={theme}
         initialSemesterNumber={initialSemesterNumber}
+        getSubjectResumeLessonId={getSubjectResumeLessonId}
       />
     </div>
   );

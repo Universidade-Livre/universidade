@@ -2,11 +2,14 @@ import "server-only";
 
 import { toCourseFromModel } from "@/server/mappers/course.mapper";
 import { CourseModel } from "@/server/models/course.model";
-import { getAllCourseModels, getCourseModelBySlug } from "@/server/repositories/course.repository";
+import {
+  getAllCourseModels,
+  getCourseModelBySlug,
+} from "@/server/repositories/course.repository";
+import { createCachedQuery } from "@/server/services/cache";
 import { Course } from "@/shared/types/course/course.interface";
-import { unstable_cache } from "next/cache";
 
-export const getCourseBySlug = unstable_cache(
+export const getCourseBySlug = createCachedQuery(
   async (slug: string): Promise<Course | null> => {
     const course: CourseModel | null = await getCourseModelBySlug(slug);
     return course && toCourseFromModel(course);
@@ -18,7 +21,7 @@ export const getCourseBySlug = unstable_cache(
   },
 );
 
-export const getAllCourses = unstable_cache(
+export const getAllCourses = createCachedQuery(
   async (): Promise<Course[]> => {
     const courses: CourseModel[] = await getAllCourseModels();
     return courses.map(toCourseFromModel);

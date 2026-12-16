@@ -7,6 +7,7 @@ import {
   UserSubjectLessonProgressOrder,
 } from "@/features/progress/lib/progress";
 import { Subject } from "@/shared/types/course/subject.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { describe, expect, it } from "vitest";
 
 const makeSubject = (overrides: {
@@ -17,23 +18,30 @@ const makeSubject = (overrides: {
   courseName: string;
 }): Subject => ({
   id: overrides.id,
+  slug: overrides.name.toLowerCase(),
   number: 1,
   name: overrides.name,
+  description: null,
+  category: overrides.courseName,
   lessons: overrides.lessons,
   lessonsDurationSeconds: 0,
+  firstLessonId: `${overrides.id}-l1`,
   prerequisites: [],
   books: [],
-  info: {
-    course: {
-      slug: overrides.courseName.toLowerCase(),
-      name: overrides.courseName,
-      alternativeName: null,
+  tracks: [
+    {
+      number: 1,
+      course: {
+        slug: overrides.courseName.toLowerCase(),
+        name: overrides.courseName,
+        alternativeName: null,
+      },
+      semester: {
+        id: `sem-${overrides.semesterNumber}`,
+        number: overrides.semesterNumber,
+      },
     },
-    semester: {
-      id: `sem-${overrides.semesterNumber}`,
-      number: overrides.semesterNumber,
-    },
-  },
+  ],
 });
 
 describe("progress domain helpers", () => {
@@ -90,9 +98,9 @@ describe("progress domain helpers", () => {
       courseName: "Ciência da Computação",
     });
 
-    const entries: Array<[string[], Subject]> = [
-      [["1", "2"], calc], // 20%
-      [["3", "4", "5"], prog], // 75%
+    const entries: UserSubjectProgressEntry[] = [
+      { lessonIds: ["1", "2"], subject: calc, lastLessonId: "2" },
+      { lessonIds: ["3", "4", "5"], subject: prog, lastLessonId: "5" },
     ];
 
     expect(

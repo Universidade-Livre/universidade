@@ -1,71 +1,65 @@
 import { routes } from "@/shared/lib/routes";
-import { Course } from "@/shared/types/course/course.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import Link from "next/link";
-import { useMemo } from "react";
 
 interface LessonSubjectOverviewProps {
-  course: Course;
   subject: Subject;
 }
 
 export const LessonSubjectOverview = ({
-  course,
   subject,
 }: LessonSubjectOverviewProps) => {
-
-  const prerequisiteLinks = useMemo(() => {
-    const byId = new Map<string, { semesterNumber: number; subject: Subject }>();
-    for (const semester of course.semesters) {
-      for (const item of semester.subjects) {
-        byId.set(item.id, { semesterNumber: semester.number, subject: item });
-      }
-    }
-
-    return subject.prerequisites.map((prereq) => ({
-      ...prereq,
-      resolved: byId.get(prereq.id) ?? null,
-    }));
-  }, [course.semesters, subject.prerequisites]);
-
   return (
     <div className="space-y-4">
+      {subject.tracks.length > 0 ? (
+        <div className="rounded-xl border border-zinc-800 bg-card p-4">
+          <h4 className="text-xs font-semibold text-zinc-300">
+            Trilhas que recomendam este curso
+          </h4>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {subject.tracks.map((track) => (
+              <Link
+                key={`${track.course.slug}-${track.semester.id}`}
+                href={routes.myCourse(track.course.slug, track.semester.number)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
+              >
+                <span>{track.course.alternativeName || track.course.name}</span>
+                <span className="text-[11px] text-zinc-400">
+                  {`Etapa ${track.semester.number}`}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="rounded-xl border border-zinc-800 bg-card p-4">
         <h4 className="text-xs font-semibold text-zinc-300">
-          Pré-requisitos recomendados
+          Pré-requisitos recomendados (opcionais)
         </h4>
-        {prerequisiteLinks.length === 0 ? (
+        {subject.prerequisites.length === 0 ? (
           <p className="mt-2 text-xs text-zinc-400">
-            Disciplina sem pré-requisitos formais neste currículo.
+            Curso livre sem pré-requisitos recomendados — comece direto pelas
+            aulas.
           </p>
         ) : (
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            {prerequisiteLinks.map((prereq) =>
-              prereq.resolved ? (
+          <>
+            <p className="mt-1 text-xs text-zinc-400">
+              Você pode assistir às aulas livremente; estes cursos apenas ajudam
+              a construir base caso queira revisar antes:
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {subject.prerequisites.map((prereq) => (
                 <Link
                   key={prereq.id}
-                  href={routes.myCourseSubject(
-                    course.slug,
-                    prereq.resolved.semesterNumber,
-                    prereq.resolved.subject.number,
-                  )}
+                  href={routes.subject(prereq.slug)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
                 >
                   <span>{prereq.name}</span>
-                  <span className="text-[11px] text-zinc-400">
-                    {`E${prereq.resolved.semesterNumber}`}
-                  </span>
                 </Link>
-              ) : (
-                <span
-                  key={prereq.id}
-                  className="inline-flex items-center rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300"
-                >
-                  {prereq.name}
-                </span>
-              ),
-            )}
-          </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

@@ -1,3 +1,1 @@
-export interface UserLessonProgress {
-  lessons: string[];
-}
+export type { UserLessonProgress } from "@/shared/schemas/user-lesson-progress.schema";

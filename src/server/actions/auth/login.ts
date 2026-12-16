@@ -1,69 +1,66 @@
 "use server";
 
 import {
-  AuthActionState,
-  completeAuthRedirect,
-  emailFieldSchema,
   enforceAuthRateLimit,
-  parseAuthFormData,
-  passwordFieldSchema,
+  handleAuthError,
+  resolveAuthSuccess,
+  validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
+import { routes } from "@/shared/lib/routes";
+import { LoginInput, loginSchema } from "@/shared/schemas/auth.schema";
+import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
-import { z } from "zod";
 
-const RATE_LIMIT = {
+export type LoginActionPayload = LoginInput & {
+  redirectTo?: string;
+};
+
+const IP_RATE_LIMIT = {
   namespace: "action:auth:login:ip",
-  limit: 5,
+  limit: 20,
   windowInSeconds: 60,
 } as const;
 
-const formSchema = z.object({
-  email: emailFieldSchema,
-  password: passwordFieldSchema("A senha"),
-  rememberMe: z.preprocess((value) => value === "true", z.boolean()),
-});
+const sanitizeDestination = (redirectTo?: string): string | undefined => {
+  if (
+    redirectTo &&
+    redirectTo.startsWith("/") &&
+    !redirectTo.startsWith("//") &&
+    !redirectTo.startsWith("/\\")
+  ) {
+    return redirectTo;
+  }
+
+  return routes.home();
+};
 
 export const loginAction = async (
   _prevState: AuthActionState,
-  formData: FormData,
+  rawInput: LoginActionPayload,
 ): Promise<AuthActionState> => {
+  const validation = validateAuthInput(loginSchema, rawInput);
+  if (!validation.success) {
+    return validation.state;
+  }
+
   const requestHeaders = await headers();
-  const rateLimitError = await enforceAuthRateLimit(requestHeaders, RATE_LIMIT);
+  const rateLimitError = await enforceAuthRateLimit(
+    requestHeaders,
+    IP_RATE_LIMIT,
+  );
   if (rateLimitError) {
     return rateLimitError;
   }
 
-  const parsed = parseAuthFormData(formSchema, formData);
-  if (!parsed.success) {
-    return parsed.error;
-  }
-
-  const { email, password, rememberMe } = parsed.data;
-  let response: Response;
   try {
-    response = await auth.api.signInEmail({
-      body: { email, password, rememberMe },
+    await auth.api.signInEmail({
+      body: validation.data,
       headers: requestHeaders,
-      asResponse: true,
     });
-  } catch {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
-    };
+  } catch (error) {
+    return handleAuthError(error, "login");
   }
 
-  if (response.status === 401) {
-    return {
-      errorMessages: ["Não foi possível validar os dados informados. Verifique os campos e tente novamente."],
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      errorMessages: ["Ocorreu um erro inesperado ao entrar na sua conta. Tente novamente mais tarde."],
-    };
-  }
-
-  return completeAuthRedirect();
+  return resolveAuthSuccess(sanitizeDestination(rawInput.redirectTo));
 };

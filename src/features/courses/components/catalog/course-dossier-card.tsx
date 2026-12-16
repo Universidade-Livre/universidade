@@ -14,7 +14,6 @@ import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import {
-  ArrowUpRight,
   BookOpen,
   ChevronsDownUp,
   ChevronsUpDown,
@@ -26,7 +25,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 interface CourseDossierCardProps {
   summary: CourseSummary;
@@ -41,10 +40,9 @@ const formatPrerequisites = (
   return remaining > 0 ? `${preview.join(", ")} +${remaining}` : preview.join(", ");
 };
 
-const StageSection = ({
+const StageSection = memo(({
   courseSlug,
   semesterSummary,
-  accentText,
   showExpandToggle,
   totalSemesters,
   showAllStages,
@@ -53,7 +51,6 @@ const StageSection = ({
 }: {
   courseSlug: string;
   semesterSummary: SemesterSummary;
-  accentText: string;
   showExpandToggle: boolean;
   totalSemesters: number;
   showAllStages: boolean;
@@ -106,16 +103,6 @@ const StageSection = ({
             </button>
           )}
 
-          <Link
-            href={`${routes.myCourse(courseSlug)}?etapa=${semester.number}`}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium transition-colors hover:border-zinc-600",
-              accentText,
-            )}
-          >
-            <span>{`Abrir etapa ${semester.number}`}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
       </div>
 
@@ -168,11 +155,11 @@ const StageSection = ({
 
             <div className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-3">
               <Link
-                href={routes.myCourseSubject(
-                  courseSlug,
-                  semester.number,
-                  subject.number,
-                )}
+                href={
+                  subject.firstLessonId
+                    ? routes.lesson(subject.firstLessonId)
+                    : routes.subject(subject.slug)
+                }
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
               >
                 <Play className="h-3 w-3" />
@@ -193,9 +180,9 @@ const StageSection = ({
       </div>
     </div>
   );
-};
+});
 
-export const CourseDossierCard = ({
+export const CourseDossierCard = memo(({
   summary,
   singleCourseMode = false,
 }: CourseDossierCardProps) => {
@@ -210,6 +197,10 @@ export const CourseDossierCard = ({
     course.semesters[0]?.number ?? 1,
   );
   const [showAllStages, setShowAllStages] = useState(false);
+
+  const handleToggleShowAll = useCallback(() => {
+    setShowAllStages((prev) => !prev);
+  }, []);
 
   const activeSemesterSummary =
     semesterSummaries.find((s) => s.semester.number === selectedSemesterNumber) ??
@@ -396,12 +387,11 @@ export const CourseDossierCard = ({
                   key={semesterSummary.semester.id}
                   courseSlug={course.slug}
                   semesterSummary={semesterSummary}
-                  accentText={theme.accentText}
                   showExpandToggle={index === 0}
                   totalSemesters={semesterSummaries.length}
                   showAllStages={showAllStages}
                   singleCourseMode={singleCourseMode}
-                  onToggleShowAll={() => setShowAllStages((prev) => !prev)}
+                  onToggleShowAll={handleToggleShowAll}
                 />
               ))}
             </div>
@@ -410,6 +400,6 @@ export const CourseDossierCard = ({
       )}
     </article>
   );
-};
+});
 
 export default CourseDossierCard;

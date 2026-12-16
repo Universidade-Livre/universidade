@@ -1,6 +1,6 @@
 import CourseDossierCard from "@/features/courses/components/catalog/course-dossier-card";
+import CoursesGuestFooter from "@/features/courses/components/catalog/courses-guest-footer";
 import { summarizeCourse } from "@/features/courses/lib/catalog";
-import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
 import { ArrowLeft } from "lucide-react";
@@ -53,7 +53,7 @@ export const CoursesOverview = ({
                 Trilhas de formação
               </HeadingTag>
               <p className="max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Escolha um curso e navegue pelas etapas para visualizar todas as disciplinas, carga horária, pré-requisitos e iniciar qualquer aula.
+                Escolha um curso ou estude qualquer disciplina livremente — as trilhas e pré-requisitos são recomendações para guiar sua jornada autodidata.
               </p>
             </div>
 
@@ -67,7 +67,10 @@ export const CoursesOverview = ({
               </Link>
             ) : (
               summaries.length > 1 && (
-                <nav aria-label="Atalhos para cursos" className="flex flex-wrap items-center gap-2">
+                <nav
+                  aria-label="Atalhos para cursos"
+                  className="flex flex-wrap items-center gap-2"
+                >
                   {summaries.map(({ course }) => (
                     <a
                       key={course.id}
@@ -94,28 +97,7 @@ export const CoursesOverview = ({
         </section>
       )}
 
-      <footer className="flex flex-col items-start justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/45 p-6 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-zinc-100">
-            Progresso salvo automaticamente
-          </h2>
-          <p className="text-sm text-zinc-400">
-            Suas aulas concluídas ficam salvas neste navegador e são sincronizadas quando você cria uma conta gratuita.
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2.5">
-          <Button
-            asChild
-            variant="outline"
-            className="border-zinc-700 bg-zinc-900/70 text-zinc-100 hover:bg-zinc-800"
-          >
-            <Link href={routes.login()}>Entrar</Link>
-          </Button>
-          <Button asChild className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200">
-            <Link href={routes.signUp()}>Criar conta gratuita</Link>
-          </Button>
-        </div>
-      </footer>
+      <CoursesGuestFooter />
     </div>
   );
 };
