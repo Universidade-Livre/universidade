@@ -17,8 +17,8 @@ const INITIAL_AUTH_STATE: AuthActionState = {
   errorMessages: [],
 };
 
-export const LoginForm = () => {
-  const [state, formAction, isActionPending] = useActionState(
+export function LoginForm() {
+  const [state, formAction, isPending] = useActionState(
     loginAction,
     INITIAL_AUTH_STATE,
   );
@@ -27,7 +27,7 @@ export const LoginForm = () => {
     register,
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -37,13 +37,9 @@ export const LoginForm = () => {
     },
   });
 
-  const isPending = isActionPending || isSubmitting;
-
-  const onSubmit = handleSubmit((data) => {
-    const formData = new FormData();
-    formData.set("email", data.email);
-    formData.set("password", data.password);
-    formData.set("rememberMe", String(data.rememberMe));
+  const onSubmit = handleSubmit((_, event) => {
+    const form = event?.currentTarget as HTMLFormElement | undefined;
+    const formData = form ? new FormData(form) : new FormData();
 
     startTransition(() => {
       formAction(formData);
@@ -67,14 +63,16 @@ export const LoginForm = () => {
           type="email"
           autoComplete="email"
           placeholder="Digite seu email"
+          disabled={isPending}
           aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "email-error" : undefined}
           {...register("email")}
         />
-        {errors.email?.message ? (
-          <p className="text-xs text-red-400" role="alert">
+        {errors.email?.message && (
+          <p id="email-error" className="text-xs text-red-400" role="alert">
             {errors.email.message}
           </p>
-        ) : null}
+        )}
       </div>
 
       <div className="space-y-2">
@@ -86,14 +84,16 @@ export const LoginForm = () => {
           type="password"
           autoComplete="current-password"
           placeholder="Digite sua senha"
+          disabled={isPending}
           aria-invalid={Boolean(errors.password)}
+          aria-describedby={errors.password ? "password-error" : undefined}
           {...register("password")}
         />
-        {errors.password?.message ? (
-          <p className="text-xs text-red-400" role="alert">
+        {errors.password?.message && (
+          <p id="password-error" className="text-xs text-red-400" role="alert">
             {errors.password.message}
           </p>
-        ) : null}
+        )}
       </div>
 
       <Controller
@@ -106,7 +106,9 @@ export const LoginForm = () => {
           >
             <Checkbox
               id="rememberMe"
+              name={field.name}
               checked={field.value}
+              disabled={isPending}
               onCheckedChange={(checked) => field.onChange(checked === true)}
             />
             <span>Manter sessão ativa neste dispositivo</span>
@@ -124,6 +126,4 @@ export const LoginForm = () => {
       </Button>
     </form>
   );
-};
-
-export default LoginForm;
+}

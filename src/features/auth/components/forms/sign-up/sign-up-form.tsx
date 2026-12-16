@@ -16,8 +16,8 @@ const INITIAL_AUTH_STATE: AuthActionState = {
   errorMessages: [],
 };
 
-export const SignUpForm = () => {
-  const [state, formAction, isActionPending] = useActionState(
+export function SignUpForm() {
+  const [state, formAction, isPending] = useActionState(
     signUpAction,
     INITIAL_AUTH_STATE,
   );
@@ -25,7 +25,7 @@ export const SignUpForm = () => {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<SignUpInput>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -36,14 +36,9 @@ export const SignUpForm = () => {
     },
   });
 
-  const isPending = isActionPending || isSubmitting;
-
-  const onSubmit = handleSubmit((data) => {
-    const formData = new FormData();
-    formData.set("name", data.name);
-    formData.set("email", data.email);
-    formData.set("password", data.password);
-    formData.set("confirmPassword", data.confirmPassword);
+  const onSubmit = handleSubmit((_, event) => {
+    const form = event?.currentTarget as HTMLFormElement | undefined;
+    const formData = form ? new FormData(form) : new FormData();
 
     startTransition(() => {
       formAction(formData);
@@ -67,14 +62,16 @@ export const SignUpForm = () => {
           type="text"
           autoComplete="name"
           placeholder="Seu nome"
+          disabled={isPending}
           aria-invalid={Boolean(errors.name)}
+          aria-describedby={errors.name ? "name-error" : undefined}
           {...register("name")}
         />
-        {errors.name?.message ? (
-          <p className="text-xs text-red-400" role="alert">
+        {errors.name?.message && (
+          <p id="name-error" className="text-xs text-red-400" role="alert">
             {errors.name.message}
           </p>
-        ) : null}
+        )}
       </div>
 
       <div className="space-y-2">
@@ -86,14 +83,16 @@ export const SignUpForm = () => {
           type="email"
           autoComplete="email"
           placeholder="Digite seu email"
+          disabled={isPending}
           aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? "email-error" : undefined}
           {...register("email")}
         />
-        {errors.email?.message ? (
-          <p className="text-xs text-red-400" role="alert">
+        {errors.email?.message && (
+          <p id="email-error" className="text-xs text-red-400" role="alert">
             {errors.email.message}
           </p>
-        ) : null}
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -109,14 +108,16 @@ export const SignUpForm = () => {
             type="password"
             autoComplete="new-password"
             placeholder="Digite uma senha"
+            disabled={isPending}
             aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? "password-error" : undefined}
             {...register("password")}
           />
-          {errors.password?.message ? (
-            <p className="text-xs text-red-400" role="alert">
+          {errors.password?.message && (
+            <p id="password-error" className="text-xs text-red-400" role="alert">
               {errors.password.message}
             </p>
-          ) : null}
+          )}
         </div>
 
         <div className="space-y-2">
@@ -131,14 +132,22 @@ export const SignUpForm = () => {
             type="password"
             autoComplete="new-password"
             placeholder="Repita a senha"
+            disabled={isPending}
             aria-invalid={Boolean(errors.confirmPassword)}
+            aria-describedby={
+              errors.confirmPassword ? "confirmPassword-error" : undefined
+            }
             {...register("confirmPassword")}
           />
-          {errors.confirmPassword?.message ? (
-            <p className="text-xs text-red-400" role="alert">
+          {errors.confirmPassword?.message && (
+            <p
+              id="confirmPassword-error"
+              className="text-xs text-red-400"
+              role="alert"
+            >
               {errors.confirmPassword.message}
             </p>
-          ) : null}
+          )}
         </div>
       </div>
 
@@ -152,6 +161,4 @@ export const SignUpForm = () => {
       </Button>
     </form>
   );
-};
-
-export default SignUpForm;
+}
