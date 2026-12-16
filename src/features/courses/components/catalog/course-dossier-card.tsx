@@ -106,16 +106,6 @@ const StageSection = ({
             </button>
           )}
 
-          <Link
-            href={`${routes.myCourse(courseSlug)}?etapa=${semester.number}`}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium transition-colors hover:border-zinc-600",
-              accentText,
-            )}
-          >
-            <span>{`Abrir etapa ${semester.number}`}</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
         </div>
       </div>
 
