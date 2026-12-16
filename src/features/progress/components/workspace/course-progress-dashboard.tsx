@@ -31,7 +31,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 
 type CourseVisualTheme = ReturnType<typeof getCourseVisualTheme>;
 
@@ -201,18 +201,21 @@ const CourseContent = ({
     selectedSemester !== null ||
     query.trim().length > 0;
 
-  const selectSemester = (semesterNumber: number | null) => {
-    setSelectedSemester(semesterNumber);
-    if (initialSemesterNumber !== null && semesterNumber === null) {
-      router.replace(pathname, { scroll: false });
-    }
-  };
+  const selectSemester = useCallback(
+    (semesterNumber: number | null) => {
+      setSelectedSemester(semesterNumber);
+      if (initialSemesterNumber !== null && semesterNumber === null) {
+        router.replace(pathname, { scroll: false });
+      }
+    },
+    [initialSemesterNumber, pathname, router],
+  );
 
-  const resetFilters = () => {
+  const resetFilters = useCallback(() => {
     setStatusFilter("all");
     selectSemester(null);
     setQuery("");
-  };
+  }, [selectSemester]);
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">

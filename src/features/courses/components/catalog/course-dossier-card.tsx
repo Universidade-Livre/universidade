@@ -182,7 +182,7 @@ const StageSection = memo(({
   );
 });
 
-export const CourseDossierCard = ({
+export const CourseDossierCard = memo(({
   summary,
   singleCourseMode = false,
 }: CourseDossierCardProps) => {
@@ -400,6 +400,6 @@ export const CourseDossierCard = ({
       )}
     </article>
   );
-};
+});
 
 export default CourseDossierCard;

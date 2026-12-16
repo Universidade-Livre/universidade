@@ -53,15 +53,32 @@ export const StudyHub = ({
     isLoading,
   } = useUserSubjectLessonProgress();
 
-  const recentSubjects = useMemo(
+  const recentSubjectItems = useMemo(() => {
+    const items: Array<{
+      subject: Course["semesters"][number]["subjects"][number];
+      progress: ReturnType<typeof getSubjectLessonProgress>;
+    }> = [];
+
+    for (const subject of activeSubjects) {
+      const prog = getSubjectLessonProgress(subject.id, subject.lessons);
+      if (prog.completed > 0 && prog.completed < prog.total) {
+        items.push({ subject, progress: prog });
+        if (items.length === 3) {
+          break;
+        }
+      }
+    }
+
+    return items;
+  }, [activeSubjects, getSubjectLessonProgress]);
+
+  const courseSummaries = useMemo(
     () =>
-      activeSubjects
-        .filter((subject) => {
-          const prog = getSubjectLessonProgress(subject.id, subject.lessons);
-          return prog.completed > 0 && prog.completed < prog.total;
-        })
-        .slice(0, 3),
-    [activeSubjects, getSubjectLessonProgress],
+      courses.map((course) => ({
+        course,
+        summary: summarizeCourse(course),
+      })),
+    [courses],
   );
 
   return (
@@ -92,7 +109,7 @@ export const StudyHub = ({
         ) : null}
       </header>
 
-      {!isLoading && recentSubjects.length > 0 ? (
+      {!isLoading && recentSubjectItems.length > 0 ? (
         <section aria-labelledby="retomar-estudos" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2
@@ -104,11 +121,7 @@ export const StudyHub = ({
           </div>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {recentSubjects.map((subject) => {
-              const progress = getSubjectLessonProgress(
-                subject.id,
-                subject.lessons,
-              );
+            {recentSubjectItems.map(({ subject, progress }) => {
 
               const targetLessonId = getSubjectResumeLessonId(subject);
               const primaryTrack = subject.tracks[0];
@@ -185,8 +198,7 @@ export const StudyHub = ({
         </h2>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {courses.map((course) => {
-            const summary = summarizeCourse(course);
+          {courseSummaries.map(({ course, summary }) => {
             const metrics = computeCourseProgress(
               course,
               getSubjectLessonProgress,

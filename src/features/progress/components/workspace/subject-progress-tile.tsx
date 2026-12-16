@@ -5,6 +5,7 @@ import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { CheckCircle2, Clock, Play, PlayCircle } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 
 interface SubjectProgressTileProps {
   item: SubjectWithProgress;
@@ -38,7 +39,7 @@ const STATUS_STYLE = {
   },
 } as const;
 
-export const SubjectProgressTile = ({
+export const SubjectProgressTile = memo(({
   item,
   resumeLessonId,
 }: SubjectProgressTileProps) => {
@@ -102,6 +103,6 @@ export const SubjectProgressTile = ({
       </div>
     </Link>
   );
-};
+});
 
 export default SubjectProgressTile;

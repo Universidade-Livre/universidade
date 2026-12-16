@@ -16,6 +16,7 @@ import { routes } from "@/shared/lib/routes";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
 import Link from "next/link";
+import { memo } from "react";
 
 interface HomeProgressItemProps {
   subject: Subject;
@@ -38,7 +39,7 @@ const formatSubjectTrackLabel = (subject: Subject): string => {
     .join(" · ");
 };
 
-export const HomeProgressItem = ({
+export const HomeProgressItem = memo(({
   subject,
   resumeLessonId,
   subjectProgress,
@@ -94,6 +95,6 @@ export const HomeProgressItem = ({
       </CardContent>
     </Card>
   );
-};
+});
 
 export default HomeProgressItem;

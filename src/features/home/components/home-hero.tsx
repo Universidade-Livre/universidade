@@ -1,9 +1,30 @@
 import bannerSimpleImg from "@/assets/bannerSimple.png";
 import { Button } from "@/shared/components/ui/button";
-import { TypewriterEffect } from "@/shared/components/ui/typewriter-effect";
 import { ArrowRight, BookOpen, Map, User } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+
+const HERO_TYPEWRITER_WORDS = [
+  { text: "Planeje," },
+  { text: "acompanhe" },
+  { text: "e" },
+  { text: "aprenda." },
+];
+
+const TypewriterEffect = dynamic(
+  () =>
+    import("@/shared/components/ui/typewriter-effect").then(
+      (mod) => mod.TypewriterEffect,
+    ),
+  {
+    loading: () => (
+      <span className="text-lg font-semibold text-white sm:text-2xl md:text-3xl lg:text-4xl">
+        Planeje, acompanhe e aprenda.
+      </span>
+    ),
+  },
+);
 
 export const HomeHero = () => {
   return (
@@ -25,12 +46,7 @@ export const HomeHero = () => {
 
         <div className="mt-6 sm:mt-8">
           <TypewriterEffect
-            words={[
-              { text: "Planeje," },
-              { text: "acompanhe" },
-              { text: "e" },
-              { text: "aprenda." },
-            ]}
+            words={HERO_TYPEWRITER_WORDS}
             className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-left"
             cursorClassName="bg-ubl-blue h-4 sm:h-5 md:h-7 lg:h-9"
           />
