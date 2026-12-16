@@ -64,13 +64,25 @@ export const LessonStudyView = ({
     [toggleUserLessonProgress],
   );
 
+  const handleToggleFocusMode = useCallback(() => {
+    setIsFocusMode((prev) => !prev);
+  }, []);
+
+  const handleOpenPlaylist = useCallback(() => {
+    setIsPlaylistOpen(true);
+  }, []);
+
+  const handleClosePlaylist = useCallback(() => {
+    setIsPlaylistOpen(false);
+  }, []);
+
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:overflow-y-auto">
         <LessonStudyToolbar
           subject={subject}
           isFocusMode={isFocusMode}
-          onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
+          onToggleFocusMode={handleToggleFocusMode}
         />
 
         <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-4 sm:px-6 sm:py-5">
@@ -104,8 +116,8 @@ export const LessonStudyView = ({
         isLoading={isLoading}
         isOpen={isPlaylistOpen}
         isFocusMode={isFocusMode}
-        onOpen={() => setIsPlaylistOpen(true)}
-        onClose={() => setIsPlaylistOpen(false)}
+        onOpen={handleOpenPlaylist}
+        onClose={handleClosePlaylist}
         onToggleLessonProgress={handleToggleLesson}
       />
     </div>

@@ -5,7 +5,7 @@ import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Play } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 
 interface SubjectProgressSidebarItemProps {
   lesson: Lesson;
@@ -16,7 +16,7 @@ interface SubjectProgressSidebarItemProps {
   onToggleUserLessonProgress: (lessonId: string) => void;
 }
 
-export const SubjectProgressSidebarItem = ({
+export const SubjectProgressSidebarItem = memo(({
   lesson,
   isSelected,
   isCompleted,
@@ -106,6 +106,6 @@ export const SubjectProgressSidebarItem = ({
       </div>
     </li>
   );
-};
+});
 
 export default SubjectProgressSidebarItem;

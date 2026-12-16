@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { PanelRightClose, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 
 interface LessonPlaylistPanelProps {
   currentLesson: Lesson;
@@ -32,7 +32,15 @@ export const LessonPlaylistPanel = ({
 }: LessonPlaylistPanelProps) => {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [onlyPending, setOnlyPending] = useState(false);
+
+  const handleSelectLesson = useCallback(
+    (nextLesson: Lesson) => {
+      router.push(routes.lesson(nextLesson.id));
+    },
+    [router],
+  );
 
   const subjectProgress = useMemo(
     () => computeSubjectProgressFromLessons(lessons, completedLessonIds),
@@ -40,7 +48,7 @@ export const LessonPlaylistPanel = ({
   );
 
   const filteredLessons = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
+    const normalizedQuery = deferredSearchQuery.trim().toLowerCase();
     return lessons.filter((lesson) => {
       if (onlyPending && completedLessonIds.has(lesson.id)) {
         return false;
@@ -53,7 +61,7 @@ export const LessonPlaylistPanel = ({
         String(lesson.number).includes(normalizedQuery)
       );
     });
-  }, [lessons, searchQuery, onlyPending, completedLessonIds]);
+  }, [lessons, deferredSearchQuery, onlyPending, completedLessonIds]);
 
   return (
     <div className={cn("flex min-h-0 flex-col bg-sidebar", className)}>
@@ -156,12 +164,8 @@ export const LessonPlaylistPanel = ({
                 isSelected={currentLesson.id === lesson.id}
                 isCompleted={completedLessonIds.has(lesson.id)}
                 isToggleDisabled={isLoading}
-                onSelect={(nextLesson) => {
-                  router.push(routes.lesson(nextLesson.id));
-                }}
-                onToggleUserLessonProgress={(lessonId) => {
-                  onToggleLessonProgress(lessonId);
-                }}
+                onSelect={handleSelectLesson}
+                onToggleUserLessonProgress={onToggleLessonProgress}
               />
             ))}
           </ul>

@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 interface CourseDossierCardProps {
   summary: CourseSummary;
@@ -40,7 +40,7 @@ const formatPrerequisites = (
   return remaining > 0 ? `${preview.join(", ")} +${remaining}` : preview.join(", ");
 };
 
-const StageSection = ({
+const StageSection = memo(({
   courseSlug,
   semesterSummary,
   showExpandToggle,
@@ -180,7 +180,7 @@ const StageSection = ({
       </div>
     </div>
   );
-};
+});
 
 export const CourseDossierCard = ({
   summary,
@@ -197,6 +197,10 @@ export const CourseDossierCard = ({
     course.semesters[0]?.number ?? 1,
   );
   const [showAllStages, setShowAllStages] = useState(false);
+
+  const handleToggleShowAll = useCallback(() => {
+    setShowAllStages((prev) => !prev);
+  }, []);
 
   const activeSemesterSummary =
     semesterSummaries.find((s) => s.semester.number === selectedSemesterNumber) ??
@@ -387,7 +391,7 @@ export const CourseDossierCard = ({
                   totalSemesters={semesterSummaries.length}
                   showAllStages={showAllStages}
                   singleCourseMode={singleCourseMode}
-                  onToggleShowAll={() => setShowAllStages((prev) => !prev)}
+                  onToggleShowAll={handleToggleShowAll}
                 />
               ))}
             </div>

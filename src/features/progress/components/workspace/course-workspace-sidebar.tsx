@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 interface CourseWorkspaceSidebarProps {
   course: Course;
@@ -59,13 +59,24 @@ export const CourseWorkspaceSidebar = ({
     return orderedSemesters[0]?.number === semesterNumber;
   };
 
-  const toggleSemester = (semesterNumber: number) => {
-    const currentlyExpanded = isSemesterExpanded(semesterNumber);
-    setManualOverrides((prev) => ({
-      ...prev,
-      [semesterNumber]: !currentlyExpanded,
-    }));
-  };
+  const semesterEntries = useMemo(
+    () =>
+      orderedSemesters.map((semester) => ({
+        semester,
+        metrics: computeSemesterProgress(semester, getSubjectLessonProgress),
+      })),
+    [orderedSemesters, getSubjectLessonProgress],
+  );
+
+  const toggleSemester = useCallback(
+    (semesterNumber: number, currentlyExpanded: boolean) => {
+      setManualOverrides((prev) => ({
+        ...prev,
+        [semesterNumber]: !currentlyExpanded,
+      }));
+    },
+    [],
+  );
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -114,12 +125,8 @@ export const CourseWorkspaceSidebar = ({
         className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3"
       >
         <ul className="space-y-1.5">
-          {orderedSemesters.map((semester) => {
+          {semesterEntries.map(({ semester, metrics: semesterMetrics }) => {
             const isExpanded = isSemesterExpanded(semester.number);
-            const semesterMetrics = computeSemesterProgress(
-              semester,
-              getSubjectLessonProgress,
-            );
             const isSemesterComplete =
               semesterMetrics.totalLessons > 0 &&
               semesterMetrics.completedLessons >= semesterMetrics.totalLessons;
@@ -135,7 +142,7 @@ export const CourseWorkspaceSidebar = ({
                         ? `Recolher Etapa ${semester.number}`
                         : `Expandir Etapa ${semester.number}`
                     }
-                    onClick={() => toggleSemester(semester.number)}
+                    onClick={() => toggleSemester(semester.number, isExpanded)}
                     className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
                   >
                     {isExpanded ? (

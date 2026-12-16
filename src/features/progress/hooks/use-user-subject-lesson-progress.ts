@@ -16,6 +16,9 @@ import { useCallback, useMemo, useState } from "react";
 
 export { UserSubjectLessonProgressOrder };
 
+const EMPTY_LESSON_IDS: string[] = [];
+const EMPTY_ENTRIES: UserSubjectProgressEntry[] = [];
+
 export const useUserSubjectLessonProgress = () => {
   const trpc = useTRPC();
   const [orderBy, setOrderBy] = useState<UserSubjectLessonProgressOrder>(
@@ -38,13 +41,13 @@ export const useUserSubjectLessonProgress = () => {
   );
 
   const localGroupedQuery = useSubjectsGroupedByLessonIds(
-    isAuthenticated ? [] : progress.lessons,
+    isAuthenticated ? EMPTY_LESSON_IDS : progress.lessons,
   );
 
   const subjectEntries = useMemo<UserSubjectProgressEntry[]>(
     () =>
       isAuthenticated
-        ? (serverGroupedQuery.data ?? [])
+        ? (serverGroupedQuery.data ?? EMPTY_ENTRIES)
         : localGroupedQuery.subjectEntries,
     [
       isAuthenticated,
