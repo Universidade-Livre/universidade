@@ -1,16 +1,17 @@
 // use prisma-8
 
 model User {
-  id               String               @id
-  name             String
-  email            String               @unique
-  emailVerified    Boolean              @default(false)
-  image            String?
-  createdAt        DateTime             @default(now())
-  updatedAt        DateTime             @onCreate(now()) @onUpdate(now())
-  accounts         Account[]
-  sessions         Session[]
-  lessonProgresses UserLessonProgress[]
+  id                String                @id
+  name              String
+  email             String                @unique
+  emailVerified     Boolean               @default(false)
+  image             String?
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+  accounts          Account[]
+  sessions          Session[]
+  lessonProgresses  UserLessonProgress[]
+  subjectProgresses UserSubjectProgress[]
 
   @@map("user")
 }
@@ -63,49 +64,70 @@ model Verification {
 }
 
 model Course {
-  id              String     @id @onCreate(cuid(2))
-  slug            String     @unique
+  id              String                @id @onCreate(cuid(2))
+  slug            String                @unique
   name            String
   alternativeName String?
   semesters       Semester[]
+  prerequisites   SubjectPrerequisite[]
 
   @@map("course")
 }
 
 model Semester {
-  id       String    @id @onCreate(cuid(2))
+  id       String            @id @onCreate(cuid(2))
   number   Int
   courseId String
-  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  subjects Subject[]
+  course   Course            @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  subjects SemesterSubject[]
 
   @@unique([courseId, number])
   @@map("semester")
 }
 
 model Subject {
-  id            String                @id @onCreate(cuid(2))
-  number        Int
-  name          String
-  url           String
-  semesterId    String
-  lessons       Lesson[]
-  semester      Semester              @relation(fields: [semesterId], references: [id], onDelete: Cascade)
-  books         SubjectBook[]
-  dependents    SubjectPrerequisite[] @relation("SubjectDependents")
-  prerequisites SubjectPrerequisite[] @relation("SubjectPrerequisites")
+  id                     String                @id @onCreate(cuid(2))
+  slug                   String                @unique
+  name                   String
+  description            String?
+  category               String?
+  url                    String
+  lessonsCount           Int                   @default(0)
+  lessonsDurationSeconds Int                   @default(0)
+  firstLessonId          String?
+  lessons                Lesson[]
+  semesters              SemesterSubject[]
+  books                  SubjectBook[]
+  dependents             SubjectPrerequisite[] @relation("SubjectDependents")
+  prerequisites          SubjectPrerequisite[] @relation("SubjectPrerequisites")
+  userProgresses         UserSubjectProgress[]
 
-  @@unique([semesterId, number])
   @@map("subject")
 }
 
+model SemesterSubject {
+  semesterId String
+  subjectId  String
+  number     Int
+  semester   Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  subject    Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([semesterId, subjectId])
+  @@unique([semesterId, number])
+  @@index([subjectId])
+  @@map("semester_subject")
+}
+
 model SubjectPrerequisite {
+  courseId       String
   dependentId    String
   prerequisiteId String
+  course         Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
   dependent      Subject @relation("SubjectDependents", fields: [dependentId], references: [id], onDelete: Cascade)
   prerequisite   Subject @relation("SubjectPrerequisites", fields: [prerequisiteId], references: [id], onDelete: Cascade)
 
-  @@id([dependentId, prerequisiteId])
+  @@id([courseId, dependentId, prerequisiteId])
+  @@index([dependentId])
   @@index([prerequisiteId])
   @@map("subject_prerequisite")
 }
@@ -132,16 +154,33 @@ model Lesson {
   progresses      UserLessonProgress[]
 
   @@unique([subjectId, number])
+  @@index([subjectId])
   @@map("lesson")
 }
 
 model UserLessonProgress {
-  userId   String
-  lessonId String
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  userId      String
+  lessonId    String
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@id([userId, lessonId])
   @@index([lessonId])
   @@map("user_lesson_progress")
+}
+
+model UserSubjectProgress {
+  userId         String
+  subjectId      String
+  completedCount Int      @default(0)
+  lastLessonId   String?
+  updatedAt      DateTime @default(now()) @onCreate(now()) @onUpdate(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subjectId])
+  @@index([userId, updatedAt])
+  @@index([subjectId])
+  @@map("user_subject_progress")
 }

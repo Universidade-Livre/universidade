@@ -11,21 +11,22 @@ export default class LessonRepository {
     subjectData: SubjectData,
     lessonsData: LessonData[],
   ): Promise<void> {
-    const course = await db.orm.public.Course
-      .where({ slug: courseData.slug })
+    const course = await db.orm.public.Course.where({ slug: courseData.slug })
       .include("semesters", (semester) =>
         semester
           .where({ number: semesterData.number })
           .select("id")
-          .include("subjects", (subject) =>
-            subject.where({ number: subjectData.number }).select("id"),
+          .include("subjects", (semesterSubject) =>
+            semesterSubject
+              .where({ number: subjectData.number })
+              .select("subjectId"),
           ),
       )
       .select("id")
       .first();
 
-    const subjectModel = course?.semesters[0]?.subjects[0];
-    if (!subjectModel) {
+    const subjectId = course?.semesters[0]?.subjects[0]?.subjectId;
+    if (!subjectId) {
       throw new Error(
         `Disciplina não encontrada: Curso ${courseData.slug}, Etapa ${semesterData.number}, Disciplina ${subjectData.number}`,
       );
@@ -35,8 +36,7 @@ export default class LessonRepository {
       return;
     }
 
-    const existingLessons = await db.orm.public.Lesson
-      .where({ subjectId: subjectModel.id })
+    const existingLessons = await db.orm.public.Lesson.where({ subjectId })
       .select("number")
       .all();
 
@@ -49,13 +49,25 @@ export default class LessonRepository {
         name: lessonData.name,
         durationSeconds: lessonData.durationSeconds ?? null,
         embedUrl: lessonData.embedUrl,
-        subjectId: subjectModel.id,
+        subjectId,
       }));
 
-    if (missingRows.length === 0) {
-      return;
+    if (missingRows.length > 0) {
+      await db.execute(db.sql.public.lesson.insert(missingRows).build());
     }
 
-    await db.execute(db.sql.public.lesson.insert(missingRows).build());
+    const allSubjectLessons = await db.orm.public.Lesson.where({ subjectId })
+      .orderBy((lesson) => lesson.number.asc())
+      .select("id", "durationSeconds")
+      .all();
+
+    await db.orm.public.Subject.where({ id: subjectId }).update({
+      lessonsCount: allSubjectLessons.length,
+      lessonsDurationSeconds: allSubjectLessons.reduce(
+        (acc, lesson) => acc + (lesson.durationSeconds ?? 0),
+        0,
+      ),
+      firstLessonId: allSubjectLessons[0]?.id ?? null,
+    });
   }
 }
