@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
 import { getAllCourses } from "@/server/services/course.service";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Grade Curricular | Universidade Brasileira Livre",
   description:

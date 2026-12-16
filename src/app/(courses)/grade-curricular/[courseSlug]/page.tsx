@@ -8,6 +8,8 @@ import {
 } from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export const generateMetadata = async ({
   params: rawParams,
 }: {
