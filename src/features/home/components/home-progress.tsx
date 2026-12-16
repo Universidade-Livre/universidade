@@ -21,7 +21,14 @@ import useUserSubjectLessonProgress, {
 } from "@/features/progress/hooks/use-user-subject-lesson-progress";
 
 export const HomeProgress = () => {
-  const { subjects, getSubjectLessonProgress, orderBy, setOrderBy, isLoading } = useUserSubjectLessonProgress();
+  const {
+    subjects,
+    getSubjectLessonProgress,
+    getSubjectResumeLessonId,
+    orderBy,
+    setOrderBy,
+    isLoading,
+  } = useUserSubjectLessonProgress();
 
   if (isLoading) {
     return <HomeProgressSkeleton />;
@@ -79,6 +86,7 @@ export const HomeProgress = () => {
               <HomeProgressItem
                 key={subject.id}
                 subject={subject}
+                resumeLessonId={getSubjectResumeLessonId(subject)}
                 subjectProgress={getSubjectLessonProgress(
                   subject.id,
                   subject.lessons,

@@ -16,47 +16,54 @@ const sampleCourse: Course = {
       id: "s1",
       number: 1,
       subjectsDurationSeconds: 7200,
-      info: {
-        course: {
-          slug: "ciencia-da-computacao",
-          name: "Ciência da Computação",
-          alternativeName: "Computação",
-        },
-      },
       subjects: [
         {
           id: "sub1",
+          slug: "circuitos-digitais",
           number: 1,
           name: "Circuitos Digitais",
+          description: null,
+          category: "Computação",
           lessons: 4,
           lessonsDurationSeconds: 3600,
+          firstLessonId: "l1",
           books: [],
           prerequisites: [],
-          info: {
-            course: {
-              slug: "ciencia-da-computacao",
-              name: "Ciência da Computação",
-              alternativeName: "Computação",
+          tracks: [
+            {
+              number: 1,
+              course: {
+                slug: "ciencia-da-computacao",
+                name: "Ciência da Computação",
+                alternativeName: "Computação",
+              },
+              semester: { id: "s1", number: 1 },
             },
-            semester: { id: "s1", number: 1 },
-          },
+          ],
         },
         {
           id: "sub2",
+          slug: "algebra-linear",
           number: 2,
           name: "Álgebra Linear",
+          description: null,
+          category: "Computação",
           lessons: 4,
           lessonsDurationSeconds: 3600,
+          firstLessonId: "l5",
           books: [],
           prerequisites: [],
-          info: {
-            course: {
-              slug: "ciencia-da-computacao",
-              name: "Ciência da Computação",
-              alternativeName: "Computação",
+          tracks: [
+            {
+              number: 2,
+              course: {
+                slug: "ciencia-da-computacao",
+                name: "Ciência da Computação",
+                alternativeName: "Computação",
+              },
+              semester: { id: "s1", number: 1 },
             },
-            semester: { id: "s1", number: 1 },
-          },
+          ],
         },
       ],
     },
@@ -64,30 +71,30 @@ const sampleCourse: Course = {
       id: "s2",
       number: 2,
       subjectsDurationSeconds: 3600,
-      info: {
-        course: {
-          slug: "ciencia-da-computacao",
-          name: "Ciência da Computação",
-          alternativeName: "Computação",
-        },
-      },
       subjects: [
         {
           id: "sub3",
+          slug: "estruturas-de-dados",
           number: 1,
           name: "Estruturas de Dados",
+          description: null,
+          category: "Computação",
           lessons: 2,
           lessonsDurationSeconds: 3600,
+          firstLessonId: "l9",
           books: [],
           prerequisites: [],
-          info: {
-            course: {
-              slug: "ciencia-da-computacao",
-              name: "Ciência da Computação",
-              alternativeName: "Computação",
+          tracks: [
+            {
+              number: 1,
+              course: {
+                slug: "ciencia-da-computacao",
+                name: "Ciência da Computação",
+                alternativeName: "Computação",
+              },
+              semester: { id: "s2", number: 2 },
             },
-            semester: { id: "s2", number: 2 },
-          },
+          ],
         },
       ],
     },
@@ -97,8 +104,8 @@ const sampleCourse: Course = {
 describe("course progress workspace helpers", () => {
   it("computes course-wide and stage-level progress and selects next in-progress subject", () => {
     const progressBySubject: Record<string, string[]> = {
-      sub1: ["l1", "l2", "l3", "l4"], // 100%
-      sub2: ["l5"], // 25% (in progress)
+      sub1: ["l1", "l2", "l3", "l4"],
+      sub2: ["l5"],
     };
 
     const summary = buildCourseProgressSummary(sampleCourse, (subjectId, total = 0) =>

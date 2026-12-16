@@ -49,6 +49,7 @@ export const StudyHub = ({
   const {
     subjects: activeSubjects,
     getSubjectLessonProgress,
+    getSubjectResumeLessonId,
     isLoading,
   } = useUserSubjectLessonProgress();
 
@@ -109,25 +110,39 @@ export const StudyHub = ({
                 subject.lessons,
               );
 
+              const targetLessonId = getSubjectResumeLessonId(subject);
+              const primaryTrack = subject.tracks[0];
+              const trackHeader =
+                subject.tracks.length > 1
+                  ? subject.tracks
+                      .map(
+                        (track) =>
+                          track.course.alternativeName || track.course.name,
+                      )
+                      .join(" · ")
+                  : primaryTrack
+                    ? primaryTrack.course.alternativeName ||
+                      primaryTrack.course.name
+                    : subject.category ?? "Curso livre";
+
               return (
                 <Link
                   key={subject.id}
-                  href={routes.myCourseSubject(
-                    subject.info.course.slug,
-                    subject.info.semester.number,
-                    subject.number,
-                  )}
+                  href={
+                    targetLessonId
+                      ? routes.lesson(targetLessonId)
+                      : routes.subject(subject.slug)
+                  }
                   className="group flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-card p-4 transition-colors hover:border-blue-400/50 hover:bg-zinc-900"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
-                      <span className="truncate">
-                        {subject.info.course.alternativeName ||
-                          subject.info.course.name}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-zinc-400">
-                        {`Etapa ${subject.info.semester.number}`}
-                      </span>
+                      <span className="truncate">{trackHeader}</span>
+                      {subject.tracks.length === 1 && primaryTrack ? (
+                        <span className="shrink-0 tabular-nums text-zinc-400">
+                          {`Etapa ${primaryTrack.semester.number}`}
+                        </span>
+                      ) : null}
                     </div>
                     <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-zinc-100 group-hover:text-white">
                       {subject.name}

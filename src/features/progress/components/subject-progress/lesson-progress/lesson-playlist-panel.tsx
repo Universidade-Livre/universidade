@@ -153,18 +153,11 @@ export const LessonPlaylistPanel = ({
               <SubjectProgressSidebarItem
                 key={lesson.id}
                 lesson={lesson}
-                isSelected={currentLesson.number === lesson.number}
+                isSelected={currentLesson.id === lesson.id}
                 isCompleted={completedLessonIds.has(lesson.id)}
                 isToggleDisabled={isLoading}
                 onSelect={(nextLesson) => {
-                  router.push(
-                    routes.myCourseLesson(
-                      nextLesson.info.course.slug,
-                      nextLesson.info.semester.number,
-                      nextLesson.info.subject.number,
-                      nextLesson.number,
-                    ),
-                  );
+                  router.push(routes.lesson(nextLesson.id));
                 }}
                 onToggleUserLessonProgress={(lessonId) => {
                   onToggleLessonProgress(lessonId);

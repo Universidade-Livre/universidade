@@ -1,6 +1,7 @@
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 
 export enum UserSubjectLessonProgressOrder {
   Progress = "progresso",
@@ -55,28 +56,38 @@ export const computeSubjectProgressFromLessons = (
 };
 
 export const sortGroupedSubjects = (
-  entries: ReadonlyArray<[lessonIds: string[], subject: Subject]>,
+  entries: ReadonlyArray<UserSubjectProgressEntry>,
   orderBy: UserSubjectLessonProgressOrder,
 ): Subject[] => {
   return [...entries]
-    .sort(([lessonIdsA, subjectA], [lessonIdsB, subjectB]) => {
+    .sort((entryA, entryB) => {
+      const subjectA = entryA.subject;
+      const subjectB = entryB.subject;
+
       switch (orderBy) {
         case UserSubjectLessonProgressOrder.Progress: {
           const ratioA =
-            subjectA.lessons > 0 ? lessonIdsA.length / subjectA.lessons : 0;
+            subjectA.lessons > 0
+              ? entryA.lessonIds.length / subjectA.lessons
+              : 0;
           const ratioB =
-            subjectB.lessons > 0 ? lessonIdsB.length / subjectB.lessons : 0;
+            subjectB.lessons > 0
+              ? entryB.lessonIds.length / subjectB.lessons
+              : 0;
           return ratioB - ratioA;
         }
         case UserSubjectLessonProgressOrder.Semester:
-          return subjectA.info.semester.number - subjectB.info.semester.number;
+          return (
+            (subjectA.tracks[0]?.semester.number ?? Number.MAX_SAFE_INTEGER) -
+            (subjectB.tracks[0]?.semester.number ?? Number.MAX_SAFE_INTEGER)
+          );
         case UserSubjectLessonProgressOrder.Course:
-          return subjectA.info.course.name.localeCompare(
-            subjectB.info.course.name,
+          return (subjectA.tracks[0]?.course.name ?? "").localeCompare(
+            subjectB.tracks[0]?.course.name ?? "",
           );
         default:
           return 0;
       }
     })
-    .map(([, subject]) => subject);
+    .map((entry) => entry.subject);
 };

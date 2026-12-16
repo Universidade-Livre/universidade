@@ -4,34 +4,29 @@ import LessonActionBar from "@/features/progress/components/subject-progress/les
 import LessonPlaylistRail from "@/features/progress/components/subject-progress/lesson-progress/lesson-playlist-rail";
 import LessonStudyTabs from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-tabs";
 import LessonStudyToolbar from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-toolbar";
-import { useCourseWorkspace } from "@/features/progress/components/workspace/course-workspace-context";
 import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
 import { computeSubjectProgressFromLessons } from "@/features/progress/lib/progress";
 import { VideoPlayer } from "@/shared/components/common/video-player";
-import { Course } from "@/shared/types/course/course.interface";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { useCallback, useMemo, useState } from "react";
 
 interface LessonStudyViewProps {
-  course: Course;
   subject: Subject;
   lessons: Lesson[];
   currentLesson: Lesson;
 }
 
 export const LessonStudyView = ({
-  course,
   subject,
   lessons,
   currentLesson,
 }: LessonStudyViewProps) => {
-  const { isFocusMode, setMobileDrawerOpen, toggleFocusMode } =
-    useCourseWorkspace();
   const { progress, toggleUserLessonProgress, isLoading } =
     useUserLessonProgress();
 
   const [isPlaylistOpen, setIsPlaylistOpen] = useState(true);
+  const [isFocusMode, setIsFocusMode] = useState(false);
 
   const orderedLessons = useMemo(
     () => [...lessons].sort((a, b) => a.number - b.number),
@@ -69,15 +64,13 @@ export const LessonStudyView = ({
     [toggleUserLessonProgress],
   );
 
-
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:overflow-y-auto">
         <LessonStudyToolbar
-          lesson={currentLesson}
+          subject={subject}
           isFocusMode={isFocusMode}
-          onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
-          onToggleFocusMode={toggleFocusMode}
+          onToggleFocusMode={() => setIsFocusMode((prev) => !prev)}
         />
 
         <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-4 sm:px-6 sm:py-5">
@@ -93,7 +86,6 @@ export const LessonStudyView = ({
           />
 
           <LessonStudyTabs
-            course={course}
             subject={subject}
             lessons={orderedLessons}
             currentLesson={currentLesson}

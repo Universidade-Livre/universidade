@@ -17,13 +17,7 @@ interface LessonActionBarProps {
   isCompleted: boolean;
 }
 
-const getLessonHref = (lesson: Lesson) =>
-  routes.myCourseLesson(
-    lesson.info.course.slug,
-    lesson.info.semester.number,
-    lesson.info.subject.number,
-    lesson.number,
-  );
+const getLessonHref = (lesson: Lesson) => routes.lesson(lesson.id);
 
 export const LessonActionBar = ({
   currentLesson,

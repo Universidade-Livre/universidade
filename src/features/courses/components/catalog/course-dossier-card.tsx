@@ -14,7 +14,6 @@ import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import {
-  ArrowUpRight,
   BookOpen,
   ChevronsDownUp,
   ChevronsUpDown,
@@ -44,7 +43,6 @@ const formatPrerequisites = (
 const StageSection = ({
   courseSlug,
   semesterSummary,
-  accentText,
   showExpandToggle,
   totalSemesters,
   showAllStages,
@@ -53,7 +51,6 @@ const StageSection = ({
 }: {
   courseSlug: string;
   semesterSummary: SemesterSummary;
-  accentText: string;
   showExpandToggle: boolean;
   totalSemesters: number;
   showAllStages: boolean;
@@ -158,11 +155,11 @@ const StageSection = ({
 
             <div className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-3">
               <Link
-                href={routes.myCourseSubject(
-                  courseSlug,
-                  semester.number,
-                  subject.number,
-                )}
+                href={
+                  subject.firstLessonId
+                    ? routes.lesson(subject.firstLessonId)
+                    : routes.subject(subject.slug)
+                }
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
               >
                 <Play className="h-3 w-3" />
@@ -386,7 +383,6 @@ export const CourseDossierCard = ({
                   key={semesterSummary.semester.id}
                   courseSlug={course.slug}
                   semesterSummary={semesterSummary}
-                  accentText={theme.accentText}
                   showExpandToggle={index === 0}
                   totalSemesters={semesterSummaries.length}
                   showAllStages={showAllStages}

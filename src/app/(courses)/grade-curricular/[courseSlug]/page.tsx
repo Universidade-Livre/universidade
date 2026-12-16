@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
-import { auth } from "@/server/auth/auth";
 import { getCourseBySlug } from "@/server/services/course.service";
-import { headers } from "next/headers";
 import {
   CourseParams,
   CourseParamsInput,
   courseParamsSchema,
 } from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
-
-export const dynamic = "force-dynamic";
 
 export const generateMetadata = async ({
   params: rawParams,
@@ -48,11 +44,7 @@ export const CoursePage = async ({
   }
 
   const { courseSlug }: CourseParams = params.data;
-  const requestHeaders = await headers();
-  const [course, session] = await Promise.all([
-    getCourseBySlug(courseSlug),
-    auth.api.getSession({ headers: requestHeaders }),
-  ]);
+  const course = await getCourseBySlug(courseSlug);
   if (!course) {
     notFound();
   }
@@ -62,7 +54,6 @@ export const CoursePage = async ({
       courses={[course]}
       headingLevel="h2"
       singleCourseMode
-      isAuthenticated={Boolean(session?.user)}
     />
   );
 };
