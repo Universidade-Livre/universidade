@@ -3,6 +3,7 @@ import "server-only";
 import { toLessonFromModel } from "@/server/mappers/lesson.mapper";
 import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
 import { getLessonStudyBundleByLessonIdModel } from "@/server/repositories/lesson.repository";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { cacheLife, cacheTag } from "next/cache";
@@ -17,8 +18,12 @@ export async function getLessonStudyContextById(
   lessonId: string,
 ): Promise<LessonStudyContext | null> {
   "use cache";
-  cacheLife("catalog");
-  cacheTag("subject", "lesson", `lesson:${lessonId}`);
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.lessonById(lessonId),
+  );
 
   const bundle = await getLessonStudyBundleByLessonIdModel(lessonId);
   if (!bundle || bundle.lessons.length === 0) {

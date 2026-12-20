@@ -1,4 +1,5 @@
 import { withRateLimit } from "@/server/security/rate-limit";
+import { CACHE_CONTROL } from "@/server/services/cache";
 import { createTRPCContext } from "@/server/trpc/context";
 import { appRouter } from "@/server/trpc/routers/_app";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
@@ -23,7 +24,7 @@ const handleTRPCRequest = (req: Request, method: "GET" | "POST"): Promise<Respon
         createContext: createTRPCContext,
         responseMeta: () => ({
           headers: new Headers({
-            "Cache-Control": "private, no-store",
+            "Cache-Control": CACHE_CONTROL.privateNoStore,
           }),
         }),
       }),

@@ -1,7 +1,8 @@
 import { pgPool } from "@/server/db/client";
+import { CACHE_CONTROL } from "@/server/services/cache";
 import { connection, NextResponse } from "next/server";
 
-const NO_STORE_HEADERS = { "Cache-Control": "no-store" } as const;
+const NO_STORE_HEADERS = { "Cache-Control": CACHE_CONTROL.noStore } as const;
 
 export const GET = async () => {
   await connection();

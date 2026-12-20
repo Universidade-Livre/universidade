@@ -6,6 +6,7 @@ import {
   getLessonSubjectMappingsByLessonIds,
   getSubjectFirstLessonIdModel,
 } from "@/server/repositories/subject.repository";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { cacheLife, cacheTag } from "next/cache";
@@ -13,8 +14,8 @@ import { cache } from "react";
 
 export async function getSubjectCatalog(): Promise<Subject[]> {
   "use cache";
-  cacheLife("catalog");
-  cacheTag("subject", "course");
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(CACHE_TAGS.subject, CACHE_TAGS.course);
 
   const subjects = await getAllCatalogSubjectModels();
   return subjects.map(toSubjectFromModel);
@@ -31,8 +32,12 @@ export async function getFirstLessonIdBySubjectSlugOrId(
   slugOrId: string,
 ): Promise<string | null> {
   "use cache";
-  cacheLife("catalog");
-  cacheTag("subject", "lesson", `subject:${slugOrId}`);
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.subjectBySlugOrId(slugOrId),
+  );
 
   const catalog = await getSubjectCatalog();
   const matched = catalog.find(
