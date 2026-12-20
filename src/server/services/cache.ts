@@ -92,6 +92,35 @@ export const createCachedQuery = <TArgs extends unknown[], TResult>(
   });
 };
 
+export const getMemoryCacheValue = <T>(
+  keyParts: string[],
+  args: unknown[],
+  maxEntries = DEFAULT_MAX_ENTRIES,
+): { hit: true; value: T } | { hit: false } => {
+  const namespace = keyParts.join(":");
+  const memoryCache = getMemoryCacheNamespace(namespace, maxEntries);
+  return memoryCache.get<T>(`${namespace}::${serializeArgs(args)}`);
+};
+
+export const setMemoryCacheValue = <T>(
+  keyParts: string[],
+  args: unknown[],
+  value: T,
+  options: { ttlMs?: number; maxEntries?: number; tags: string[] },
+): void => {
+  const namespace = keyParts.join(":");
+  const memoryCache = getMemoryCacheNamespace(
+    namespace,
+    options.maxEntries ?? DEFAULT_MAX_ENTRIES,
+  );
+  memoryCache.set(
+    `${namespace}::${serializeArgs(args)}`,
+    value,
+    options.ttlMs ?? DEFAULT_MEMORY_TTL_MS,
+    options.tags,
+  );
+};
+
 export const invalidateCacheTags = (tags: string[]): void => {
   if (globalForCache.ublMemoryCaches) {
     for (const memoryCache of globalForCache.ublMemoryCaches.values()) {

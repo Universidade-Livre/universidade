@@ -23,6 +23,9 @@ const nextConfig: NextConfig = {
   compress: true,
   output: "standalone",
   poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "radix-ui", "@tanstack/react-query"],
+  },
   async headers() {
     return [
       {

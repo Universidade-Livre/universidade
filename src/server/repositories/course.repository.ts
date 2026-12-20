@@ -221,6 +221,7 @@ const buildAllCoursesPlan = () =>
     LEFT JOIN course_prerequisites cp ON cp."courseId" = c."id"
     WHERE c."isPublished" = true
     ORDER BY c."name" ASC
+    LIMIT 100
   `
     .returnsRow(COURSE_ROW_CODECS)
     .build();

@@ -11,6 +11,13 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  session: {
+    // Signed cookie cache avoids a Postgres session lookup on every navigation/tRPC call.
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
   trustedOrigins: [env.BETTER_AUTH_URL],
   plugins: [nextCookies()],
 });

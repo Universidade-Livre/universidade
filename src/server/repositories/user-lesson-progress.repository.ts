@@ -59,6 +59,7 @@ export async function getUserProgressSnapshotModel(
       AND s."isPublished" = true
     GROUP BY l."subjectId"
     ORDER BY MAX(ulp."completedAt") DESC, l."subjectId" ASC
+    LIMIT 500
   `
     .returnsRow({
       subjectId: "pg/text@1",

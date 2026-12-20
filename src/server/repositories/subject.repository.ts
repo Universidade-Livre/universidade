@@ -285,6 +285,7 @@ const buildAllCatalogSubjectsPlan = () =>
     LEFT JOIN subject_tracks st ON st."subjectId" = s."id"
     WHERE s."isPublished" = true
     ORDER BY s."name" ASC
+    LIMIT 1000
   `
     .returnsRow(SUBJECT_CATALOG_ROW_CODECS)
     .build();
@@ -346,6 +347,7 @@ export async function getLessonSubjectMappingsByLessonIds(
       SELECT jsonb_array_elements_text(${JSON.stringify(lessonIds)}::jsonb)
     )
     ORDER BY l."number" ASC
+    LIMIT 1000
   `
     .returnsRow({
       id: "pg/text@1",

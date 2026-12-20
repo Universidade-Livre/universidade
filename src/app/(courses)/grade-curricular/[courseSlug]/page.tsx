@@ -8,7 +8,13 @@ import {
 } from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
 
-export const dynamic = "force-dynamic";
+// On-demand ISR: builds cleanly without a DB, then caches each course page on the server for 30 days.
+export const revalidate = 2592000;
+export const dynamicParams = true;
+
+export function generateStaticParams(): Array<{ courseSlug: string }> {
+  return [];
+}
 
 export const generateMetadata = async ({
   params: rawParams,

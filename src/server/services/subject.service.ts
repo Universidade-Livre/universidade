@@ -12,8 +12,8 @@ import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { cache } from "react";
 
-const SUBJECT_CACHE_REVALIDATE_SECONDS = 3600;
-const SUBJECT_MEMORY_TTL_MS = 5 * 60 * 1000;
+const SUBJECT_CACHE_REVALIDATE_SECONDS = 2_592_000;
+const SUBJECT_MEMORY_TTL_MS = 24 * 60 * 60 * 1000;
 
 export const getSubjectCatalog = createCachedQuery(
   async (): Promise<Subject[]> => {
@@ -108,7 +108,7 @@ const getCachedSubjectsGroupedByLessonIds = createCachedQuery(
   ["service:subject:get-grouped-by-lesson-ids"],
   {
     revalidate: SUBJECT_CACHE_REVALIDATE_SECONDS,
-    memoryTtlMs: 2 * 60 * 1000,
+    memoryTtlMs: 5 * 60 * 1000,
     maxEntries: 150,
     tags: ["subject"],
   },
