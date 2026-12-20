@@ -117,7 +117,7 @@ export const LessonNotesPanel = ({
             Salvo localmente neste navegador
           </span>
 
-          {notes.trim().length > 0 ? (
+          {notes.trim().length > 0 && (
             <>
               <Button
                 type="button"
@@ -149,7 +149,7 @@ export const LessonNotesPanel = ({
                 <span>{confirmClear ? "Confirmar limpeza" : "Limpar"}</span>
               </Button>
             </>
-          ) : null}
+          )}
         </div>
       </div>
 

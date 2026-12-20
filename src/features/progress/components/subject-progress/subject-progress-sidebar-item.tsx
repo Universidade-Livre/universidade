@@ -90,17 +90,17 @@ export const SubjectProgressSidebarItem = memo(({
           </div>
 
           <div className="flex items-center gap-2 pl-6 text-[11px] text-zinc-400">
-            {isSelected ? (
+            {isSelected && (
               <span className="inline-flex items-center gap-1 font-medium text-blue-300">
                 <Play className="h-2.5 w-2.5 fill-current" />
                 <span>Assistindo</span>
               </span>
-            ) : null}
-            {lesson.durationSeconds ? (
+            )}
+            {(lesson.durationSeconds ?? 0) > 0 && (
               <span className="tabular-nums">
-                {formatDuration(lesson.durationSeconds)}
+                {formatDuration(lesson.durationSeconds!)}
               </span>
-            ) : null}
+            )}
           </div>
         </button>
       </div>

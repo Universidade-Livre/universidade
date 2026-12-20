@@ -94,7 +94,7 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
           </p>
         </div>
 
-        {!isSessionPending && !isAuthenticated ? (
+        {!isSessionPending && !isAuthenticated && (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-card px-4 py-2.5 text-xs text-zinc-300">
             <Info className="h-4 w-4 shrink-0 text-blue-400" />
             <span>Progresso salvo localmente neste navegador.</span>
@@ -105,10 +105,10 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
               Entrar para sincronizar
             </Link>
           </div>
-        ) : null}
+        )}
       </header>
 
-      {!isLoading && recentSubjectItems.length > 0 ? (
+      {!isLoading && recentSubjectItems.length > 0 && (
         <section aria-labelledby="retomar-estudos" className="space-y-4">
           <div className="flex items-center justify-between">
             <h2
@@ -151,11 +151,11 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
                       <span className="truncate">{trackHeader}</span>
-                      {subject.tracks.length === 1 && primaryTrack ? (
+                      {subject.tracks.length === 1 && primaryTrack && (
                         <span className="shrink-0 tabular-nums text-zinc-400">
                           {`Etapa ${primaryTrack.semester.number}`}
                         </span>
-                      ) : null}
+                      )}
                     </div>
                     <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-zinc-100 group-hover:text-white">
                       {subject.name}
@@ -187,7 +187,7 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
             })}
           </div>
         </section>
-      ) : null}
+      )}
 
       <section aria-labelledby="trilhas-estudo" className="space-y-4">
         <h2
@@ -246,7 +246,7 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
                       </span>
                       <span>em vídeo</span>
                     </span>
-                    {summary.booksCount > 0 ? (
+                    {summary.booksCount > 0 && (
                       <span className="inline-flex items-center gap-1.5">
                         <Layers className="h-3.5 w-3.5 text-zinc-400" />
                         <span className="tabular-nums text-zinc-300">
@@ -258,7 +258,7 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
                             : "livros indicados"}
                         </span>
                       </span>
-                    ) : null}
+                    )}
                   </div>
                 </div>
 

@@ -93,7 +93,7 @@ export const CourseWorkspaceSidebar = ({
             <span>Todos os cursos</span>
           </Link>
 
-          {onCollapseDesktop ? (
+          {onCollapseDesktop && (
             <button
               type="button"
               onClick={onCollapseDesktop}
@@ -103,9 +103,9 @@ export const CourseWorkspaceSidebar = ({
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
-          ) : null}
+          )}
 
-          {onCloseMobile ? (
+          {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
@@ -114,7 +114,7 @@ export const CourseWorkspaceSidebar = ({
             >
               <X className="h-4 w-4" />
             </button>
-          ) : null}
+          )}
         </div>
 
         <h2 className="truncate text-base font-semibold tracking-tight text-zinc-50">
@@ -175,7 +175,7 @@ export const CourseWorkspaceSidebar = ({
                   </Link>
                 </div>
 
-                {isExpanded ? (
+                {isExpanded && (
                   <ul className="mt-1 space-y-0.5 pl-3">
                     {semester.subjects.map((subject) => {
                       const subjectProgress = getSubjectLessonProgress(
@@ -226,7 +226,7 @@ export const CourseWorkspaceSidebar = ({
                       );
                     })}
                   </ul>
-                ) : null}
+                )}
               </li>
             );
           })}
@@ -243,7 +243,7 @@ export const CourseWorkspaceSidebar = ({
           <span>Mapa de pré-requisitos</span>
         </Link>
 
-        {!isSessionPending && !isAuthenticated ? (
+        {!isSessionPending && !isAuthenticated && (
           <Link
             href={routes.login()}
             onClick={onNavigate}
@@ -252,7 +252,7 @@ export const CourseWorkspaceSidebar = ({
             <span className="truncate">Sincronizar progresso</span>
             <LogIn className="h-3.5 w-3.5 shrink-0 text-blue-400" />
           </Link>
-        ) : null}
+        )}
       </div>
     </div>
   );

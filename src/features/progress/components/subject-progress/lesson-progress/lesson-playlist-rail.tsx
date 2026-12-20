@@ -42,7 +42,7 @@ export const LessonPlaylistRail = ({
             : "w-11 border-l border-zinc-800 bg-sidebar",
       )}
     >
-      {showPanel ? (
+      {showPanel && (
         <LessonPlaylistPanel
           currentLesson={currentLesson}
           lessons={lessons}
@@ -52,7 +52,8 @@ export const LessonPlaylistRail = ({
           onCollapseDesktop={onClose}
           className="h-full w-80 xl:w-88"
         />
-      ) : !isFocusMode ? (
+      )}
+      {!showPanel && !isFocusMode && (
         <div className="flex h-full w-11 flex-col items-center py-3">
           <button
             type="button"
@@ -64,7 +65,7 @@ export const LessonPlaylistRail = ({
             <PanelRightOpen className="h-4 w-4" />
           </button>
         </div>
-      ) : null}
+      )}
     </aside>
   );
 };

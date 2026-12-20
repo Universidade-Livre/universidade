@@ -123,12 +123,12 @@ const CourseHeader = ({
               <span>disciplinas</span>
             </span>
 
-            {summary.totalDurationSeconds > 0 ? (
+            {summary.totalDurationSeconds > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-zinc-400" />
                 <span>{formatDuration(summary.totalDurationSeconds)}</span>
               </span>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -143,7 +143,7 @@ const CourseHeader = ({
             <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
           </div>
 
-          {summary.nextSubject ? (
+          {summary.nextSubject && (
             <Button
               asChild
               className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}
@@ -161,7 +161,7 @@ const CourseHeader = ({
                 <span>{primaryActionLabel}</span>
               </Link>
             </Button>
-          ) : null}
+          )}
         </div>
       </div>
     </header>
@@ -326,7 +326,7 @@ const CourseContent = ({
               onChange={(event) => setQuery(event.target.value)}
               className="h-8 border-zinc-800 bg-zinc-900/70 pr-8 pl-8 text-xs text-zinc-100 placeholder:text-zinc-500"
             />
-            {query ? (
+            {query && (
               <button
                 type="button"
                 aria-label="Limpar busca"
@@ -335,7 +335,7 @@ const CourseContent = ({
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-            ) : null}
+            )}
           </div>
         </div>
       </div>
@@ -351,7 +351,7 @@ const CourseContent = ({
               Limpe os filtros para visualizar todas as matérias do curso
               novamente.
             </p>
-            {hasActiveFilters ? (
+            {hasActiveFilters && (
               <Button
                 type="button"
                 variant="outline"
@@ -360,7 +360,7 @@ const CourseContent = ({
               >
                 Mostrar curso inteiro
               </Button>
-            ) : null}
+            )}
           </div>
         ) : (
           filteredSemesters.map((semesterEntry) => (

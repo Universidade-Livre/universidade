@@ -11,7 +11,7 @@ export const LessonSubjectOverview = ({
 }: LessonSubjectOverviewProps) => {
   return (
     <div className="space-y-4">
-      {subject.tracks.length > 0 ? (
+      {subject.tracks.length > 0 && (
         <div className="rounded-xl border border-zinc-800 bg-card p-4">
           <h4 className="text-xs font-semibold text-zinc-300">
             Trilhas que recomendam este curso
@@ -32,7 +32,7 @@ export const LessonSubjectOverview = ({
             ))}
           </div>
         </div>
-      ) : null}
+      )}
 
       <div className="rounded-xl border border-zinc-800 bg-card p-4">
         <h4 className="text-xs font-semibold text-zinc-300">

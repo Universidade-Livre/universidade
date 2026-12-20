@@ -132,11 +132,11 @@ export const LessonStudyTabs = ({
               ) : (
                 <span>{tab.label}</span>
               )}
-              {badge ? (
+              {badge && (
                 <span className="rounded bg-zinc-700/70 px-1.5 py-0.5 text-[10px] tabular-nums">
                   {badge}
                 </span>
-              ) : null}
+              )}
             </button>
           );
         })}
