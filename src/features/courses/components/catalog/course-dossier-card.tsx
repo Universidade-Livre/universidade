@@ -322,7 +322,7 @@ export const CourseDossierCard = memo(({
               {semesterSummaries.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setShowAllStages((prev) => !prev)}
+                  onClick={handleToggleShowAll}
                   className={cn(
                     "cursor-pointer text-xs font-medium hover:underline",
                     theme.accentText,

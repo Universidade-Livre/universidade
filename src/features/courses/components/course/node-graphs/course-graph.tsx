@@ -12,7 +12,7 @@ import {
   type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useState } from "react";
 
 const NODE_TYPES = {
   courseNode: CourseNode,
@@ -82,14 +82,11 @@ const buildCourseGraph = (course: Course) => {
 };
 
 const CourseGraph = ({ course }: { course: Course }) => {
-  const flow = useMemo(() => buildCourseGraph(course), [course]);
-  const [nodes, setNodes, onNodesChange] = useNodesState(flow.initialNodes);
-  const [edges, setEdges] = useEdgesState(flow.initialEdges);
-
-  useEffect(() => {
-    setNodes(flow.initialNodes);
-    setEdges(flow.initialEdges);
-  }, [flow, setEdges, setNodes]);
+  const [initialFlow] = useState(() => buildCourseGraph(course));
+  const [nodes, setNodes, onNodesChange] = useNodesState(
+    initialFlow.initialNodes,
+  );
+  const [edges, setEdges] = useEdgesState(initialFlow.initialEdges);
 
   const handleNodeClick = useCallback(
     (_event: React.MouseEvent, selectedNode: Node) => {

@@ -5,7 +5,6 @@ import LessonPlaylistRail from "@/features/progress/components/subject-progress/
 import LessonStudyTabs from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-tabs";
 import LessonStudyToolbar from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-toolbar";
 import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
-import { computeSubjectProgressFromLessons } from "@/features/progress/lib/progress";
 import { VideoPlayer } from "@/shared/components/common/video-player";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
@@ -52,11 +51,6 @@ export const LessonStudyView = ({
 
   const isCurrentCompleted = completedLessonIds.has(currentLesson.id);
 
-  const subjectProgress = useMemo(
-    () => computeSubjectProgressFromLessons(orderedLessons, completedLessonIds),
-    [orderedLessons, completedLessonIds],
-  );
-
   const handleToggleLesson = useCallback(
     (lessonId: string) => {
       void toggleUserLessonProgress(lessonId);
@@ -102,7 +96,6 @@ export const LessonStudyView = ({
             lessons={orderedLessons}
             currentLesson={currentLesson}
             completedLessonIds={completedLessonIds}
-            subjectProgress={subjectProgress}
             isLoading={isLoading}
             onToggleLessonProgress={handleToggleLesson}
           />

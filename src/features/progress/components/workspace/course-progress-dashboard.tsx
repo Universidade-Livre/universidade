@@ -1,7 +1,7 @@
 "use client";
 
 import { getCourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
-import { useCourseWorkspace } from "@/features/progress/components/workspace/course-workspace-context";
+import { useCourseWorkspaceActions } from "@/features/progress/components/workspace/course-workspace-context";
 import SubjectProgressTile from "@/features/progress/components/workspace/subject-progress-tile";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import {
@@ -432,7 +432,10 @@ export const CourseProgressDashboard = ({
     [],
   );
 
-  const { setMobileDrawerOpen } = useCourseWorkspace();
+  const { setMobileDrawerOpen } = useCourseWorkspaceActions();
+  const handleOpenMobileDrawer = useCallback(() => {
+    setMobileDrawerOpen(true);
+  }, [setMobileDrawerOpen]);
   const { getSubjectLessonProgress, getSubjectResumeLessonId } =
     useUserSubjectLessonProgress();
   const theme = getCourseVisualTheme(course.slug);
@@ -460,7 +463,7 @@ export const CourseProgressDashboard = ({
         summary={summary}
         theme={theme}
         resumeLessonId={headerResumeLessonId}
-        onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+        onOpenMobileDrawer={handleOpenMobileDrawer}
       />
 
       <Separator

@@ -1,6 +1,5 @@
 "use client";
 
-import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
 import { routes } from "@/shared/lib/routes";
@@ -32,9 +31,12 @@ export const CourseWorkspaceSidebar = ({
   onCollapseDesktop,
   onCloseMobile,
 }: CourseWorkspaceSidebarProps) => {
-  const { isAuthenticated, isSessionPending } = useUserLessonProgress();
-  const { getSubjectLessonProgress, getSubjectResumeLessonId } =
-    useUserSubjectLessonProgress();
+  const {
+    isAuthenticated,
+    isSessionPending,
+    getSubjectLessonProgress,
+    getSubjectResumeLessonId,
+  } = useUserSubjectLessonProgress();
 
   const orderedSemesters = useMemo(
     () =>

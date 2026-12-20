@@ -15,6 +15,7 @@ import { useCallback, useMemo, useState } from "react";
 export { UserSubjectLessonProgressOrder };
 
 const EMPTY_LESSON_IDS: string[] = [];
+const EMPTY_COMPLETED_IDS: string[] = [];
 
 export const useUserSubjectLessonProgress = () => {
   const [orderBy, setOrderBy] = useState<UserSubjectLessonProgressOrder>(
@@ -23,6 +24,7 @@ export const useUserSubjectLessonProgress = () => {
 
   const {
     isAuthenticated,
+    isSessionPending,
     progress,
     subjectEntries: serverSubjectEntries,
     toggleUserLessonProgress,
@@ -49,33 +51,36 @@ export const useUserSubjectLessonProgress = () => {
 
   const isSubjectError = isAuthenticated ? false : localGroupedQuery.isError;
 
-  const subjectLessonProgressMap = useMemo<Map<string, UserSubjectLessonProgress>>(
-    () =>
-      new Map<string, UserSubjectLessonProgress>(
-        subjectEntries.map((entry) => [
-          entry.subject.id,
-          buildSubjectLessonProgress(entry.lessonIds, entry.subject.lessons),
-        ]),
-      ),
-    [subjectEntries],
-  );
+  const { subjectLessonProgressMap, lastLessonIdBySubjectId } = useMemo(() => {
+    const progressMap = new Map<string, UserSubjectLessonProgress>();
+    const lastLessonMap = new Map<string, string>();
 
-  const lastLessonIdBySubjectId = useMemo<Map<string, string>>(
-    () =>
-      new Map<string, string>(
-        subjectEntries.flatMap((entry) =>
-          entry.lastLessonId ? [[entry.subject.id, entry.lastLessonId]] : [],
-        ),
-      ),
-    [subjectEntries],
-  );
+    for (const entry of subjectEntries) {
+      progressMap.set(
+        entry.subject.id,
+        buildSubjectLessonProgress(entry.lessonIds, entry.subject.lessons),
+      );
+      if (entry.lastLessonId) {
+        lastLessonMap.set(entry.subject.id, entry.lastLessonId);
+      }
+    }
+
+    return {
+      subjectLessonProgressMap: progressMap,
+      lastLessonIdBySubjectId: lastLessonMap,
+    };
+  }, [subjectEntries]);
 
   const getSubjectLessonProgress = useCallback<
     (subjectId: string, fallbackTotalLessons?: number) => UserSubjectLessonProgress
   >(
     (subjectId: string, fallbackTotalLessons = 0): UserSubjectLessonProgress => {
       const existing = subjectLessonProgressMap.get(subjectId);
-      const completedIds = existing?.completedIds ?? [];
+      if (existing && existing.total >= fallbackTotalLessons) {
+        return existing;
+      }
+
+      const completedIds = existing?.completedIds ?? EMPTY_COMPLETED_IDS;
       const total = Math.max(existing?.total ?? 0, fallbackTotalLessons);
       return buildSubjectLessonProgress(completedIds, total);
     },
@@ -94,6 +99,8 @@ export const useUserSubjectLessonProgress = () => {
   );
 
   return {
+    isAuthenticated,
+    isSessionPending,
     subjects,
     getSubjectLessonProgress,
     getSubjectResumeLessonId,

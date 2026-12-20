@@ -48,9 +48,12 @@ export const computeSubjectProgressFromLessons = (
   lessons: Pick<Lesson, "id">[],
   completedLessonIds: ReadonlySet<string>,
 ): UserSubjectLessonProgress => {
-  const completedIds = lessons
-    .filter((lesson) => completedLessonIds.has(lesson.id))
-    .map((lesson) => lesson.id);
+  const completedIds: string[] = [];
+  for (const lesson of lessons) {
+    if (completedLessonIds.has(lesson.id)) {
+      completedIds.push(lesson.id);
+    }
+  }
 
   return buildSubjectLessonProgress(completedIds, lessons.length);
 };

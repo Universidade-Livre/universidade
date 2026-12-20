@@ -152,7 +152,9 @@ export const useUserLessonProgress = () => {
         queryClient.setQueryData<UserProgressSnapshot>(queryKey, (current) => {
           const snapshot = current ?? EMPTY_SNAPSHOT;
           const nextLessons = result.completed
-            ? Array.from(new Set([...snapshot.lessons, result.lessonId]))
+            ? snapshot.lessons.includes(result.lessonId)
+              ? snapshot.lessons
+              : [...snapshot.lessons, result.lessonId]
             : snapshot.lessons.filter((id) => id !== result.lessonId);
 
           const existingIndex = snapshot.subjectEntries.findIndex(
@@ -179,7 +181,9 @@ export const useUserLessonProgress = () => {
 
           const existingEntry = snapshot.subjectEntries[existingIndex]!;
           const updatedLessonIds = result.completed
-            ? Array.from(new Set([...existingEntry.lessonIds, result.lessonId]))
+            ? existingEntry.lessonIds.includes(result.lessonId)
+              ? existingEntry.lessonIds
+              : [...existingEntry.lessonIds, result.lessonId]
             : existingEntry.lessonIds.filter((id) => id !== result.lessonId);
 
           const updatedEntry: UserSubjectProgressEntry = {

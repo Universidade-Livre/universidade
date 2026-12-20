@@ -7,19 +7,37 @@ import LessonSubjectOverview from "@/features/progress/components/subject-progre
 import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
-import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
 import { BookOpen, Layers, ListVideo, NotebookPen } from "lucide-react";
 import { useState } from "react";
 
 type StudyTab = "playlist" | "overview" | "books" | "notes";
 type DesktopStudyTab = Exclude<StudyTab, "playlist">;
 
+const STUDY_TABS: ReadonlyArray<{
+  id: DesktopStudyTab;
+  label: string;
+  mobileLabel?: string;
+  icon: typeof Layers;
+}> = [
+  {
+    id: "overview",
+    label: "Sobre a disciplina",
+    mobileLabel: "Disciplina",
+    icon: Layers,
+  },
+  {
+    id: "books",
+    label: "Bibliografia",
+    icon: BookOpen,
+  },
+  { id: "notes", label: "Anotações", icon: NotebookPen },
+];
+
 interface LessonStudyTabsProps {
   subject: Subject;
   lessons: Lesson[];
   currentLesson: Lesson;
   completedLessonIds: ReadonlySet<string>;
-  subjectProgress: UserSubjectLessonProgress;
   isLoading: boolean;
   onToggleLessonProgress: (lessonId: string) => void;
 }
@@ -35,27 +53,8 @@ export const LessonStudyTabs = ({
   const [desktopTab, setDesktopTab] = useState<DesktopStudyTab>("overview");
   const [mobileTab, setMobileTab] = useState<StudyTab>("playlist");
 
-  const tabs: Array<{
-    id: DesktopStudyTab;
-    label: string;
-    mobileLabel?: string;
-    icon: typeof Layers;
-    badge?: string;
-  }> = [
-    {
-      id: "overview",
-      label: "Sobre a disciplina",
-      mobileLabel: "Disciplina",
-      icon: Layers,
-    },
-    {
-      id: "books",
-      label: "Bibliografia",
-      icon: BookOpen,
-      badge: subject.books.length > 0 ? String(subject.books.length) : undefined,
-    },
-    { id: "notes", label: "Anotações", icon: NotebookPen },
-  ];
+  const booksBadge =
+    subject.books.length > 0 ? String(subject.books.length) : undefined;
 
   const renderContent = (tab: DesktopStudyTab) => {
     switch (tab) {
@@ -100,10 +99,11 @@ export const LessonStudyTabs = ({
           </span>
         </button>
 
-        {tabs.map((tab) => {
+        {STUDY_TABS.map((tab) => {
           const Icon = tab.icon;
           const isSelectedDesktop = desktopTab === tab.id;
           const isSelectedMobile = mobileTab === tab.id;
+          const badge = tab.id === "books" ? booksBadge : undefined;
 
           return (
             <button
@@ -132,9 +132,9 @@ export const LessonStudyTabs = ({
               ) : (
                 <span>{tab.label}</span>
               )}
-              {tab.badge ? (
+              {badge ? (
                 <span className="rounded bg-zinc-700/70 px-1.5 py-0.5 text-[10px] tabular-nums">
-                  {tab.badge}
+                  {badge}
                 </span>
               ) : null}
             </button>
