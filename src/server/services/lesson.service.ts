@@ -12,13 +12,18 @@ import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { cache } from "react";
 
+const LESSON_CACHE_REVALIDATE_SECONDS = 3600;
+const LESSON_MEMORY_TTL_MS = 5 * 60 * 1000;
+
 const getSubjectIdByLessonId = createCachedQuery(
   async (lessonId: string): Promise<string | null> => {
     return await getLessonSubjectIdById(lessonId);
   },
   ["service:lesson:get-subject-id-by-id"],
   {
-    revalidate: false,
+    revalidate: LESSON_CACHE_REVALIDATE_SECONDS,
+    memoryTtlMs: LESSON_MEMORY_TTL_MS,
+    maxEntries: 500,
     tags: ["lesson"],
   },
 );
@@ -30,7 +35,9 @@ export const getLessonsBySubjectId = createCachedQuery(
   },
   ["service:lesson:get-by-subject-id"],
   {
-    revalidate: false,
+    revalidate: LESSON_CACHE_REVALIDATE_SECONDS,
+    memoryTtlMs: LESSON_MEMORY_TTL_MS,
+    maxEntries: 200,
     tags: ["lesson"],
   },
 );

@@ -1,123 +1,162 @@
 import "server-only";
 
+import type { Models } from "@/server/db/contract.d";
 import { db } from "@/server/db/client";
-import { UserLessonProgressModel } from "@/server/models/user-lesson-progress.model";
-import { and } from "@prisma/orm-postgres/orm-client";
+import { parseJsonArrayColumn } from "@/server/repositories/json-column";
+import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
+import { z } from "zod";
 
-type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type LessonRow = Scalars<Models.public_Lesson>;
+type UserLessonProgressRow = Scalars<Models.public_UserLessonProgress>;
 
-const refreshUserSubjectProgress = async (
-  tx: DbTx,
+const lessonIdItemSchema = z.string();
+
+export interface UserSubjectProgressSnapshotRow {
+  subjectId: LessonRow["subjectId"];
+  lastLessonId: LessonRow["id"] | null;
+  lessonIds: Array<LessonRow["id"]>;
+}
+
+export interface ToggleUserLessonProgressResult {
+  userId: UserLessonProgressRow["userId"];
+  lessonId: UserLessonProgressRow["lessonId"];
+  subjectId: LessonRow["subjectId"];
+  completed: boolean;
+  completedCount: number;
+  lastLessonId: LessonRow["id"] | null;
+}
+
+export const normalizeUserProgressSnapshotRow = (row: {
+  subjectId: string;
+  lastLessonId: string | null;
+  lessonIds: unknown;
+}): UserSubjectProgressSnapshotRow => ({
+  subjectId: row.subjectId,
+  lastLessonId: row.lastLessonId,
+  lessonIds: parseJsonArrayColumn(
+    row.lessonIds,
+    lessonIdItemSchema,
+    "userProgress.lessonIds",
+  ),
+});
+
+/**
+ * Fetches the user's complete progress snapshot derived solely from
+ * user_lesson_progress (Single Source of Truth) in 1 SQL operation.
+ */
+export async function getUserProgressSnapshotModel(
   userId: string,
-  subjectId: string,
-  preferredLastLessonId?: string,
-): Promise<void> => {
-  const subjectLessons = await tx.orm.public.Lesson.where({ subjectId })
-    .select("id")
-    .all();
-  const subjectLessonIds = subjectLessons.map((lesson) => lesson.id);
+): Promise<UserSubjectProgressSnapshotRow[]> {
+  const plan = db.raw.sql`
+    SELECT
+      l."subjectId",
+      (ARRAY_AGG(l."id" ORDER BY ulp."completedAt" DESC, l."number" DESC, l."id" DESC))[1] AS "lastLessonId",
+      json_agg(l."id" ORDER BY l."number" ASC) AS "lessonIds"
+    FROM "public"."user_lesson_progress" ulp
+    INNER JOIN "public"."lesson" l ON l."id" = ulp."lessonId"
+    INNER JOIN "public"."subject" s ON s."id" = l."subjectId"
+    WHERE ulp."userId" = ${userId}
+      AND s."isPublished" = true
+    GROUP BY l."subjectId"
+    ORDER BY MAX(ulp."completedAt") DESC, l."subjectId" ASC
+  `
+    .returnsRow({
+      subjectId: "pg/text@1",
+      lastLessonId: { codecId: "pg/text@1", nullable: true },
+      lessonIds: "pg/json@1",
+    })
+    .build();
 
-  const completedRows =
-    subjectLessonIds.length === 0
-      ? []
-      : await tx.orm.public.UserLessonProgress.where((progress) =>
-          and(
-            progress.userId.eq(userId),
-            progress.lessonId.in(subjectLessonIds),
-          ),
-        )
-          .orderBy((progress) => progress.completedAt.desc())
-          .select("lessonId")
-          .all();
+  const rows = await db.query(plan);
+  return rows.map(normalizeUserProgressSnapshotRow);
+}
 
-  const existingSummary = await tx.orm.public.UserSubjectProgress.where({
-    userId,
-    subjectId,
-  })
-    .select("userId")
-    .first();
-
-  if (completedRows.length === 0) {
-    if (existingSummary) {
-      await tx.orm.public.UserSubjectProgress.where({
-        userId,
-        subjectId,
-      }).delete();
-    }
-    return;
-  }
-
-  const lastLessonId =
-    preferredLastLessonId ?? completedRows[0]?.lessonId ?? null;
-
-  if (existingSummary) {
-    await tx.orm.public.UserSubjectProgress.where({
-      userId,
-      subjectId,
-    }).update({
-      completedCount: completedRows.length,
-      lastLessonId,
-      updatedAt: new Date(),
-    });
-    return;
-  }
-
-  await tx.orm.public.UserSubjectProgress.create({
-    userId,
-    subjectId,
-    completedCount: completedRows.length,
-    lastLessonId,
-  });
-};
-
+/**
+ * Atomically toggles a lesson's completion status in user_lesson_progress
+ * and returns the derived subject state in 1 PostgreSQL statement.
+ */
 export async function toggleUserLessonProgressModelByUserIdAndLessonId(
   userId: string,
   lessonId: string,
-): Promise<UserLessonProgressModel | null> {
-  return await db.transaction(
-    async (tx): Promise<UserLessonProgressModel | null> => {
-      const lesson = await tx.orm.public.Lesson.where({ id: lessonId })
-        .select("id", "subjectId")
-        .first();
+): Promise<ToggleUserLessonProgressResult | null> {
+  const plan = db.raw.sql`
+    WITH target_lesson AS (
+      SELECT l."id", l."subjectId"
+      FROM "public"."lesson" l
+      INNER JOIN "public"."subject" s ON s."id" = l."subjectId"
+      WHERE l."id" = ${lessonId}
+        AND s."isPublished" = true
+      LIMIT 1
+    ),
+    deleted_progress AS (
+      DELETE FROM "public"."user_lesson_progress" ulp
+      USING target_lesson tl
+      WHERE ulp."userId" = ${userId} AND ulp."lessonId" = tl."id"
+      RETURNING ulp."lessonId", tl."subjectId"
+    ),
+    inserted_progress AS (
+      INSERT INTO "public"."user_lesson_progress" ("userId", "lessonId")
+      SELECT ${userId}, tl."id"
+      FROM target_lesson tl
+      WHERE NOT EXISTS (SELECT 1 FROM deleted_progress)
+      ON CONFLICT ("userId", "lessonId") DO NOTHING
+      RETURNING "lessonId"
+    ),
+    remaining_completed AS (
+      SELECT ulp."lessonId", ulp."completedAt", l."number"
+      FROM "public"."user_lesson_progress" ulp
+      INNER JOIN "public"."lesson" l ON l."id" = ulp."lessonId"
+      INNER JOIN target_lesson tl ON tl."subjectId" = l."subjectId"
+      WHERE ulp."userId" = ${userId}
+        AND ulp."lessonId" NOT IN (SELECT "lessonId" FROM deleted_progress)
+    )
+    SELECT
+      tl."id" AS "lessonId",
+      tl."subjectId",
+      EXISTS (SELECT 1 FROM inserted_progress) AS "completed",
+      (
+        (SELECT COUNT(*)::int FROM remaining_completed)
+        + (SELECT COUNT(*)::int FROM inserted_progress)
+      ) AS "completedCount",
+      CASE
+        WHEN EXISTS (SELECT 1 FROM inserted_progress) THEN tl."id"
+        ELSE (
+          SELECT rc."lessonId"
+          FROM remaining_completed rc
+          ORDER BY rc."completedAt" DESC, rc."number" DESC, rc."lessonId" DESC
+          LIMIT 1
+        )
+      END AS "lastLessonId"
+    FROM target_lesson tl
+  `
+    .returnsRow({
+      lessonId: "pg/text@1",
+      subjectId: "pg/text@1",
+      completed: "pg/bool@1",
+      completedCount: "pg/int4@1",
+      lastLessonId: { codecId: "pg/text@1", nullable: true },
+    })
+    .build();
 
-      if (!lesson) {
-        return null;
-      }
+  const [row] = await db.query(plan);
+  if (!row) {
+    return null;
+  }
 
-      const existing = await tx.orm.public.UserLessonProgress.where({
-        userId,
-        lessonId,
-      })
-        .select("userId", "lessonId")
-        .first();
-
-      let result: UserLessonProgressModel | null;
-      if (existing) {
-        result = await tx.orm.public.UserLessonProgress.where({
-          userId,
-          lessonId,
-        })
-          .select("userId", "lessonId")
-          .delete();
-        await refreshUserSubjectProgress(tx, userId, lesson.subjectId);
-      } else {
-        result = await tx.orm.public.UserLessonProgress.select(
-          "userId",
-          "lessonId",
-        ).create({ userId, lessonId });
-        await refreshUserSubjectProgress(
-          tx,
-          userId,
-          lesson.subjectId,
-          lessonId,
-        );
-      }
-
-      return result;
-    },
-  );
+  return {
+    userId,
+    lessonId: row.lessonId,
+    subjectId: row.subjectId,
+    completed: row.completed,
+    completedCount: row.completedCount,
+    lastLessonId: row.lastLessonId,
+  };
 }
 
+/**
+ * Atomically syncs a batch of guest lesson IDs into user_lesson_progress
+ * for published subjects in 1 idempotent SQL statement.
+ */
 export async function syncUserLessonProgressModels(
   userId: string,
   lessonIds: string[],
@@ -126,46 +165,27 @@ export async function syncUserLessonProgressModels(
     return 0;
   }
 
-  return await db.transaction(async (tx): Promise<number> => {
-    const validLessons = await tx.orm.public.Lesson.where((lesson) =>
-      lesson.id.in(lessonIds),
+  const plan = db.raw.sql`
+    WITH inserted_progress AS (
+      INSERT INTO "public"."user_lesson_progress" ("userId", "lessonId")
+      SELECT ${userId}, l."id"
+      FROM "public"."lesson" l
+      INNER JOIN "public"."subject" s ON s."id" = l."subjectId"
+      WHERE s."isPublished" = true
+        AND l."id" IN (
+          SELECT jsonb_array_elements_text(${JSON.stringify(lessonIds)}::jsonb)
+        )
+      ON CONFLICT ("userId", "lessonId") DO NOTHING
+      RETURNING "lessonId"
     )
-      .select("id", "subjectId")
-      .all();
+    SELECT COUNT(*)::int AS "syncedCount"
+    FROM inserted_progress
+  `
+    .returnsRow({
+      syncedCount: "pg/int4@1",
+    })
+    .build();
 
-    if (validLessons.length === 0) {
-      return 0;
-    }
-
-    const validIds = validLessons.map((lesson) => lesson.id);
-    const existingProgress = await tx.orm.public.UserLessonProgress.where(
-      (progress) =>
-        and(progress.userId.eq(userId), progress.lessonId.in(validIds)),
-    )
-      .select("lessonId")
-      .all();
-
-    const existingIds = new Set(existingProgress.map((item) => item.lessonId));
-    const missingRows = validIds
-      .filter((id) => !existingIds.has(id))
-      .map((lessonId) => ({ userId, lessonId }));
-
-    if (missingRows.length === 0) {
-      return 0;
-    }
-
-    const plan = tx.sql.public.user_lesson_progress.insert(missingRows).build();
-    const { affectedRows } = await tx.execute(plan);
-
-    const affectedSubjectIds = new Set(
-      validLessons
-        .filter((lesson) => !existingIds.has(lesson.id))
-        .map((lesson) => lesson.subjectId),
-    );
-    for (const subjectId of affectedSubjectIds) {
-      await refreshUserSubjectProgress(tx, userId, subjectId);
-    }
-
-    return affectedRows;
-  });
+  const [row] = await db.query(plan);
+  return row?.syncedCount ?? 0;
 }

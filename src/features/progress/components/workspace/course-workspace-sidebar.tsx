@@ -193,6 +193,7 @@ export const CourseWorkspaceSidebar = ({
                                 ? routes.lesson(targetLessonId)
                                 : routes.subject(subject.slug)
                             }
+                            prefetch={false}
                             onClick={onNavigate}
                             title={subject.name}
                             className="group flex items-start gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-zinc-300 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"

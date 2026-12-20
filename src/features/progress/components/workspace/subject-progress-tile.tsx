@@ -55,6 +55,7 @@ export const SubjectProgressTile = memo(({
           ? routes.lesson(targetLessonId)
           : routes.subject(subject.slug)
       }
+      prefetch={false}
       className={cn(
         "group flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
         style.cardClass,

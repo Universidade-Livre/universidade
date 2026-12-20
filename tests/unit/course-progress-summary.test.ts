@@ -59,6 +59,7 @@ describe("course progress summary helpers", () => {
       slug: "cc",
       name: "Ciência da Computação",
       alternativeName: null,
+      description: null,
       semesters: [sem1, sem2],
     };
 

@@ -7,39 +7,30 @@ import {
   sortGroupedSubjects,
   UserSubjectLessonProgressOrder,
 } from "@/features/progress/lib/progress";
-import { useTRPC } from "@/shared/lib/trpc";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectLessonProgress } from "@/shared/types/user-progress/user-subject-lesson-progress.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
-import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 
 export { UserSubjectLessonProgressOrder };
 
 const EMPTY_LESSON_IDS: string[] = [];
-const EMPTY_ENTRIES: UserSubjectProgressEntry[] = [];
 
 export const useUserSubjectLessonProgress = () => {
-  const trpc = useTRPC();
   const [orderBy, setOrderBy] = useState<UserSubjectLessonProgressOrder>(
     UserSubjectLessonProgressOrder.Progress,
   );
 
   const {
     isAuthenticated,
-    isSessionPending,
     progress,
+    subjectEntries: serverSubjectEntries,
     toggleUserLessonProgress,
     isLoading: isProgressLoading,
     isError: isProgressError,
   } = useUserLessonProgress();
 
-  const serverGroupedQuery = useQuery(
-    trpc.userLessonProgress.getGroupedSubjects.queryOptions(undefined, {
-      enabled: !isSessionPending && isAuthenticated,
-    }),
-  );
-
+  // Only query grouped subjects by lesson IDs for unauthenticated (localStorage) guests.
   const localGroupedQuery = useSubjectsGroupedByLessonIds(
     isAuthenticated ? EMPTY_LESSON_IDS : progress.lessons,
   );
@@ -47,22 +38,16 @@ export const useUserSubjectLessonProgress = () => {
   const subjectEntries = useMemo<UserSubjectProgressEntry[]>(
     () =>
       isAuthenticated
-        ? (serverGroupedQuery.data ?? EMPTY_ENTRIES)
+        ? serverSubjectEntries
         : localGroupedQuery.subjectEntries,
-    [
-      isAuthenticated,
-      serverGroupedQuery.data,
-      localGroupedQuery.subjectEntries,
-    ],
+    [isAuthenticated, serverSubjectEntries, localGroupedQuery.subjectEntries],
   );
 
   const isSubjectLoading = isAuthenticated
-    ? serverGroupedQuery.isLoading
+    ? false
     : localGroupedQuery.isLoading;
 
-  const isSubjectError = isAuthenticated
-    ? serverGroupedQuery.isError
-    : localGroupedQuery.isError;
+  const isSubjectError = isAuthenticated ? false : localGroupedQuery.isError;
 
   const subjectLessonProgressMap = useMemo<Map<string, UserSubjectLessonProgress>>(
     () =>

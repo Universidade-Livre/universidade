@@ -5,11 +5,53 @@ import useUserLessonProgressStore from "@/features/progress/stores/user-lesson-p
 import { authClient } from "@/shared/lib/auth-client";
 import { useTRPC } from "@/shared/lib/trpc";
 import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-progress.interface";
+import { UserProgressSnapshot } from "@/shared/types/user-progress/user-progress-snapshot.interface";
+import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 
-const EMPTY_PROGRESS: UserLessonProgress = { lessons: [] };
+const EMPTY_SNAPSHOT: UserProgressSnapshot = {
+  lessons: [],
+  subjectEntries: [],
+};
+
+const EMPTY_ENTRIES: UserSubjectProgressEntry[] = [];
+
+const applyOptimisticToggle = (
+  snapshot: UserProgressSnapshot,
+  lessonId: string,
+): UserProgressSnapshot => {
+  const nextLessons = toggleLessonIdInList(snapshot.lessons, lessonId);
+  const wasCompleted = snapshot.lessons.includes(lessonId);
+
+  const nextEntries = snapshot.subjectEntries.flatMap((entry) => {
+    const hasLesson = entry.lessonIds.includes(lessonId);
+    if (wasCompleted && hasLesson) {
+      const filtered = entry.lessonIds.filter((id) => id !== lessonId);
+      if (filtered.length === 0) {
+        return [];
+      }
+      return [
+        {
+          ...entry,
+          lessonIds: filtered,
+          lastLessonId:
+            entry.lastLessonId === lessonId
+              ? (filtered[filtered.length - 1] ?? null)
+              : entry.lastLessonId,
+        },
+      ];
+    }
+
+    return [entry];
+  });
+
+  return {
+    lessons: nextLessons,
+    subjectEntries: nextEntries,
+  };
+};
 
 export const useUserLessonProgress = () => {
   const trpc = useTRPC();
@@ -27,8 +69,9 @@ export const useUserLessonProgress = () => {
       ]),
     );
 
-  const { data: serverProgress, isLoading, isError } = useQuery(
-    trpc.userLessonProgress.get.queryOptions(undefined, {
+  // Single unified progress query shared across the entire application.
+  const { data: serverSnapshot, isLoading, isError } = useQuery(
+    trpc.userLessonProgress.getSnapshot.queryOptions(undefined, {
       enabled: !isPending && isAuthenticated,
     }),
   );
@@ -41,10 +84,7 @@ export const useUserLessonProgress = () => {
       onSuccess: () => {
         clearLocalProgress();
         void queryClient.invalidateQueries(
-          trpc.userLessonProgress.get.queryFilter(),
-        );
-        void queryClient.invalidateQueries(
-          trpc.userLessonProgress.getGroupedSubjects.queryFilter(),
+          trpc.userLessonProgress.getSnapshot.queryFilter(),
         );
       },
     }),
@@ -84,35 +124,85 @@ export const useUserLessonProgress = () => {
     trpc.userLessonProgress.toggleLessonProgress.mutationOptions({
       onMutate: async ({ lessonId }) => {
         await queryClient.cancelQueries(
-          trpc.userLessonProgress.get.queryFilter(),
+          trpc.userLessonProgress.getSnapshot.queryFilter(),
         );
-        const queryKey = trpc.userLessonProgress.get.queryKey();
-        const previousData =
-          queryClient.getQueryData<UserLessonProgress>(queryKey);
+        const queryKey = trpc.userLessonProgress.getSnapshot.queryKey();
+        const previousSnapshot =
+          queryClient.getQueryData<UserProgressSnapshot>(queryKey);
 
-        queryClient.setQueryData<UserLessonProgress>(queryKey, (currentData) => {
-          const progress: UserLessonProgress =
-            currentData ?? previousData ?? EMPTY_PROGRESS;
-          return {
-            lessons: toggleLessonIdInList(progress.lessons, lessonId),
-          };
-        });
+        queryClient.setQueryData<UserProgressSnapshot>(queryKey, (current) =>
+          applyOptimisticToggle(
+            current ?? previousSnapshot ?? EMPTY_SNAPSHOT,
+            lessonId,
+          ),
+        );
 
-        return { previousData };
+        return { previousSnapshot };
       },
       onError: (_error, _variables, context) => {
         queryClient.setQueryData(
-          trpc.userLessonProgress.get.queryKey(),
-          context?.previousData,
+          trpc.userLessonProgress.getSnapshot.queryKey(),
+          context?.previousSnapshot,
         );
       },
-      onSettled: () => {
-        void queryClient.invalidateQueries(
-          trpc.userLessonProgress.get.queryFilter(),
-        );
-        void queryClient.invalidateQueries(
-          trpc.userLessonProgress.getGroupedSubjects.queryFilter(),
-        );
+      onSuccess: (result) => {
+        const queryKey = trpc.userLessonProgress.getSnapshot.queryKey();
+        let needsSubjectHydration = false;
+
+        queryClient.setQueryData<UserProgressSnapshot>(queryKey, (current) => {
+          const snapshot = current ?? EMPTY_SNAPSHOT;
+          const nextLessons = result.completed
+            ? Array.from(new Set([...snapshot.lessons, result.lessonId]))
+            : snapshot.lessons.filter((id) => id !== result.lessonId);
+
+          const existingIndex = snapshot.subjectEntries.findIndex(
+            (entry) => entry.subject.id === result.subjectId,
+          );
+
+          if (result.completedCount === 0) {
+            return {
+              lessons: nextLessons,
+              subjectEntries: snapshot.subjectEntries.filter(
+                (entry) => entry.subject.id !== result.subjectId,
+              ),
+            };
+          }
+
+          if (existingIndex === -1) {
+            // First completed lesson in a brand-new subject: fetch once to hydrate Subject metadata.
+            needsSubjectHydration = true;
+            return {
+              lessons: nextLessons,
+              subjectEntries: snapshot.subjectEntries,
+            };
+          }
+
+          const existingEntry = snapshot.subjectEntries[existingIndex]!;
+          const updatedLessonIds = result.completed
+            ? Array.from(new Set([...existingEntry.lessonIds, result.lessonId]))
+            : existingEntry.lessonIds.filter((id) => id !== result.lessonId);
+
+          const updatedEntry: UserSubjectProgressEntry = {
+            ...existingEntry,
+            lessonIds: updatedLessonIds,
+            lastLessonId: result.lastLessonId,
+          };
+
+          const remainingEntries = snapshot.subjectEntries.filter(
+            (entry) => entry.subject.id !== result.subjectId,
+          );
+
+          return {
+            lessons: nextLessons,
+            subjectEntries: [updatedEntry, ...remainingEntries],
+          };
+        });
+
+        if (needsSubjectHydration) {
+          void queryClient.invalidateQueries(
+            trpc.userLessonProgress.getSnapshot.queryFilter(),
+          );
+        }
       },
     }),
   );
@@ -133,12 +223,21 @@ export const useUserLessonProgress = () => {
     ],
   );
 
+  const progress = useMemo<UserLessonProgress>(
+    () =>
+      isAuthenticated
+        ? { lessons: serverSnapshot?.lessons ?? EMPTY_SNAPSHOT.lessons }
+        : localProgress,
+    [isAuthenticated, localProgress, serverSnapshot?.lessons],
+  );
+
   return {
     isAuthenticated,
     isSessionPending: isPending,
-    progress: isAuthenticated
-      ? (serverProgress ?? EMPTY_PROGRESS)
-      : localProgress,
+    progress,
+    subjectEntries: isAuthenticated
+      ? (serverSnapshot?.subjectEntries ?? EMPTY_ENTRIES)
+      : EMPTY_ENTRIES,
     toggleUserLessonProgress,
     isLoading: isPending || (isAuthenticated && (isLoading || isSyncPending)),
     isError: isAuthenticated && isError,

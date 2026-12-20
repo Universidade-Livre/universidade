@@ -10,6 +10,7 @@ export function toCourseFromModel(course: CourseModel): Course {
     slug: course.slug,
     name: course.name,
     alternativeName: course.alternativeName,
+    description: course.description,
     semesters: course.semesters.map(toSemesterFromModel),
   };
 }

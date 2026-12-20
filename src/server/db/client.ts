@@ -3,6 +3,7 @@ import "server-only";
 import { env } from "@/shared/lib/env";
 import type { Contract } from "@/server/db/contract.d";
 import contractJson from "@/server/db/contract.json" with { type: "json" };
+import { lints } from "@prisma/orm-postgres/family-runtime";
 import postgres from "@prisma/orm-postgres/runtime";
 import { contractFromJson } from "@prisma/orm-postgres/static";
 import { Pool } from "pg";
@@ -20,11 +21,31 @@ export const pgPool =
 
 export const contract = contractFromJson<Contract>(contractJson);
 
-const createDb = () => postgres({ contract, pg: pgPool });
+const isProduction = env.NODE_ENV === "production";
+
+const createDb = () =>
+  postgres({
+    contract,
+    pg: pgPool,
+    mode: isProduction ? "strict" : "permissive",
+    middleware: isProduction
+      ? []
+      : [
+          lints({
+            severities: {
+              deleteWithoutWhere: "error",
+              updateWithoutWhere: "error",
+              readOnlyMutation: "error",
+              selectStar: "warn",
+              noLimit: "warn",
+            },
+          }),
+        ],
+  });
 
 export const db = globalForPrisma.db || createDb();
 
-if (env.NODE_ENV !== "production") {
+if (!isProduction) {
   globalForPrisma.pgPool = pgPool;
   globalForPrisma.db = db;
 }

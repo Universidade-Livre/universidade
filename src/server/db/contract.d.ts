@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'83fc214044f987623c90d6e8a4272a0681ab869ab14a3455ed697c439e63aa4e'>;
+  StorageHashBase<'2216aba12b3257003d85ee26f2b1deda4ffa48afed879701ea93d311479ec96a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'1b30be429e1f16f1964b3244807b1fd1a100ec8f915a4c29f6bc419631d907bc'>;
+  ExecutionHashBase<'60a660e25b1b89410f27321771e1b53eb6e407d9df60fc7f3320c67c09c2f598'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -323,9 +323,13 @@ export namespace Models {
   };
   export type public_Course = {
     alternativeName: FieldOutputTypes['public']['Course']['alternativeName'];
+    createdAt: FieldOutputTypes['public']['Course']['createdAt'];
+    description: FieldOutputTypes['public']['Course']['description'];
     id: FieldOutputTypes['public']['Course']['id'];
+    isPublished: FieldOutputTypes['public']['Course']['isPublished'];
     name: FieldOutputTypes['public']['Course']['name'];
     slug: FieldOutputTypes['public']['Course']['slug'];
+    updatedAt: FieldOutputTypes['public']['Course']['updatedAt'];
     prerequisites: public_SubjectPrerequisite[];
     semesters: public_Semester[];
     readonly [RelationKeys]?: 'prerequisites' | 'semesters';
@@ -371,22 +375,23 @@ export namespace Models {
   };
   export type public_Subject = {
     category: FieldOutputTypes['public']['Subject']['category'];
+    createdAt: FieldOutputTypes['public']['Subject']['createdAt'];
     description: FieldOutputTypes['public']['Subject']['description'];
     firstLessonId: FieldOutputTypes['public']['Subject']['firstLessonId'];
     id: FieldOutputTypes['public']['Subject']['id'];
+    isPublished: FieldOutputTypes['public']['Subject']['isPublished'];
     lessonsCount: FieldOutputTypes['public']['Subject']['lessonsCount'];
     lessonsDurationSeconds: FieldOutputTypes['public']['Subject']['lessonsDurationSeconds'];
     name: FieldOutputTypes['public']['Subject']['name'];
     slug: FieldOutputTypes['public']['Subject']['slug'];
+    updatedAt: FieldOutputTypes['public']['Subject']['updatedAt'];
     url: FieldOutputTypes['public']['Subject']['url'];
     books: public_SubjectBook[];
     dependents: public_SubjectPrerequisite[];
     lessons: public_Lesson[];
     prerequisites: public_SubjectPrerequisite[];
     semesters: public_SemesterSubject[];
-    userProgresses: public_UserSubjectProgress[];
-    readonly [RelationKeys]?:
-      'books' | 'dependents' | 'lessons' | 'prerequisites' | 'semesters' | 'userProgresses';
+    readonly [RelationKeys]?: 'books' | 'dependents' | 'lessons' | 'prerequisites' | 'semesters';
   };
   export type public_SubjectBook = {
     id: FieldOutputTypes['public']['SubjectBook']['id'];
@@ -416,8 +421,7 @@ export namespace Models {
     accounts: public_Account[];
     lessonProgresses: public_UserLessonProgress[];
     sessions: public_Session[];
-    subjectProgresses: public_UserSubjectProgress[];
-    readonly [RelationKeys]?: 'accounts' | 'lessonProgresses' | 'sessions' | 'subjectProgresses';
+    readonly [RelationKeys]?: 'accounts' | 'lessonProgresses' | 'sessions';
   };
   export type public_UserLessonProgress = {
     completedAt: FieldOutputTypes['public']['UserLessonProgress']['completedAt'];
@@ -426,16 +430,6 @@ export namespace Models {
     lesson: public_Lesson;
     user: public_User;
     readonly [RelationKeys]?: 'lesson' | 'user';
-  };
-  export type public_UserSubjectProgress = {
-    completedCount: FieldOutputTypes['public']['UserSubjectProgress']['completedCount'];
-    lastLessonId: FieldOutputTypes['public']['UserSubjectProgress']['lastLessonId'];
-    subjectId: FieldOutputTypes['public']['UserSubjectProgress']['subjectId'];
-    updatedAt: FieldOutputTypes['public']['UserSubjectProgress']['updatedAt'];
-    userId: FieldOutputTypes['public']['UserSubjectProgress']['userId'];
-    subject: public_Subject;
-    user: public_User;
-    readonly [RelationKeys]?: 'subject' | 'user';
   };
   export type public_Verification = {
     createdAt: FieldOutputTypes['public']['Verification']['createdAt'];
@@ -461,7 +455,6 @@ export declare const models: {
     SubjectPrerequisite: Models.public_SubjectPrerequisite;
     User: Models.public_User;
     UserLessonProgress: Models.public_UserLessonProgress;
-    UserSubjectProgress: Models.public_UserSubjectProgress;
     Verification: Models.public_Verification;
   };
 };
@@ -560,6 +553,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -571,7 +565,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['providerId', 'accountId'] }];
               indexes: readonly [
                 {
                   readonly name: 'account_userId_idx_a489d58a';
@@ -603,10 +597,34 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPublished: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly name: {
@@ -619,6 +637,14 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
               };
@@ -840,6 +866,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -859,6 +886,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['token'] }];
               indexes: readonly [
+                {
+                  readonly name: 'session_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'session_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'session_userId_idx_a489d58a';
                   readonly prefix: 'session_userId_idx';
@@ -889,6 +922,14 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -905,6 +946,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isPublished: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly lessonsCount: {
@@ -939,6 +990,14 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
                 readonly url: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -948,7 +1007,14 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [{ readonly columns: readonly ['slug'] }];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'subject_category_idx_f2600f8e';
+                  readonly prefix: 'subject_category_idx';
+                  readonly columns: readonly ['category'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly subject_book: {
@@ -979,7 +1045,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['subjectId', 'url'] }];
               indexes: readonly [
                 {
                   readonly name: 'subject_book_subjectId_idx_84df2a1d';
@@ -1135,6 +1201,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -1177,6 +1244,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'user_lesson_progress_userId_completedAt_idx_97946ef5';
+                  readonly prefix: 'user_lesson_progress_userId_completedAt_idx';
+                  readonly columns: readonly ['userId', 'completedAt'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'user_lesson_progress_userId_idx_a489d58a';
                   readonly prefix: 'user_lesson_progress_userId_idx';
                   readonly columns: readonly ['userId'];
@@ -1200,94 +1273,6 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'user_lesson_progress';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly user_subject_progress: {
-              columns: {
-                readonly completedCount: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
-                  };
-                  readonly many: false;
-                };
-                readonly lastLessonId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly subjectId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly userId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: { readonly columns: readonly ['userId', 'subjectId'] };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'user_subject_progress_subjectId_idx_84df2a1d';
-                  readonly prefix: 'user_subject_progress_subjectId_idx';
-                  readonly columns: readonly ['subjectId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'user_subject_progress_userId_idx_a489d58a';
-                  readonly prefix: 'user_subject_progress_userId_idx';
-                  readonly columns: readonly ['userId'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'user_subject_progress_userId_updatedAt_idx_42f5280d';
-                  readonly prefix: 'user_subject_progress_userId_updatedAt_idx';
-                  readonly columns: readonly ['userId', 'updatedAt'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user_subject_progress';
-                    readonly columns: readonly ['subjectId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'subject';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'user_subject_progress';
                     readonly columns: readonly ['userId'];
                   };
                   readonly target: {
@@ -1331,6 +1316,7 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
@@ -1344,6 +1330,12 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'verification_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'verification_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
                 {
                   readonly name: 'verification_identifier_idx_79a0dbb3';
                   readonly prefix: 'verification_identifier_idx';
@@ -1386,10 +1378,6 @@ type ContractBase = Omit<
     readonly user_lesson_progress: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'UserLessonProgress';
-    };
-    readonly user_subject_progress: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'UserSubjectProgress';
     };
     readonly verification: {
       readonly namespace: 'public' & NamespaceId;
@@ -1508,9 +1496,25 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPublished: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -1519,6 +1523,14 @@ type ContractBase = Omit<
               readonly slug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
             };
             readonly relations: {
@@ -1550,9 +1562,13 @@ type ContractBase = Omit<
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly alternativeName: { readonly column: 'alternativeName' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
+                readonly isPublished: { readonly column: 'isPublished' };
                 readonly name: { readonly column: 'name' };
                 readonly slug: { readonly column: 'slug' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -1801,6 +1817,14 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1812,6 +1836,10 @@ type ContractBase = Omit<
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly isPublished: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
               readonly lessonsCount: {
                 readonly nullable: false;
@@ -1828,6 +1856,14 @@ type ContractBase = Omit<
               readonly slug: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
               };
               readonly url: {
                 readonly nullable: false;
@@ -1890,30 +1926,22 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['subjectId'];
                 };
               };
-              readonly userProgresses: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'UserSubjectProgress';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['subjectId'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'subject';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly category: { readonly column: 'category' };
+                readonly createdAt: { readonly column: 'createdAt' };
                 readonly description: { readonly column: 'description' };
                 readonly firstLessonId: { readonly column: 'firstLessonId' };
                 readonly id: { readonly column: 'id' };
+                readonly isPublished: { readonly column: 'isPublished' };
                 readonly lessonsCount: { readonly column: 'lessonsCount' };
                 readonly lessonsDurationSeconds: { readonly column: 'lessonsDurationSeconds' };
                 readonly name: { readonly column: 'name' };
                 readonly slug: { readonly column: 'slug' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly url: { readonly column: 'url' };
               };
             };
@@ -2098,17 +2126,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['userId'];
                 };
               };
-              readonly subjectProgresses: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'UserSubjectProgress';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'user';
@@ -2172,68 +2189,6 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly completedAt: { readonly column: 'completedAt' };
                 readonly lessonId: { readonly column: 'lessonId' };
-                readonly userId: { readonly column: 'userId' };
-              };
-            };
-          };
-          readonly UserSubjectProgress: {
-            readonly fields: {
-              readonly completedCount: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly lastLessonId: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly subjectId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly subject: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Subject';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['subjectId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'user_subject_progress';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly completedCount: { readonly column: 'completedCount' };
-                readonly lastLessonId: { readonly column: 'lastLessonId' };
-                readonly subjectId: { readonly column: 'subjectId' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
               };
             };
@@ -2348,6 +2303,23 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'course';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'lesson';
@@ -2389,6 +2361,23 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'subject';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'subject_book';
@@ -2409,23 +2398,6 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'user';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'user_subject_progress';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

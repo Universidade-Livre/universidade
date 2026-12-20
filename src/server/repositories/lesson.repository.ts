@@ -1,16 +1,27 @@
 import "server-only";
 
 import { db } from "@/server/db/client";
-import { LessonModel } from "@/server/models/lesson.model";
+import type { LessonModel } from "@/server/models/lesson.model";
 
 export async function getLessonSubjectIdById(
   lessonId: string,
 ): Promise<string | null> {
-  const lesson = await db.orm.public.Lesson.where({ id: lessonId })
-    .select("subjectId")
-    .first();
+  const plan = db.sql.public.lesson
+    .innerJoin(db.sql.public.subject, (f, fns) =>
+      fns.eq(f.lesson.subjectId, f.subject.id),
+    )
+    .select((f) => ({ subjectId: f.lesson.subjectId }))
+    .where((f, fns) =>
+      fns.and(
+        fns.eq(f.lesson.id, lessonId),
+        fns.eq(f.subject.isPublished, true),
+      ),
+    )
+    .limit(1)
+    .build();
 
-  return lesson?.subjectId ?? null;
+  const [row] = await db.query(plan);
+  return row?.subjectId ?? null;
 }
 
 export async function getLessonModelsBySubjectId(
@@ -19,15 +30,5 @@ export async function getLessonModelsBySubjectId(
   return await db.orm.public.Lesson.where({ subjectId })
     .orderBy((lesson) => lesson.number.asc())
     .select("id", "subjectId", "number", "name", "durationSeconds", "embedUrl")
-    .all();
-}
-
-export async function getLessonModelsByUserId(
-  userId: string,
-): Promise<Array<Pick<LessonModel, "id">>> {
-  return await db.orm.public.Lesson.where((lesson) =>
-    lesson.progresses.some((progress) => progress.userId.eq(userId)),
-  )
-    .select("id")
     .all();
 }
