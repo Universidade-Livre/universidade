@@ -29,6 +29,7 @@ export const LessonProgressBreadcrumb = ({
               <BreadcrumbLink asChild>
                 <Link
                   href={routes.myCourse(primaryTrack.course.slug)}
+                  prefetch={false}
                   className="truncate transition-colors hover:text-zinc-100"
                 >
                   {primaryTrack.course.alternativeName ||
@@ -48,6 +49,7 @@ export const LessonProgressBreadcrumb = ({
                     primaryTrack.course.slug,
                     primaryTrack.semester.number,
                   )}
+                  prefetch={false}
                   className="transition-colors hover:text-zinc-100"
                 >
                   {`Etapa ${primaryTrack.semester.number}`}
@@ -65,6 +67,7 @@ export const LessonProgressBreadcrumb = ({
               <BreadcrumbLink asChild>
                 <Link
                   href={routes.myCourse()}
+                  prefetch={false}
                   className="transition-colors hover:text-zinc-100"
                 >
                   {subject.tracks.length > 1

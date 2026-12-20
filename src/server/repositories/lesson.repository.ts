@@ -21,16 +21,6 @@ export interface LessonStudyBundleModel {
   lessons: LessonModel[];
 }
 
-export async function getLessonModelsBySubjectId(
-  subjectId: string,
-): Promise<LessonModel[]> {
-  return await db.orm.public.Lesson.where({ subjectId })
-    .orderBy((lesson) => lesson.number.asc())
-    .select("id", "subjectId", "number", "name", "durationSeconds", "embedUrl")
-    .limit(500)
-    .all();
-}
-
 /**
  * Fetches the published Subject (with books, prerequisites, tracks) AND all
  * lessons belonging to it in a single non-correlated SQL CTE query (1 DB op).

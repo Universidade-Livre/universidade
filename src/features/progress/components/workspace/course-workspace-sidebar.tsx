@@ -154,6 +154,7 @@ export const CourseWorkspaceSidebar = ({
 
                   <Link
                     href={routes.myCourse(course.slug, semester.number)}
+                    prefetch={false}
                     onClick={onNavigate}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1 pr-1.5 text-left"
                   >

@@ -30,8 +30,15 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useDeferredValue, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 type CourseVisualTheme = ReturnType<typeof getCourseVisualTheme>;
 
@@ -75,7 +82,7 @@ const CourseHeader = ({
       <Image
         src={theme.image}
         alt={`Capa do curso ${course.name}`}
-        priority
+        preload
         fill
         sizes="100vw"
         className="object-cover opacity-45"
@@ -147,6 +154,7 @@ const CourseHeader = ({
                     ? routes.lesson(resumeLessonId)
                     : routes.subject(summary.nextSubject.slug)
                 }
+                prefetch={false}
                 className="flex items-center gap-2"
               >
                 <Play className="h-4 w-4" />
@@ -163,26 +171,55 @@ const CourseHeader = ({
 interface CourseContentProps {
   summary: CourseProgressSummary;
   theme: CourseVisualTheme;
-  initialSemesterNumber: number | null;
+  selectedSemester: number | null;
+  hasEtapaParam: boolean;
+  onSelectSemester: (semesterNumber: number | null) => void;
   getSubjectResumeLessonId: (subject: {
     id: string;
     firstLessonId: string | null;
   }) => string | null;
 }
 
+const StageParamSync = ({
+  validSemesterNumbers,
+  onSync,
+}: {
+  validSemesterNumbers: ReadonlySet<number>;
+  onSync: (semesterNumber: number | null, hasEtapaParam: boolean) => void;
+}) => {
+  const searchParams = useSearchParams();
+  const rawEtapa = searchParams.get("etapa");
+
+  useEffect(() => {
+    if (!rawEtapa) {
+      onSync(null, false);
+      return;
+    }
+
+    const parsedStage = Number(rawEtapa);
+    onSync(
+      Number.isInteger(parsedStage) && validSemesterNumbers.has(parsedStage)
+        ? parsedStage
+        : null,
+      true,
+    );
+  }, [onSync, rawEtapa, validSemesterNumbers]);
+
+  return null;
+};
+
 const CourseContent = ({
   summary,
   theme,
-  initialSemesterNumber,
+  selectedSemester,
+  hasEtapaParam,
+  onSelectSemester,
   getSubjectResumeLessonId,
 }: CourseContentProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
   const [statusFilter, setStatusFilter] = useState<ProgressStatusFilter>("all");
-  const [selectedSemester, setSelectedSemester] = useState<number | null>(
-    initialSemesterNumber,
-  );
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
 
@@ -203,12 +240,12 @@ const CourseContent = ({
 
   const selectSemester = useCallback(
     (semesterNumber: number | null) => {
-      setSelectedSemester(semesterNumber);
-      if (initialSemesterNumber !== null && semesterNumber === null) {
+      onSelectSemester(semesterNumber);
+      if (semesterNumber === null && hasEtapaParam) {
         router.replace(pathname, { scroll: false });
       }
     },
-    [initialSemesterNumber, pathname, router],
+    [hasEtapaParam, onSelectSemester, pathname, router],
   );
 
   const resetFilters = useCallback(() => {
@@ -375,13 +412,26 @@ const CourseContent = ({
 
 interface CourseProgressDashboardProps {
   course: Course;
-  initialSemesterNumber?: number | null;
 }
 
 export const CourseProgressDashboard = ({
   course,
-  initialSemesterNumber = null,
 }: CourseProgressDashboardProps) => {
+  const [selectedSemester, setSelectedSemester] = useState<number | null>(null);
+  const [hasEtapaParam, setHasEtapaParam] = useState<boolean>(false);
+  const validSemesterNumbers = useMemo(
+    () => new Set(course.semesters.map((semester) => semester.number)),
+    [course.semesters],
+  );
+
+  const handleSyncStageParam = useCallback(
+    (semesterNumber: number | null, hasParam: boolean) => {
+      setSelectedSemester(semesterNumber);
+      setHasEtapaParam(hasParam);
+    },
+    [],
+  );
+
   const { setMobileDrawerOpen } = useCourseWorkspace();
   const { getSubjectLessonProgress, getSubjectResumeLessonId } =
     useUserSubjectLessonProgress();
@@ -398,6 +448,13 @@ export const CourseProgressDashboard = ({
 
   return (
     <div className="flex w-full flex-col">
+      <Suspense fallback={null}>
+        <StageParamSync
+          validSemesterNumbers={validSemesterNumbers}
+          onSync={handleSyncStageParam}
+        />
+      </Suspense>
+
       <CourseHeader
         course={course}
         summary={summary}
@@ -413,7 +470,9 @@ export const CourseProgressDashboard = ({
       <CourseContent
         summary={summary}
         theme={theme}
-        initialSemesterNumber={initialSemesterNumber}
+        selectedSemester={selectedSemester}
+        hasEtapaParam={hasEtapaParam}
+        onSelectSemester={setSelectedSemester}
         getSubjectResumeLessonId={getSubjectResumeLessonId}
       />
     </div>

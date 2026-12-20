@@ -47,6 +47,7 @@ describe("rate-limit", () => {
 
     const errorResponse = buildRateLimitErrorResponse(third);
     expect(errorResponse.status).toBe(429);
+    expect(errorResponse.headers.get("Cache-Control")).toBe("no-store");
     expect(errorResponse.headers.get("X-RateLimit-Limit")).toBe("2");
     expect(errorResponse.headers.get("Retry-After")).toBeTruthy();
   });

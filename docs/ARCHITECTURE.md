@@ -32,7 +32,7 @@ UBL/
     │   ├── models/                 # Tipos internos da camada de persistência
     │   ├── repositories/           # Consultas Prisma 8 (db.orm / db.sql)
     │   ├── security/               # Rate limiter (memória por padrão ou Postgres opcional)
-    │   ├── services/               # Regras de negócio e cache (unstable_cache)
+    │   ├── services/               # Regras de negócio e cache ("use cache")
     │   └── trpc/                   # Contexto e routers tRPC
     └── shared/                     # Código isomórfico reutilizado por app, features e server
         ├── components/             # UI base (shadcn), layout (navbar, footer) e comuns (VideoPlayer)
@@ -73,11 +73,16 @@ O Prisma 8 usa `src/server/db/contract.prisma` como fonte única de verdade. Ao 
 3. Os modelos em `src/server/models/*.model.ts` derivam seus campos escalares diretamente de `Scalars<Models.public_*>` (gerado em `contract.d.ts`). Se uma coluna mudar de tipo ou nulabilidade, o TypeScript aponta imediatamente qualquer divergência nos repositories e mappers.
 4. Para consultas com `db.raw.sql` que retornam agregados `pg/json@1` (`json_agg`), valide o payload com [`parseJsonArrayColumn`](../src/server/repositories/json-column.ts) + Zod — **nunca** use casts `as unknown as`.
 
-### 3. Publicação (`isPublished`) e Cache por Tags
+### 3. Publicação (`isPublished`) e Estratégia de Cache
 
 - Todas as consultas públicas de catálogo, trilhas, disciplinas, aulas e progresso filtram `isPublished = true` em `course` e `subject`, evitando que rascunhos vazem para rotas públicas, badges de trilhas ou grafos de pré-requisitos.
-- O cache em [`src/server/services/cache.ts`](../src/server/services/cache.ts) opera em 3 camadas: `React.cache` (L0 por requisição) → `MemoryCache` LRU + TTL + singleflight (L1 por processo) → Next.js Data Cache (L2 em produção), usando as tags `"course"`, `"subject"` e `"lesson"`.
-- Ao criar ou alterar conteúdo administrativo no futuro, invalide as tags afetadas via `invalidateCacheTags(["course", "subject", "lesson"])`.
+- O projeto utiliza o modelo moderno de cache do **Next.js 16** (`cacheComponents: true` + `partialPrefetching: true` em [`next.config.ts`](../next.config.ts)):
+  - **Perfil `cacheLife("catalog")`:** `stale: 1h` (client router), `revalidate: 24h` (SWR no servidor) e `expire: 7d` (expiração máxima).
+  - **Funções de catálogo (`"use cache"`):** [`course.service.ts`](../src/server/services/course.service.ts), [`subject.service.ts`](../src/server/services/subject.service.ts) e [`lesson.service.ts`](../src/server/services/lesson.service.ts) usam `"use cache"`, `cacheLife("catalog")` e `cacheTag(...)` combinando tags gerais (`"course"`, `"subject"`, `"lesson"`) com tags granulares (`course:<slug>`, `subject:<slugOrId>`, `lesson:<lessonId>`).
+  - **Sem configs legadas:** `unstable_cache`, `export const revalidate`, `export const dynamic = "force-dynamic"` e `generateStaticParams = () => []` foram removidos. Rotas dinâmicas e listas que consultam o banco isolam a leitura assíncrona em `<Suspense>` (e `connection()` nas listas estáticas) para garantir que `next build` conclua sem conexão com o PostgreSQL.
+  - **Progresso do estudante e rotas privadas:** nunca entram em `"use cache"`. Permanecem dinâmicos via `/api/trpc` (`Cache-Control: private, no-store`), `/api/health` (`Cache-Control: no-store`) e respostas `429` do rate limiter (`Cache-Control: no-store`), com cache otimista apenas no cliente via TanStack Query (`staleTime` de 5 min).
+  - **Invalidação no Next.js 16:** quando houver Server Actions administrativas, use `updateTag(...)` para leitura imediata (*read-your-own-writes*) ou `revalidateTag("course", "max")` para revalidação SWR em background.
+  - **Nota sobre Docker `standalone`:** o handler nativo de `"use cache"` mantém o cache em memória por instância; em deploys Docker com múltiplas réplicas, configure um `cacheHandlers` compartilhado (ex.: Redis).
 
 ### 4. Guardrails Automáticos (`pnpm check`)
 

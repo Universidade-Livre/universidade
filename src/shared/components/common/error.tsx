@@ -40,7 +40,7 @@ export const Error = ({ title, description, eyebrow }: ErrorProps) => {
             <Image
               src={errorIllustration}
               alt="Ilustração de erro"
-              priority
+              preload
               className="w-full max-w-xs sm:max-w-sm md:max-w-md h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.35)]"
             />
           </div>

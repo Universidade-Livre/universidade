@@ -7,6 +7,7 @@ import {
   lessonParamsSchema,
 } from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 export const generateMetadata = async ({
   params: rawParams,
@@ -33,11 +34,11 @@ export const generateMetadata = async ({
   };
 };
 
-export const LessonPage = async ({
+async function LessonContent({
   params: rawParams,
 }: {
   params: Promise<LessonParamsInput>;
-}) => {
+}) {
   const params = lessonParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -57,6 +58,18 @@ export const LessonPage = async ({
         currentLesson={context.currentLesson}
       />
     </div>
+  );
+}
+
+export const LessonPage = ({
+  params,
+}: {
+  params: Promise<LessonParamsInput>;
+}) => {
+  return (
+    <Suspense fallback={<div className="min-h-[calc(100dvh-3.5rem)]" />}>
+      <LessonContent params={params} />
+    </Suspense>
   );
 };
 

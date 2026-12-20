@@ -11,7 +11,7 @@ const MAX_LESSON_IDS: number = 50;
 export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
   const trpc = useTRPC();
   const uniqueLessonIds = useMemo<string[]>(
-    () => Array.from(new Set(lessonIds)),
+    () => Array.from(new Set(lessonIds)).sort(),
     [lessonIds],
   );
 
@@ -32,9 +32,13 @@ export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
 
   const subjectQueries = useQueries({
     queries: uniqueLessonIdChunks.map((uniqueLessonIdChunk) =>
-      trpc.subject.getGroupedByLessonIds.queryOptions({
-        lessonIds: uniqueLessonIdChunk,
-      }),
+      trpc.subject.getGroupedByLessonIds.queryOptions(
+        { lessonIds: uniqueLessonIdChunk },
+        {
+          staleTime: Infinity,
+          gcTime: 60 * 60 * 1000,
+        },
+      ),
     ),
   });
 

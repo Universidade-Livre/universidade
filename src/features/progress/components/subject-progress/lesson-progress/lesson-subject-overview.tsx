@@ -21,6 +21,7 @@ export const LessonSubjectOverview = ({
               <Link
                 key={`${track.course.slug}-${track.semester.id}`}
                 href={routes.myCourse(track.course.slug, track.semester.number)}
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
               >
                 <span>{track.course.alternativeName || track.course.name}</span>
@@ -53,6 +54,7 @@ export const LessonSubjectOverview = ({
                 <Link
                   key={prereq.id}
                   href={routes.subject(prereq.slug)}
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
                 >
                   <span>{prereq.name}</span>

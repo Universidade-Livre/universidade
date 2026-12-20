@@ -99,7 +99,7 @@ export const HomeHero = () => {
         <Image
           src={bannerSimpleImg}
           alt="Banner UBL"
-          priority
+          preload
           className="w-full max-w-48 sm:max-w-xs md:max-w-md lg:max-w-lg h-auto object-contain"
         />
       </div>

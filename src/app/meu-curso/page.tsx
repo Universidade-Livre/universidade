@@ -1,25 +1,20 @@
 import StudyHub from "@/features/progress/components/courses-progress/study-hub";
-import { auth } from "@/server/auth/auth";
 import { getAllCourses } from "@/server/services/course.service";
-import { headers } from "next/headers";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
-export const StudyHubPage = async () => {
-  const requestHeaders = await headers();
-  const [courses, session] = await Promise.all([
-    getAllCourses(),
-    auth.api.getSession({
-      headers: requestHeaders,
-    }),
-  ]);
+async function StudyHubContent() {
+  await connection();
+  const courses = await getAllCourses();
 
-  const user = session?.user ?? null;
+  return <StudyHub courses={courses} />;
+}
 
+export const StudyHubPage = () => {
   return (
-    <StudyHub
-      courses={courses}
-      userName={user?.name?.trim() ?? null}
-      isAuthenticated={Boolean(user)}
-    />
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <StudyHubContent />
+    </Suspense>
   );
 };
 

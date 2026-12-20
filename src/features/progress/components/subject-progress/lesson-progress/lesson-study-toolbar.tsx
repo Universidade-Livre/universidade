@@ -34,7 +34,7 @@ export const LessonStudyToolbar = ({
           size="icon-sm"
           className="text-zinc-300 hover:bg-zinc-800 hover:text-white"
         >
-          <Link href={backHref} aria-label="Voltar para a área de estudos">
+          <Link href={backHref} prefetch={false} aria-label="Voltar para a área de estudos">
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>

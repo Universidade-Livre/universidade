@@ -21,6 +21,11 @@ const handleTRPCRequest = (req: Request, method: "GET" | "POST"): Promise<Respon
         req,
         router: appRouter,
         createContext: createTRPCContext,
+        responseMeta: () => ({
+          headers: new Headers({
+            "Cache-Control": "private, no-store",
+          }),
+        }),
       }),
   );
 

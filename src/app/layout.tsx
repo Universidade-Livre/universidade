@@ -7,7 +7,8 @@ import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Exo_2, Roboto } from "next/font/google";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import { Suspense } from "react";
 
 const exo2 = Exo_2({
   subsets: ["latin"],
@@ -31,13 +32,23 @@ export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
     <html lang="pt-BR" className={cn("dark", exo2.variable, roboto.variable)}>
       <body className="min-h-screen">
         <Providers>
-          <BackgroundGrid />
+          <Suspense fallback={null}>
+            <BackgroundGrid />
+          </Suspense>
           <div className="relative z-10 min-h-screen flex flex-col">
-            <Navbar />
+            <Suspense
+              fallback={
+                <header className="sticky top-0 z-40 h-14 border-b border-secondary bg-card/95 backdrop-blur-md" />
+              }
+            >
+              <Navbar />
+            </Suspense>
             <main className="flex-1">
               {children}
             </main>
-            <Footer />
+            <Suspense fallback={null}>
+              <Footer />
+            </Suspense>
           </div>
         </Providers>
         <Analytics />

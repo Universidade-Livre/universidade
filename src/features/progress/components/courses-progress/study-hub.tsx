@@ -6,6 +6,7 @@ import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-sub
 import { computeCourseProgress } from "@/features/progress/lib/course-progress-summary";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
+import { authClient } from "@/shared/lib/auth-client";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
@@ -26,8 +27,6 @@ import { useMemo } from "react";
 
 interface StudyHubProps {
   courses: Course[];
-  userName: string | null;
-  isAuthenticated: boolean;
 }
 
 const getCourseIcon = (slug: string) => {
@@ -41,11 +40,11 @@ const getCourseIcon = (slug: string) => {
   }
 };
 
-export const StudyHub = ({
-  courses,
-  userName,
-  isAuthenticated,
-}: StudyHubProps) => {
+export const StudyHub = ({ courses }: StudyHubProps) => {
+  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const userName = session?.user?.name?.trim() ?? null;
+  const isAuthenticated = Boolean(session?.user);
+
   const {
     subjects: activeSubjects,
     getSubjectLessonProgress,
@@ -95,7 +94,7 @@ export const StudyHub = ({
           </p>
         </div>
 
-        {!isAuthenticated ? (
+        {!isSessionPending && !isAuthenticated ? (
           <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-card px-4 py-2.5 text-xs text-zinc-300">
             <Info className="h-4 w-4 shrink-0 text-blue-400" />
             <span>Progresso salvo localmente neste navegador.</span>
@@ -146,6 +145,7 @@ export const StudyHub = ({
                       ? routes.lesson(targetLessonId)
                       : routes.subject(subject.slug)
                   }
+                  prefetch={false}
                   className="group flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-card p-4 transition-colors hover:border-blue-400/50 hover:bg-zinc-900"
                 >
                   <div className="space-y-1.5">
@@ -283,6 +283,7 @@ export const StudyHub = ({
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <Link
                       href={routes.curriculum(course.slug)}
+                      prefetch={false}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 transition-colors hover:text-white"
                     >
                       <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
@@ -294,7 +295,7 @@ export const StudyHub = ({
                       size="sm"
                       className={cn("font-semibold", theme.buttonPrimary)}
                     >
-                      <Link href={routes.myCourse(course.slug)}>
+                      <Link href={routes.myCourse(course.slug)} prefetch={false}>
                         <span>
                           {hasStarted ? "Continuar trilha" : "Acessar trilha"}
                         </span>
