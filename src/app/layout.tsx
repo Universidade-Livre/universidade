@@ -4,6 +4,7 @@ import Footer from "@/shared/components/layout/footer";
 import Navbar from "@/shared/components/layout/navbar/navbar";
 import { cn } from "@/shared/lib/utils";
 import "@/styles/globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Exo_2, Roboto } from "next/font/google";
 import { ReactNode } from "react";
@@ -39,6 +40,7 @@ export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
             <Footer />
           </div>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );

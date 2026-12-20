@@ -15,7 +15,7 @@ const globalForPrisma = globalThis as unknown as {
 export const pgPool =
   globalForPrisma.pgPool ||
   new Pool({
-    connectionString: env.DATABASE_URL,
+    connectionString: env.DATABASE_URL_POOLED ?? env.DATABASE_URL,
   });
 
 export const contract = contractFromJson<Contract>(contractJson);
