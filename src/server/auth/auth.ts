@@ -8,8 +8,27 @@ import { nextCookies } from "better-auth/next-js";
 
 const CUSTOM_TRUSTED_ORIGINS = [SITE_URL] as const;
 
+const toOrigin = (value?: string): string | null => {
+  if (!value) {
+    return null;
+  }
+  try {
+    const withProtocol = /^https?:\/\//.test(value) ? value : `https://${value}`;
+    return new URL(withProtocol).origin;
+  } catch {
+    return null;
+  }
+};
+
 const trustedOrigins = Array.from(
-  new Set([new URL(env.BETTER_AUTH_URL).origin, ...CUSTOM_TRUSTED_ORIGINS]),
+  new Set(
+    [
+      toOrigin(env.BETTER_AUTH_URL),
+      toOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+      toOrigin(process.env.VERCEL_URL),
+      ...CUSTOM_TRUSTED_ORIGINS,
+    ].filter((origin): origin is string => origin !== null),
+  ),
 );
 
 export const auth = betterAuth({
