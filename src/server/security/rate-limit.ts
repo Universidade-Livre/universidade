@@ -1,5 +1,6 @@
 import "server-only";
 
+import { CACHE_CONTROL } from "@/server/services/cache";
 import {
   RateLimiterAbstract,
   RateLimiterMemory,
@@ -138,6 +139,7 @@ export const buildRateLimitErrorResponse = (ratelimit: RateLimit): Response => {
   headers.set("X-RateLimit-Remaining", String(ratelimit.remaining));
   headers.set("X-RateLimit-Reset", String(ratelimit.resetAtUnix));
   headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", CACHE_CONTROL.noStore);
   headers.set("Retry-After", String(Math.max(ratelimit.retryAfterInSeconds, 1)));
 
   return new Response(

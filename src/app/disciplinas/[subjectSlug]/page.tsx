@@ -6,12 +6,13 @@ import {
   subjectParamsSchema,
 } from "@/shared/schemas/params.schema";
 import { notFound, redirect } from "next/navigation";
+import { Suspense } from "react";
 
-export const SubjectPage = async ({
+async function SubjectRedirect({
   params: rawParams,
 }: {
   params: Promise<SubjectParamsInput>;
-}) => {
+}): Promise<never> {
   const params = subjectParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -24,6 +25,18 @@ export const SubjectPage = async ({
   }
 
   redirect(routes.lesson(firstLessonId));
+}
+
+export const SubjectPage = ({
+  params,
+}: {
+  params: Promise<SubjectParamsInput>;
+}) => {
+  return (
+    <Suspense fallback={null}>
+      <SubjectRedirect params={params} />
+    </Suspense>
+  );
 };
 
 export default SubjectPage;

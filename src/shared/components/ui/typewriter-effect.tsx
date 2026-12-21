@@ -2,7 +2,7 @@
 
 import { cn } from "@/shared/lib/utils";
 import { motion, stagger, useAnimate, useInView } from "motion/react";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 
 export const TypewriterEffect = ({
   words,
@@ -17,12 +17,14 @@ export const TypewriterEffect = ({
   cursorClassName?: string;
 }) => {
   // split text inside of words into array of characters
-  const wordsArray = words.map((word) => {
-    return {
-      ...word,
-      text: word.text.split(""),
-    };
-  });
+  const wordsArray = useMemo(
+    () =>
+      words.map((word) => ({
+        ...word,
+        text: word.text.split(""),
+      })),
+    [words],
+  );
 
   const [scope, animate] = useAnimate();
   const isInView = useInView(scope);
@@ -111,12 +113,14 @@ export const TypewriterEffectSmooth = ({
   cursorClassName?: string;
 }) => {
   // split text inside of words into array of characters
-  const wordsArray = words.map((word) => {
-    return {
-      ...word,
-      text: word.text.split(""),
-    };
-  });
+  const wordsArray = useMemo(
+    () =>
+      words.map((word) => ({
+        ...word,
+        text: word.text.split(""),
+      })),
+    [words],
+  );
   const renderWords = () => {
     return (
       <div>

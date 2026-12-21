@@ -173,31 +173,40 @@ export const filterCourseProgressSemesters = (
     query: string;
   },
 ): SemesterWithProgress[] => {
-  const normalizedQuery = normalizeProgressQuery(filters.query);
+  const normalizedQuery = filters.query
+    ? normalizeProgressQuery(filters.query)
+    : "";
+  const result: SemesterWithProgress[] = [];
 
-  return semesters
-    .filter(
-      (entry) =>
-        filters.semesterNumber === null ||
-        entry.semester.number === filters.semesterNumber,
-    )
-    .map((entry) => {
-      const filteredSubjects = entry.subjects.filter((item) => {
-        if (filters.status !== "all" && item.status !== filters.status) {
-          return false;
-        }
-        if (!normalizedQuery) {
-          return true;
-        }
-        return normalizeProgressQuery(item.subject.name).includes(
-          normalizedQuery,
-        );
-      });
+  for (const entry of semesters) {
+    if (
+      filters.semesterNumber !== null &&
+      entry.semester.number !== filters.semesterNumber
+    ) {
+      continue;
+    }
 
-      return {
+    const filteredSubjects: SubjectWithProgress[] = [];
+    for (const item of entry.subjects) {
+      if (filters.status !== "all" && item.status !== filters.status) {
+        continue;
+      }
+      if (
+        normalizedQuery &&
+        !normalizeProgressQuery(item.subject.name).includes(normalizedQuery)
+      ) {
+        continue;
+      }
+      filteredSubjects.push(item);
+    }
+
+    if (filteredSubjects.length > 0) {
+      result.push({
         ...entry,
         subjects: filteredSubjects,
-      };
-    })
-    .filter((entry) => entry.subjects.length > 0);
+      });
+    }
+  }
+
+  return result;
 };

@@ -48,10 +48,6 @@
       "model": "UserLessonProgress",
       "namespace": "public"
     },
-    "user_subject_progress": {
-      "model": "UserSubjectProgress",
-      "namespace": "public"
-    },
     "verification": {
       "model": "Verification",
       "namespace": "public"
@@ -240,10 +236,34 @@
                   "kind": "scalar"
                 }
               },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPublished": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -259,6 +279,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -299,14 +329,26 @@
                 "alternativeName": {
                   "column": "alternativeName"
                 },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
                 "id": {
                   "column": "id"
+                },
+                "isPublished": {
+                  "column": "isPublished"
                 },
                 "name": {
                   "column": "name"
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 }
               },
               "namespaceId": "public",
@@ -689,6 +731,16 @@
                   "kind": "scalar"
                 }
               },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -707,6 +759,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isPublished": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
                   "kind": "scalar"
                 }
               },
@@ -736,6 +795,16 @@
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "url": {
@@ -821,27 +890,15 @@
                   "model": "SemesterSubject",
                   "namespace": "public"
                 }
-              },
-              "userProgresses": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "subjectId"
-                  ]
-                },
-                "to": {
-                  "model": "UserSubjectProgress",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
               "fields": {
                 "category": {
                   "column": "category"
+                },
+                "createdAt": {
+                  "column": "createdAt"
                 },
                 "description": {
                   "column": "description"
@@ -851,6 +908,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "isPublished": {
+                  "column": "isPublished"
                 },
                 "lessonsCount": {
                   "column": "lessonsCount"
@@ -863,6 +923,9 @@
                 },
                 "slug": {
                   "column": "slug"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
                 },
                 "url": {
                   "column": "url"
@@ -1133,21 +1196,6 @@
                   "model": "Session",
                   "namespace": "public"
                 }
-              },
-              "subjectProgresses": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
-                },
-                "to": {
-                  "model": "UserSubjectProgress",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -1253,103 +1301,6 @@
               },
               "namespaceId": "public",
               "table": "user_lesson_progress"
-            }
-          },
-          "UserSubjectProgress": {
-            "fields": {
-              "completedCount": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "lastLessonId": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "subjectId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "subject": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "subjectId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Subject",
-                  "namespace": "public"
-                }
-              },
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "completedCount": {
-                  "column": "completedCount"
-                },
-                "lastLessonId": {
-                  "column": "lastLessonId"
-                },
-                "subjectId": {
-                  "column": "subjectId"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "userId": {
-                  "column": "userId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "user_subject_progress"
             }
           },
           "Verification": {
@@ -1514,6 +1465,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -1562,11 +1517,47 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "providerId",
+                    "accountId"
+                  ]
+                }
+              ]
             },
             "course": {
+              "checks": [
+                {
+                  "expression": "length(btrim(\"name\")) > 0",
+                  "name": "course_name_non_empty_8e77c20d",
+                  "prefix": "course_name_non_empty"
+                },
+                {
+                  "expression": "\"slug\" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'",
+                  "name": "course_slug_format_e1ea31ee",
+                  "prefix": "course_slug_format"
+                }
+              ],
               "columns": {
                 "alternativeName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "description": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
@@ -1574,6 +1565,15 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isPublished": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "name": {
@@ -1585,6 +1585,18 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "foreignKeys": [],
@@ -1603,6 +1615,28 @@
               ]
             },
             "lesson": {
+              "checks": [
+                {
+                  "expression": "\"durationSeconds\" IS NULL OR \"durationSeconds\" >= 0",
+                  "name": "lesson_duration_non_negative_ec5e8c5e",
+                  "prefix": "lesson_duration_non_negative"
+                },
+                {
+                  "expression": "length(btrim(\"embedUrl\")) > 0",
+                  "name": "lesson_embed_url_non_empty_cdee9eba",
+                  "prefix": "lesson_embed_url_non_empty"
+                },
+                {
+                  "expression": "length(btrim(\"name\")) > 0",
+                  "name": "lesson_name_non_empty_8e77c20d",
+                  "prefix": "lesson_name_non_empty"
+                },
+                {
+                  "expression": "\"number\" > 0",
+                  "name": "lesson_number_positive_64bfaa3d",
+                  "prefix": "lesson_number_positive"
+                }
+              ],
               "columns": {
                 "durationSeconds": {
                   "codecId": "pg/int4@1",
@@ -1682,6 +1716,13 @@
               ]
             },
             "semester": {
+              "checks": [
+                {
+                  "expression": "\"number\" > 0",
+                  "name": "semester_number_positive_64bfaa3d",
+                  "prefix": "semester_number_positive"
+                }
+              ],
               "columns": {
                 "courseId": {
                   "codecId": "pg/text@1",
@@ -1746,6 +1787,13 @@
               ]
             },
             "semester_subject": {
+              "checks": [
+                {
+                  "expression": "\"number\" > 0",
+                  "name": "semester_subject_number_positive_64bfaa3d",
+                  "prefix": "semester_subject_number_positive"
+                }
+              ],
               "columns": {
                 "number": {
                   "codecId": "pg/int4@1",
@@ -1878,6 +1926,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -1919,6 +1971,14 @@
               "indexes": [
                 {
                   "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "session_expiresAt_idx_6b6b8c10",
+                  "prefix": "session_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "userId"
                   ],
                   "name": "session_userId_idx_a489d58a",
@@ -1940,11 +2000,55 @@
               ]
             },
             "subject": {
+              "checks": [
+                {
+                  "expression": "\"category\" IS NULL OR length(btrim(\"category\")) > 0",
+                  "name": "subject_category_non_empty_b13ed025",
+                  "prefix": "subject_category_non_empty"
+                },
+                {
+                  "expression": "\"lessonsCount\" >= 0",
+                  "name": "subject_lessons_count_non_negative_395befaf",
+                  "prefix": "subject_lessons_count_non_negative"
+                },
+                {
+                  "expression": "\"lessonsDurationSeconds\" >= 0",
+                  "name": "subject_lessons_duration_non_negative_8e545764",
+                  "prefix": "subject_lessons_duration_non_negative"
+                },
+                {
+                  "expression": "length(btrim(\"name\")) > 0",
+                  "name": "subject_name_non_empty_8e77c20d",
+                  "prefix": "subject_name_non_empty"
+                },
+                {
+                  "expression": "\"slug\" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'",
+                  "name": "subject_slug_format_e1ea31ee",
+                  "prefix": "subject_slug_format"
+                },
+                {
+                  "expression": "length(btrim(\"url\")) > 0",
+                  "name": "subject_url_non_empty_bab6b30c",
+                  "prefix": "subject_url_non_empty"
+                }
+              ],
               "columns": {
                 "category": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "description": {
                   "codecId": "pg/text@1",
@@ -1959,6 +2063,15 @@
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "isPublished": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "lessonsCount": {
@@ -1989,6 +2102,18 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "url": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1996,7 +2121,16 @@
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "category"
+                  ],
+                  "name": "subject_category_idx_f2600f8e",
+                  "prefix": "subject_category_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2011,6 +2145,18 @@
               ]
             },
             "subject_book": {
+              "checks": [
+                {
+                  "expression": "length(btrim(\"name\")) > 0",
+                  "name": "subject_book_name_non_empty_8e77c20d",
+                  "prefix": "subject_book_name_non_empty"
+                },
+                {
+                  "expression": "length(btrim(\"url\")) > 0",
+                  "name": "subject_book_url_non_empty_bab6b30c",
+                  "prefix": "subject_book_url_non_empty"
+                }
+              ],
               "columns": {
                 "id": {
                   "codecId": "pg/text@1",
@@ -2070,9 +2216,23 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "subjectId",
+                    "url"
+                  ]
+                }
+              ]
             },
             "subject_prerequisite": {
+              "checks": [
+                {
+                  "expression": "\"dependentId\" <> \"prerequisiteId\"",
+                  "name": "subject_prerequisite_no_self_reference_cdbffc54",
+                  "prefix": "subject_prerequisite_no_self_reference"
+                }
+              ],
               "columns": {
                 "courseId": {
                   "codecId": "pg/text@1",
@@ -2233,6 +2393,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -2332,6 +2496,15 @@
                 },
                 {
                   "columns": [
+                    "userId",
+                    "completedAt"
+                  ],
+                  "name": "user_lesson_progress_userId_completedAt_idx_97946ef5",
+                  "prefix": "user_lesson_progress_userId_completedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "userId"
                   ],
                   "name": "user_lesson_progress_userId_idx_a489d58a",
@@ -2343,122 +2516,6 @@
                 "columns": [
                   "userId",
                   "lessonId"
-                ]
-              },
-              "uniques": []
-            },
-            "user_subject_progress": {
-              "columns": {
-                "completedCount": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "default": {
-                    "kind": "literal",
-                    "value": 0
-                  },
-                  "nullable": false
-                },
-                "lastLessonId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
-                },
-                "subjectId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "userId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "user_subject_progress_subjectId_idx_84df2a1d"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "subjectId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user_subject_progress"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "subject"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "user_subject_progress_userId_idx_a489d58a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user_subject_progress"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "user"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "subjectId"
-                  ],
-                  "name": "user_subject_progress_subjectId_idx_84df2a1d",
-                  "prefix": "user_subject_progress_subjectId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "userId"
-                  ],
-                  "name": "user_subject_progress_userId_idx_a489d58a",
-                  "prefix": "user_subject_progress_userId_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "userId",
-                    "updatedAt"
-                  ],
-                  "name": "user_subject_progress_userId_updatedAt_idx_42f5280d",
-                  "prefix": "user_subject_progress_userId_updatedAt_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "userId",
-                  "subjectId"
                 ]
               },
               "uniques": []
@@ -2498,6 +2555,10 @@
                 "updatedAt": {
                   "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
                   "nullable": false,
                   "typeParams": {
                     "precision": 3
@@ -2511,6 +2572,14 @@
               },
               "foreignKeys": [],
               "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "verification_expiresAt_idx_6b6b8c10",
+                  "prefix": "verification_expiresAt_idx",
+                  "unique": false
+                },
                 {
                   "columns": [
                     "identifier"
@@ -2533,10 +2602,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "83fc214044f987623c90d6e8a4272a0681ab869ab14a3455ed697c439e63aa4e"
+    "storageHash": "2216aba12b3257003d85ee26f2b1deda4ffa48afed879701ea93d311479ec96a"
   },
   "execution": {
-    "executionHash": "1b30be429e1f16f1964b3244807b1fd1a100ec8f915a4c29f6bc419631d907bc",
+    "executionHash": "60a660e25b1b89410f27321771e1b53eb6e407d9df60fc7f3320c67c09c2f598",
     "mutations": {
       "defaults": [
         {
@@ -2568,6 +2637,27 @@
           "ref": {
             "entry": "course",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "course",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },
@@ -2627,6 +2717,27 @@
         },
         {
           "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "subject",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
             "id": "cuid2",
             "kind": "generator"
           },
@@ -2653,27 +2764,6 @@
           },
           "ref": {
             "entry": "user",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "user_subject_progress",
             "field": "updatedAt",
             "namespace": "public"
           }

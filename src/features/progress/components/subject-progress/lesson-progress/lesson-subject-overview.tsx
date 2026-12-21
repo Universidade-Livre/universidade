@@ -11,7 +11,7 @@ export const LessonSubjectOverview = ({
 }: LessonSubjectOverviewProps) => {
   return (
     <div className="space-y-4">
-      {subject.tracks.length > 0 ? (
+      {subject.tracks.length > 0 && (
         <div className="rounded-xl border border-zinc-800 bg-card p-4">
           <h4 className="text-xs font-semibold text-zinc-300">
             Trilhas que recomendam este curso
@@ -21,6 +21,7 @@ export const LessonSubjectOverview = ({
               <Link
                 key={`${track.course.slug}-${track.semester.id}`}
                 href={routes.myCourse(track.course.slug, track.semester.number)}
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
               >
                 <span>{track.course.alternativeName || track.course.name}</span>
@@ -31,7 +32,7 @@ export const LessonSubjectOverview = ({
             ))}
           </div>
         </div>
-      ) : null}
+      )}
 
       <div className="rounded-xl border border-zinc-800 bg-card p-4">
         <h4 className="text-xs font-semibold text-zinc-300">
@@ -53,6 +54,7 @@ export const LessonSubjectOverview = ({
                 <Link
                   key={prereq.id}
                   href={routes.subject(prereq.slug)}
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-blue-400/50 hover:text-white"
                 >
                   <span>{prereq.name}</span>

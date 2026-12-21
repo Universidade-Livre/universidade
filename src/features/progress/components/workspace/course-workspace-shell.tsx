@@ -47,14 +47,15 @@ const WorkspaceFrame = ({
               : "w-11 border-r border-zinc-800 bg-sidebar",
         )}
       >
-        {showDesktopSidebar ? (
+        {showDesktopSidebar && (
           <div className="h-full w-72 xl:w-76">
             <CourseWorkspaceSidebar
               course={course}
               onCollapseDesktop={toggleSidebar}
             />
           </div>
-        ) : !isFocusMode ? (
+        )}
+        {!showDesktopSidebar && !isFocusMode && (
           <div className="flex h-full w-11 flex-col items-center py-3">
             <button
               type="button"
@@ -66,7 +67,7 @@ const WorkspaceFrame = ({
               <PanelLeftOpen className="h-4 w-4" />
             </button>
           </div>
-        ) : null}
+        )}
       </aside>
 
       <Dialog open={isMobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>

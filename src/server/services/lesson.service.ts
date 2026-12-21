@@ -1,39 +1,12 @@
 import "server-only";
 
 import { toLessonFromModel } from "@/server/mappers/lesson.mapper";
-import { LessonModel } from "@/server/models/lesson.model";
-import {
-  getLessonModelsBySubjectId,
-  getLessonSubjectIdById,
-} from "@/server/repositories/lesson.repository";
-import { createCachedQuery } from "@/server/services/cache";
-import { getSubjectById } from "@/server/services/subject.service";
+import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
+import { getLessonStudyBundleByLessonIdModel } from "@/server/repositories/lesson.repository";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
-import { cache } from "react";
-
-const getSubjectIdByLessonId = createCachedQuery(
-  async (lessonId: string): Promise<string | null> => {
-    return await getLessonSubjectIdById(lessonId);
-  },
-  ["service:lesson:get-subject-id-by-id"],
-  {
-    revalidate: false,
-    tags: ["lesson"],
-  },
-);
-
-export const getLessonsBySubjectId = createCachedQuery(
-  async (subjectId: string): Promise<Lesson[]> => {
-    const lessons: LessonModel[] = await getLessonModelsBySubjectId(subjectId);
-    return lessons.map(toLessonFromModel);
-  },
-  ["service:lesson:get-by-subject-id"],
-  {
-    revalidate: false,
-    tags: ["lesson"],
-  },
-);
+import { cacheLife, cacheTag } from "next/cache";
 
 export interface LessonStudyContext {
   subject: Subject;
@@ -41,27 +14,31 @@ export interface LessonStudyContext {
   currentLesson: Lesson;
 }
 
-export const getLessonStudyContextById = cache(
-  async (lessonId: string): Promise<LessonStudyContext | null> => {
-    const subjectId = await getSubjectIdByLessonId(lessonId);
-    if (!subjectId) {
-      return null;
-    }
+export async function getLessonStudyContextById(
+  lessonId: string,
+): Promise<LessonStudyContext | null> {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.lessonById(lessonId),
+  );
 
-    const [subject, lessons] = await Promise.all([
-      getSubjectById(subjectId),
-      getLessonsBySubjectId(subjectId),
-    ]);
+  const bundle = await getLessonStudyBundleByLessonIdModel(lessonId);
+  if (!bundle || bundle.lessons.length === 0) {
+    return null;
+  }
 
-    if (!subject || lessons.length === 0) {
-      return null;
-    }
+  const lessons = bundle.lessons.map(toLessonFromModel);
+  const currentLesson = lessons.find((lesson) => lesson.id === lessonId);
+  if (!currentLesson) {
+    return null;
+  }
 
-    const currentLesson = lessons.find((lesson) => lesson.id === lessonId);
-    if (!currentLesson) {
-      return null;
-    }
-
-    return { subject, lessons, currentLesson };
-  },
-);
+  return {
+    subject: toSubjectFromModel(bundle.subject),
+    lessons,
+    currentLesson,
+  };
+}

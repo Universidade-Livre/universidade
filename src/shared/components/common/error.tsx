@@ -16,11 +16,11 @@ export const Error = ({ title, description, eyebrow }: ErrorProps) => {
       <Card className="relative w-full max-w-4xl overflow-hidden border-border/60 bg-card/70 shadow-2xl shadow-black/20 backdrop-blur">
         <CardContent className="grid items-center gap-7 p-7 sm:gap-8 sm:p-9 md:grid-cols-[1.05fr_0.95fr] md:gap-10 lg:p-10">
           <div className="order-last space-y-2.5 text-center md:order-first">
-            {eyebrow ? (
+            {eyebrow && (
               <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-zinc-500">
                 {eyebrow}
               </p>
-            ) : null}
+            )}
             <h1 className="text-3xl font-semibold leading-[1.03] tracking-[-0.015em] text-foreground sm:text-[2.75rem] lg:text-[3.25rem]">
               {title}
             </h1>
@@ -40,7 +40,7 @@ export const Error = ({ title, description, eyebrow }: ErrorProps) => {
             <Image
               src={errorIllustration}
               alt="Ilustração de erro"
-              priority
+              preload
               className="w-full max-w-xs sm:max-w-sm md:max-w-md h-auto object-contain drop-shadow-[0_30px_50px_rgba(0,0,0,0.35)]"
             />
           </div>

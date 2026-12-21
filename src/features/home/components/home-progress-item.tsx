@@ -88,6 +88,7 @@ export const HomeProgressItem = memo(({
                 ? routes.lesson(targetLessonId)
                 : routes.subject(subject.slug)
             }
+            prefetch={false}
           >
             Retomar
           </Link>

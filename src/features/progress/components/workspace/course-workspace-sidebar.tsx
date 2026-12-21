@@ -1,6 +1,5 @@
 "use client";
 
-import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-progress";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
 import { routes } from "@/shared/lib/routes";
@@ -32,9 +31,12 @@ export const CourseWorkspaceSidebar = ({
   onCollapseDesktop,
   onCloseMobile,
 }: CourseWorkspaceSidebarProps) => {
-  const { isAuthenticated, isSessionPending } = useUserLessonProgress();
-  const { getSubjectLessonProgress, getSubjectResumeLessonId } =
-    useUserSubjectLessonProgress();
+  const {
+    isAuthenticated,
+    isSessionPending,
+    getSubjectLessonProgress,
+    getSubjectResumeLessonId,
+  } = useUserSubjectLessonProgress();
 
   const orderedSemesters = useMemo(
     () =>
@@ -91,7 +93,7 @@ export const CourseWorkspaceSidebar = ({
             <span>Todos os cursos</span>
           </Link>
 
-          {onCollapseDesktop ? (
+          {onCollapseDesktop && (
             <button
               type="button"
               onClick={onCollapseDesktop}
@@ -101,9 +103,9 @@ export const CourseWorkspaceSidebar = ({
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
-          ) : null}
+          )}
 
-          {onCloseMobile ? (
+          {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
@@ -112,7 +114,7 @@ export const CourseWorkspaceSidebar = ({
             >
               <X className="h-4 w-4" />
             </button>
-          ) : null}
+          )}
         </div>
 
         <h2 className="truncate text-base font-semibold tracking-tight text-zinc-50">
@@ -154,6 +156,7 @@ export const CourseWorkspaceSidebar = ({
 
                   <Link
                     href={routes.myCourse(course.slug, semester.number)}
+                    prefetch={false}
                     onClick={onNavigate}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1 pr-1.5 text-left"
                   >
@@ -172,7 +175,7 @@ export const CourseWorkspaceSidebar = ({
                   </Link>
                 </div>
 
-                {isExpanded ? (
+                {isExpanded && (
                   <ul className="mt-1 space-y-0.5 pl-3">
                     {semester.subjects.map((subject) => {
                       const subjectProgress = getSubjectLessonProgress(
@@ -193,6 +196,7 @@ export const CourseWorkspaceSidebar = ({
                                 ? routes.lesson(targetLessonId)
                                 : routes.subject(subject.slug)
                             }
+                            prefetch={false}
                             onClick={onNavigate}
                             title={subject.name}
                             className="group flex items-start gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-zinc-300 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"
@@ -222,7 +226,7 @@ export const CourseWorkspaceSidebar = ({
                       );
                     })}
                   </ul>
-                ) : null}
+                )}
               </li>
             );
           })}
@@ -239,7 +243,7 @@ export const CourseWorkspaceSidebar = ({
           <span>Mapa de pré-requisitos</span>
         </Link>
 
-        {!isSessionPending && !isAuthenticated ? (
+        {!isSessionPending && !isAuthenticated && (
           <Link
             href={routes.login()}
             onClick={onNavigate}
@@ -248,7 +252,7 @@ export const CourseWorkspaceSidebar = ({
             <span className="truncate">Sincronizar progresso</span>
             <LogIn className="h-3.5 w-3.5 shrink-0 text-blue-400" />
           </Link>
-        ) : null}
+        )}
       </div>
     </div>
   );

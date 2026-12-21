@@ -3,16 +3,19 @@
 import {
   createContext,
   ReactNode,
+  use,
   useCallback,
-  useContext,
   useMemo,
   useState,
 } from "react";
 
-interface CourseWorkspaceContextValue {
+interface CourseWorkspaceState {
   isSidebarOpen: boolean;
   isMobileDrawerOpen: boolean;
   isFocusMode: boolean;
+}
+
+interface CourseWorkspaceActions {
   toggleSidebar: () => void;
   setSidebarOpen: (open: boolean) => void;
   setMobileDrawerOpen: (open: boolean) => void;
@@ -20,9 +23,16 @@ interface CourseWorkspaceContextValue {
   setFocusMode: (focus: boolean) => void;
 }
 
-const CourseWorkspaceContext = createContext<CourseWorkspaceContextValue | null>(
+interface CourseWorkspaceContextValue
+  extends CourseWorkspaceState,
+    CourseWorkspaceActions {}
+
+const CourseWorkspaceStateContext = createContext<CourseWorkspaceState | null>(
   null,
 );
+
+const CourseWorkspaceActionsContext =
+  createContext<CourseWorkspaceActions | null>(null);
 
 export const CourseWorkspaceProvider = ({
   children,
@@ -42,33 +52,57 @@ export const CourseWorkspaceProvider = ({
     setIsFocusMode((prev) => !prev);
   }, []);
 
-  const value = useMemo<CourseWorkspaceContextValue>(
+  const state = useMemo<CourseWorkspaceState>(
     () => ({
       isSidebarOpen,
       isMobileDrawerOpen,
       isFocusMode,
+    }),
+    [isSidebarOpen, isMobileDrawerOpen, isFocusMode],
+  );
+
+  const actions = useMemo<CourseWorkspaceActions>(
+    () => ({
       toggleSidebar,
       setSidebarOpen: setIsSidebarOpen,
       setMobileDrawerOpen: setIsMobileDrawerOpen,
       toggleFocusMode,
       setFocusMode: setIsFocusMode,
     }),
-    [isSidebarOpen, isMobileDrawerOpen, isFocusMode, toggleSidebar, toggleFocusMode],
+    [toggleSidebar, toggleFocusMode],
   );
 
   return (
-    <CourseWorkspaceContext.Provider value={value}>
-      {children}
-    </CourseWorkspaceContext.Provider>
+    <CourseWorkspaceActionsContext value={actions}>
+      <CourseWorkspaceStateContext value={state}>
+        {children}
+      </CourseWorkspaceStateContext>
+    </CourseWorkspaceActionsContext>
   );
 };
 
-export const useCourseWorkspace = (): CourseWorkspaceContextValue => {
-  const ctx = useContext(CourseWorkspaceContext);
+export const useCourseWorkspaceState = (): CourseWorkspaceState => {
+  const ctx = use(CourseWorkspaceStateContext);
   if (!ctx) {
     throw new Error(
-      "useCourseWorkspace deve ser usado dentro de CourseWorkspaceProvider.",
+      "useCourseWorkspaceState deve ser usado dentro de CourseWorkspaceProvider.",
     );
   }
   return ctx;
+};
+
+export const useCourseWorkspaceActions = (): CourseWorkspaceActions => {
+  const ctx = use(CourseWorkspaceActionsContext);
+  if (!ctx) {
+    throw new Error(
+      "useCourseWorkspaceActions deve ser usado dentro de CourseWorkspaceProvider.",
+    );
+  }
+  return ctx;
+};
+
+export const useCourseWorkspace = (): CourseWorkspaceContextValue => {
+  const state = useCourseWorkspaceState();
+  const actions = useCourseWorkspaceActions();
+  return useMemo(() => ({ ...state, ...actions }), [state, actions]);
 };

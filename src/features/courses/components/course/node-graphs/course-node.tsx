@@ -1,6 +1,7 @@
 import { getTheme } from "@/shared/components/common/courses/semester/semester-card";
 import { cn } from "@/shared/lib/utils";
 import { Handle, Position } from "@xyflow/react";
+import { memo } from "react";
 
 interface CourseNodeProps {
   data: {
@@ -12,7 +13,7 @@ interface CourseNodeProps {
   };
 }
 
-const CourseNode = ({ data }: CourseNodeProps) => {
+const CourseNode = memo(({ data }: CourseNodeProps) => {
   const theme = getTheme(data.semester);
   return (
     <div
@@ -59,6 +60,6 @@ const CourseNode = ({ data }: CourseNodeProps) => {
       />
     </div>
   );
-};
+});
 
 export default CourseNode;

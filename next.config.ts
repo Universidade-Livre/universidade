@@ -23,8 +23,29 @@ const nextConfig: NextConfig = {
   compress: true,
   output: "standalone",
   poweredByHeader: false,
+  cacheComponents: true,
+  partialPrefetching: true,
+  cacheLife: {
+    catalog: {
+      stale: 60 * 60, // 1h in client router
+      revalidate: 60 * 60 * 24, // 24h SWR on server
+      expire: 60 * 60 * 24 * 7, // 7d max expiration
+    },
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "radix-ui", "@tanstack/react-query"],
+  },
   async headers() {
     return [
+      {
+        source: "/favicon.ico",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
       {
         source: "/:path*",
         headers: [

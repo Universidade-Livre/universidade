@@ -55,6 +55,7 @@ export const SubjectProgressTile = memo(({
           ? routes.lesson(targetLessonId)
           : routes.subject(subject.slug)
       }
+      prefetch={false}
       className={cn(
         "group flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400",
         style.cardClass,
@@ -76,7 +77,7 @@ export const SubjectProgressTile = memo(({
             style.percentClass,
           )}
         >
-          {StatusIcon ? <StatusIcon className={cn("h-3.5 w-3.5", style.iconClass)} /> : null}
+          {StatusIcon && <StatusIcon className={cn("h-3.5 w-3.5", style.iconClass)} />}
           <span>{`${progress.percentage}%`}</span>
         </span>
       </div>
@@ -87,12 +88,12 @@ export const SubjectProgressTile = memo(({
         <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{`${progress.completed}/${progress.total} aulas`}</span>
-            {subject.lessonsDurationSeconds > 0 ? (
+            {subject.lessonsDurationSeconds > 0 && (
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3 w-3 text-zinc-500" />
                 <span>{formatDuration(subject.lessonsDurationSeconds)}</span>
               </span>
-            ) : null}
+            )}
           </div>
 
           <span className="inline-flex shrink-0 items-center gap-1 font-medium text-zinc-300 transition-colors group-hover:text-white">

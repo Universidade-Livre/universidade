@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
 import { getAllCourses } from "@/server/services/course.service";
-
-export const dynamic = "force-dynamic";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Grade Curricular | Universidade Brasileira Livre",
@@ -10,10 +10,19 @@ export const metadata: Metadata = {
     "Explore as trilhas de formação da Universidade Brasileira Livre por etapas, disciplinas, carga horária e pré-requisitos.",
 };
 
-export const CoursesPage = async () => {
+async function CoursesContent() {
+  await connection();
   const courses = await getAllCourses();
 
   return <CoursesOverview courses={courses} headingLevel="h2" />;
+}
+
+export const CoursesPage = () => {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CoursesContent />
+    </Suspense>
+  );
 };
 
 export default CoursesPage;

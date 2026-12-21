@@ -15,6 +15,7 @@ const resolveBetterAuthUrl = (): string => {
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1).default("postgresql://ubl:ubl@localhost:5433/ubl"),
+  DATABASE_URL_POOLED: z.string().min(1).optional(),
   BETTER_AUTH_URL: z.url().default("http://localhost:3000"),
   BETTER_AUTH_SECRET: z
     .string()
@@ -28,6 +29,7 @@ const envSchema = z.object({
 
 export const env = envSchema.parse({
   DATABASE_URL: process.env.DATABASE_URL || undefined,
+  DATABASE_URL_POOLED: process.env.DATABASE_URL_POOLED || undefined,
   BETTER_AUTH_URL: resolveBetterAuthUrl(),
   BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET || undefined,
   RATE_LIMIT_STORE: process.env.RATE_LIMIT_STORE || undefined,

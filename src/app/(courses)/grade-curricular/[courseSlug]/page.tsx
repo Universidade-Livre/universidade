@@ -7,8 +7,7 @@ import {
   courseParamsSchema,
 } from "@/shared/schemas/params.schema";
 import { notFound } from "next/navigation";
-
-export const dynamic = "force-dynamic";
+import { Suspense } from "react";
 
 export const generateMetadata = async ({
   params: rawParams,
@@ -35,11 +34,11 @@ export const generateMetadata = async ({
   };
 };
 
-export const CoursePage = async ({
+async function CourseContent({
   params: rawParams,
 }: {
   params: Promise<CourseParamsInput>;
-}) => {
+}) {
   const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -57,6 +56,18 @@ export const CoursePage = async ({
       headingLevel="h2"
       singleCourseMode
     />
+  );
+}
+
+export const CoursePage = ({
+  params,
+}: {
+  params: Promise<CourseParamsInput>;
+}) => {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CourseContent params={params} />
+    </Suspense>
   );
 };
 

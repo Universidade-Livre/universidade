@@ -3,6 +3,7 @@ import "server-only";
 import {
   getSubjectsGroupedByUserId,
   getUserProgressByUserId,
+  getUserProgressSnapshotByUserId,
   syncLessonProgressByUserId,
   toggleLessonProgressByUserIdAndLessonId as toggleUserLessonProgressByUserIdAndLessonId,
 } from "@/server/services/user-progress.service";
@@ -16,6 +17,9 @@ import {
 import { TRPCError } from "@trpc/server";
 
 export const userLessonProgressRouter = createTRPCRouter({
+  getSnapshot: protectedProcedure.query(async ({ ctx }) => {
+    return getUserProgressSnapshotByUserId(ctx.session.user.id);
+  }),
   get: protectedProcedure.query(async ({ ctx }) => {
     return getUserProgressByUserId(ctx.session.user.id);
   }),
@@ -32,17 +36,25 @@ export const userLessonProgressRouter = createTRPCRouter({
         ctx: { session: { user: { id: string } } };
         input: ToggleLessonProgressInput;
       }) => {
-        const updated = await toggleUserLessonProgressByUserIdAndLessonId(
+        const result = await toggleUserLessonProgressByUserIdAndLessonId(
           ctx.session.user.id,
           input.lessonId,
         );
 
-        if (!updated) {
+        if (!result) {
           throw new TRPCError({
             code: "NOT_FOUND",
             message: "Aula não encontrada.",
           });
         }
+
+        return {
+          lessonId: result.lessonId,
+          subjectId: result.subjectId,
+          completed: result.completed,
+          completedCount: result.completedCount,
+          lastLessonId: result.lastLessonId,
+        };
       },
     ),
   syncLessons: protectedProcedure
@@ -55,11 +67,12 @@ export const userLessonProgressRouter = createTRPCRouter({
         ctx: { session: { user: { id: string } } };
         input: SyncLessonsInput;
       }) => {
-      const syncedCount = await syncLessonProgressByUserId(
-        ctx.session.user.id,
-        input.lessonIds,
-      );
+        const syncedCount = await syncLessonProgressByUserId(
+          ctx.session.user.id,
+          input.lessonIds,
+        );
 
-      return { syncedCount };
-    }),
+        return { syncedCount };
+      },
+    ),
 });

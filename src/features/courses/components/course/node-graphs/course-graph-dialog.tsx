@@ -59,7 +59,7 @@ const CourseGraphDialog = ({ course }: CourseGraphDialogProps) => {
           </DialogClose>
         </div>
         <div className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden">
-          {isOpen ? <CourseGraph course={course} /> : null}
+          {isOpen && <CourseGraph key={course.id} course={course} />}
         </div>
       </DialogContent>
     </Dialog>

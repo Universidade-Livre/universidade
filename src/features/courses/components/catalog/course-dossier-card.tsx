@@ -160,6 +160,7 @@ const StageSection = memo(({
                     ? routes.lesson(subject.firstLessonId)
                     : routes.subject(subject.slug)
                 }
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
               >
                 <Play className="h-3 w-3" />
@@ -169,6 +170,7 @@ const StageSection = memo(({
               {!singleCourseMode && (
                 <Link
                   href={routes.curriculum(courseSlug)}
+                  prefetch={false}
                   className="text-xs text-zinc-400 transition-colors hover:text-zinc-200"
                 >
                   Ver na grade
@@ -290,14 +292,14 @@ export const CourseDossierCard = memo(({
                   variant="outline"
                   className="h-10 border-zinc-700 bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800"
                 >
-                  <Link href={routes.curriculum(course.slug)} className="flex items-center gap-2">
+                  <Link href={routes.curriculum(course.slug)} prefetch={false} className="flex items-center gap-2">
                     <GitBranch className="h-4 w-4" />
                     <span>Explorar grade</span>
                   </Link>
                 </Button>
               )}
               <Button asChild className={cn("h-10 font-medium", theme.buttonPrimary)}>
-                <Link href={routes.myCourse(course.slug)} className="flex items-center gap-2">
+                <Link href={routes.myCourse(course.slug)} prefetch={false} className="flex items-center gap-2">
                   <Play className="h-4 w-4" />
                   <span>Começar estudos</span>
                 </Link>
@@ -320,7 +322,7 @@ export const CourseDossierCard = memo(({
               {semesterSummaries.length > 1 && (
                 <button
                   type="button"
-                  onClick={() => setShowAllStages((prev) => !prev)}
+                  onClick={handleToggleShowAll}
                   className={cn(
                     "cursor-pointer text-xs font-medium hover:underline",
                     theme.accentText,

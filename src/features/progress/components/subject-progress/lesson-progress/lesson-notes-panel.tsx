@@ -2,7 +2,7 @@
 
 import { Button } from "@/shared/components/ui/button";
 import { Check, Copy, NotebookPen, Trash2 } from "lucide-react";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 interface LessonNotesPanelProps {
   lessonId: string;
@@ -19,6 +19,15 @@ export const LessonNotesPanel = ({
 }: LessonNotesPanelProps) => {
   const [copied, setCopied] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const copyTimeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const storageKey = getNotesStorageKey(lessonId);
 
@@ -72,7 +81,13 @@ export const LessonNotesPanel = ({
     try {
       await navigator.clipboard.writeText(notes);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
+      if (copyTimeoutRef.current !== null) {
+        window.clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimeoutRef.current = null;
+      }, 1800);
     } catch {
       // Ignore clipboard permission errors
     }
@@ -102,7 +117,7 @@ export const LessonNotesPanel = ({
             Salvo localmente neste navegador
           </span>
 
-          {notes.trim().length > 0 ? (
+          {notes.trim().length > 0 && (
             <>
               <Button
                 type="button"
@@ -134,7 +149,7 @@ export const LessonNotesPanel = ({
                 <span>{confirmClear ? "Confirmar limpeza" : "Limpar"}</span>
               </Button>
             </>
-          ) : null}
+          )}
         </div>
       </div>
 

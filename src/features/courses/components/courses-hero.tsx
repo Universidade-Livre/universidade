@@ -8,7 +8,7 @@ export const CoursesHero = () => {
         <Image
           src={bannerStudyImg}
           alt="Estudantes estudando em sala de aula"
-          priority
+          preload
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-black/50" />

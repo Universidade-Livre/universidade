@@ -11,7 +11,7 @@ const MAX_LESSON_IDS: number = 50;
 export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
   const trpc = useTRPC();
   const uniqueLessonIds = useMemo<string[]>(
-    () => Array.from(new Set(lessonIds)),
+    () => Array.from(new Set(lessonIds)).sort(),
     [lessonIds],
   );
 
@@ -30,50 +30,68 @@ export const useSubjectsGroupedByLessonIds = (lessonIds: string[]) => {
     );
   }, [uniqueLessonIds]);
 
-  const subjectQueries = useQueries({
+  return useQueries({
     queries: uniqueLessonIdChunks.map((uniqueLessonIdChunk) =>
-      trpc.subject.getGroupedByLessonIds.queryOptions({
-        lessonIds: uniqueLessonIdChunk,
-      }),
+      trpc.subject.getGroupedByLessonIds.queryOptions(
+        { lessonIds: uniqueLessonIdChunk },
+        {
+          staleTime: Infinity,
+          gcTime: 60 * 60 * 1000,
+        },
+      ),
     ),
-  });
+    combine: (subjectQueries) => {
+      const result = new Map<
+        string,
+        { lessonIds: Set<string>; subject: Subject; lastLessonId: string | null }
+      >();
 
-  const subjectEntries = useMemo<UserSubjectProgressEntry[]>(() => {
-    const result = new Map<
-      string,
-      { lessonIds: Set<string>; subject: Subject; lastLessonId: string | null }
-    >();
+      let isLoading = false;
+      let isError = false;
 
-    for (const subjectQuery of subjectQueries) {
-      for (const entry of subjectQuery.data ?? []) {
-        const existing = result.get(entry.subject.id);
-        if (existing) {
-          entry.lessonIds.forEach((id) => existing.lessonIds.add(id));
-          if (entry.lastLessonId) {
-            existing.lastLessonId = entry.lastLessonId;
+      for (const subjectQuery of subjectQueries) {
+        if (subjectQuery.isLoading) {
+          isLoading = true;
+        }
+        if (subjectQuery.isError) {
+          isError = true;
+        }
+
+        for (const entry of subjectQuery.data ?? []) {
+          const existing = result.get(entry.subject.id);
+          if (existing) {
+            for (const id of entry.lessonIds) {
+              existing.lessonIds.add(id);
+            }
+            if (entry.lastLessonId) {
+              existing.lastLessonId = entry.lastLessonId;
+            }
+          } else {
+            result.set(entry.subject.id, {
+              lessonIds: new Set(entry.lessonIds),
+              subject: entry.subject,
+              lastLessonId: entry.lastLessonId,
+            });
           }
-        } else {
-          result.set(entry.subject.id, {
-            lessonIds: new Set(entry.lessonIds),
-            subject: entry.subject,
-            lastLessonId: entry.lastLessonId,
-          });
         }
       }
-    }
 
-    return Array.from(result.values(), ({ lessonIds: ids, subject, lastLessonId }) => ({
-      lessonIds: [...ids],
-      subject,
-      lastLessonId,
-    }));
-  }, [subjectQueries]);
+      const subjectEntries: UserSubjectProgressEntry[] = Array.from(
+        result.values(),
+        ({ lessonIds: ids, subject, lastLessonId }) => ({
+          lessonIds: [...ids],
+          subject,
+          lastLessonId,
+        }),
+      );
 
-  return {
-    subjectEntries,
-    isLoading: subjectQueries.some((query) => query.isLoading),
-    isError: subjectQueries.some((query) => query.isError),
-  };
+      return {
+        subjectEntries,
+        isLoading,
+        isError,
+      };
+    },
+  });
 };
 
 export default useSubjectsGroupedByLessonIds;

@@ -8,8 +8,7 @@ import {
 } from "@/shared/schemas/params.schema";
 import { Course } from "@/shared/types/course/course.interface";
 import { notFound } from "next/navigation";
-
-export const dynamic = "force-dynamic";
+import { Suspense } from "react";
 
 export const generateMetadata = async ({
   params: rawParams,
@@ -36,13 +35,11 @@ export const generateMetadata = async ({
   };
 };
 
-export const CourseProgressPage = async ({
+async function CourseProgressContent({
   params: rawParams,
-  searchParams: rawSearchParams,
 }: {
   params: Promise<CourseParamsInput>;
-  searchParams?: Promise<{ etapa?: string }>;
-}) => {
+}) {
   const params = courseParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     notFound();
@@ -54,22 +51,22 @@ export const CourseProgressPage = async ({
     notFound();
   }
 
-  const resolvedSearchParams = rawSearchParams ? await rawSearchParams : {};
-  const parsedStage = Number(resolvedSearchParams.etapa);
-  const initialSemesterNumber =
-    Number.isInteger(parsedStage) &&
-    course.semesters.some((semester) => semester.number === parsedStage)
-      ? parsedStage
-      : null;
-
   return (
     <div className="min-h-0 w-full flex-1 lg:overflow-y-auto">
-      <CourseProgressDashboard
-        key={initialSemesterNumber ?? "all"}
-        course={course}
-        initialSemesterNumber={initialSemesterNumber}
-      />
+      <CourseProgressDashboard course={course} />
     </div>
+  );
+}
+
+export const CourseProgressPage = ({
+  params,
+}: {
+  params: Promise<CourseParamsInput>;
+}) => {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <CourseProgressContent params={params} />
+    </Suspense>
   );
 };
 

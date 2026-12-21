@@ -1,73 +1,91 @@
 import "server-only";
 
 import { db } from "@/server/db/client";
-import { SubjectModel, SubjectTrackModel } from "@/server/models/subject.model";
+import type {
+  SubjectModel,
+  SubjectScalars,
+  SubjectTrackModel,
+} from "@/server/models/subject.model";
+import { parseJsonArrayColumn } from "@/server/repositories/json-column";
+import { z } from "zod";
 
-type RawSemesterTrackRow = {
-  number: number;
-  semester: {
-    id: string;
-    number: number;
-    course: {
-      slug: string;
-      name: string;
-      alternativeName: string | null;
-    } | null;
-  } | null;
-};
+const subjectBookJsonSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  url: z.string(),
+});
 
-type RawSubjectDetailRow = {
-  id: string;
-  slug: string;
-  name: string;
-  description: string | null;
-  category: string | null;
-  lessonsCount: number;
-  lessonsDurationSeconds: number;
-  firstLessonId: string | null;
-  books: Array<{ id: string; name: string; url: string }>;
-  dependents: Array<{
-    prerequisite: { id: string; slug: string; name: string } | null;
-  }>;
-  semesters: RawSemesterTrackRow[];
-};
+const subjectPrerequisiteJsonSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  name: z.string(),
+});
 
-type RawSubjectProgressRow = {
-  id: string;
-  slug: string;
-  name: string;
-  description: string | null;
-  category: string | null;
-  lessonsCount: number;
-  lessonsDurationSeconds: number;
-  firstLessonId: string | null;
-  semesters: RawSemesterTrackRow[];
-};
+const subjectTrackJsonSchema = z.object({
+  number: z.number().int(),
+  semester: z.object({
+    id: z.string(),
+    number: z.number().int(),
+    course: z.object({
+      slug: z.string(),
+      name: z.string(),
+      alternativeName: z.string().nullable(),
+    }),
+  }),
+});
 
-const normalizeTracks = (
-  semesters: ReadonlyArray<RawSemesterTrackRow>,
-): SubjectTrackModel[] =>
-  semesters.flatMap((entry): SubjectTrackModel[] => {
-    if (!entry.semester?.course) {
-      return [];
-    }
+type SubjectBaseRow = Pick<
+  SubjectScalars,
+  | "id"
+  | "slug"
+  | "name"
+  | "description"
+  | "category"
+  | "lessonsCount"
+  | "lessonsDurationSeconds"
+  | "firstLessonId"
+>;
 
-    return [
-      {
-        number: entry.number,
-        semester: {
-          id: entry.semester.id,
-          number: entry.semester.number,
-          course: entry.semester.course,
-        },
-      },
-    ];
-  });
+export interface RawSubjectDetailFlatRow extends SubjectBaseRow {
+  books: unknown;
+  prerequisites: unknown;
+  tracks: unknown;
+}
 
-const normalizeSubjectDetailRow = (
-  subject: RawSubjectDetailRow,
+export interface RawCatalogSubjectFlatRow extends SubjectBaseRow {
+  tracks: unknown;
+}
+
+const SUBJECT_CATALOG_ROW_CODECS = {
+  id: "pg/text@1",
+  slug: "pg/text@1",
+  name: "pg/text@1",
+  description: { codecId: "pg/text@1", nullable: true },
+  category: { codecId: "pg/text@1", nullable: true },
+  lessonsCount: "pg/int4@1",
+  lessonsDurationSeconds: "pg/int4@1",
+  firstLessonId: { codecId: "pg/text@1", nullable: true },
+  tracks: "pg/json@1",
+} as const;
+
+export const normalizeSubjectDetailRow = (
+  subject: RawSubjectDetailFlatRow,
 ): SubjectModel => {
-  const tracks = normalizeTracks(subject.semesters);
+  const tracks: SubjectTrackModel[] = parseJsonArrayColumn(
+    subject.tracks,
+    subjectTrackJsonSchema,
+    "subject.tracks",
+  );
+  const books = parseJsonArrayColumn(
+    subject.books,
+    subjectBookJsonSchema,
+    "subject.books",
+  );
+  const prerequisites = parseJsonArrayColumn(
+    subject.prerequisites,
+    subjectPrerequisiteJsonSchema,
+    "subject.prerequisites",
+  );
 
   return {
     id: subject.id,
@@ -79,27 +97,25 @@ const normalizeSubjectDetailRow = (
     lessonsCount: subject.lessonsCount,
     lessonsDurationSeconds: subject.lessonsDurationSeconds,
     firstLessonId: subject.firstLessonId,
-    books: subject.books,
+    books,
     tracks,
-    prerequisites: subject.dependents.flatMap((dep) =>
-      dep.prerequisite
-        ? [
-            {
-              id: dep.prerequisite.id,
-              slug: dep.prerequisite.slug,
-              name: dep.prerequisite.name,
-              number: 0,
-            },
-          ]
-        : [],
-    ),
+    prerequisites: prerequisites.map((prereq) => ({
+      id: prereq.id,
+      slug: prereq.slug,
+      name: prereq.name,
+      number: 0,
+    })),
   };
 };
 
-const normalizeSubjectProgressRow = (
-  subject: RawSubjectProgressRow,
+export const normalizeCatalogSubjectRow = (
+  subject: RawCatalogSubjectFlatRow,
 ): SubjectModel => {
-  const tracks = normalizeTracks(subject.semesters);
+  const tracks: SubjectTrackModel[] = parseJsonArrayColumn(
+    subject.tracks,
+    subjectTrackJsonSchema,
+    "subject.tracks",
+  );
 
   return {
     id: subject.id,
@@ -117,193 +133,109 @@ const normalizeSubjectProgressRow = (
   };
 };
 
-const subjectDetailQuery = () =>
-  db.orm.public.Subject.select(
-    "id",
-    "slug",
-    "name",
-    "description",
-    "category",
-    "lessonsCount",
-    "lessonsDurationSeconds",
-    "firstLessonId",
-  )
-    .include("books", (book) => book.select("id", "name", "url"))
-    .include("dependents", (dep) =>
-      dep.include("prerequisite", (prereq) =>
-        prereq.select("id", "slug", "name"),
-      ),
+// Single non-correlated CTE query for the full subject catalog (both tracked and standalone courses).
+const buildAllCatalogSubjectsPlan = () =>
+  db.raw.sql`
+    WITH subject_tracks AS (
+      SELECT
+        ss."subjectId",
+        json_agg(
+          json_build_object(
+            'number', ss."number",
+            'semester', json_build_object(
+              'id', sem."id",
+              'number', sem."number",
+              'course', json_build_object(
+                'slug', c."slug",
+                'name', c."name",
+                'alternativeName', c."alternativeName"
+              )
+            )
+          )
+          ORDER BY c."name" ASC, sem."number" ASC, ss."number" ASC
+        ) AS "tracks"
+      FROM "public"."semester_subject" ss
+      INNER JOIN "public"."semester" sem ON sem."id" = ss."semesterId"
+      INNER JOIN "public"."course" c
+        ON c."id" = sem."courseId" AND c."isPublished" = true
+      GROUP BY ss."subjectId"
     )
-    .include("semesters", (semesterSubject) =>
-      semesterSubject
-        .select("number")
-        .include("semester", (semester) =>
-          semester
-            .select("id", "number")
-            .include("course", (course) =>
-              course.select("slug", "name", "alternativeName"),
-            ),
-        ),
-    );
+    SELECT
+      s."id",
+      s."slug",
+      s."name",
+      s."description",
+      s."category",
+      s."lessonsCount",
+      s."lessonsDurationSeconds",
+      s."firstLessonId",
+      COALESCE(st."tracks", '[]'::json) AS "tracks"
+    FROM "public"."subject" s
+    LEFT JOIN subject_tracks st ON st."subjectId" = s."id"
+    WHERE s."isPublished" = true
+    ORDER BY s."name" ASC
+    LIMIT 1000
+  `
+    .returnsRow(SUBJECT_CATALOG_ROW_CODECS)
+    .build();
 
-export async function getSubjectModelBySlugOrId(
-  slugOrId: string,
-): Promise<SubjectModel | null> {
-  const bySlug = await subjectDetailQuery().where({ slug: slugOrId }).first();
-  if (bySlug) {
-    return normalizeSubjectDetailRow(bySlug);
-  }
-
-  const byId = await subjectDetailQuery().where({ id: slugOrId }).first();
-  return byId ? normalizeSubjectDetailRow(byId) : null;
+export async function getAllCatalogSubjectModels(): Promise<SubjectModel[]> {
+  const rows = await db.query(buildAllCatalogSubjectsPlan());
+  return rows.map(normalizeCatalogSubjectRow);
 }
 
 export async function getSubjectFirstLessonIdModel(
   slugOrId: string,
 ): Promise<string | null> {
-  const subject =
-    (await db.orm.public.Subject.where({ slug: slugOrId })
-      .select("id", "firstLessonId")
-      .first()) ??
-    (await db.orm.public.Subject.where({ id: slugOrId })
-      .select("id", "firstLessonId")
-      .first());
+  const plan = db.raw.sql`
+    SELECT COALESCE(
+      s."firstLessonId",
+      (
+        SELECT l."id"
+        FROM "public"."lesson" l
+        WHERE l."subjectId" = s."id"
+        ORDER BY l."number" ASC
+        LIMIT 1
+      )
+    ) AS "firstLessonId"
+    FROM "public"."subject" s
+    WHERE s."isPublished" = true
+      AND (s."slug" = ${slugOrId} OR s."id" = ${slugOrId})
+    ORDER BY (s."slug" = ${slugOrId}) DESC
+    LIMIT 1
+  `
+    .returnsRow({
+      firstLessonId: { codecId: "pg/text@1", nullable: true },
+    })
+    .build();
 
-  if (!subject) {
-    return null;
-  }
-
-  if (subject.firstLessonId) {
-    return subject.firstLessonId;
-  }
-
-  const firstLesson = await db.orm.public.Lesson.where({
-    subjectId: subject.id,
-  })
-    .orderBy((lesson) => lesson.number.asc())
-    .select("id")
-    .first();
-
-  return firstLesson?.id ?? null;
+  const [row] = await db.query(plan);
+  return row?.firstLessonId ?? null;
 }
 
-const fetchProgressSubjectsByIds = async (
-  subjectIds: string[],
-): Promise<SubjectModel[]> => {
-  if (subjectIds.length === 0) {
+export async function getLessonSubjectMappingsByLessonIds(
+  lessonIds: string[],
+): Promise<Array<{ id: string; subjectId: string }>> {
+  if (lessonIds.length === 0) {
     return [];
   }
 
-  const subjects = await db.orm.public.Subject.where((subject) =>
-    subject.id.in(subjectIds),
-  )
-    .orderBy((subject) => subject.name.asc())
-    .select(
-      "id",
-      "slug",
-      "name",
-      "description",
-      "category",
-      "lessonsCount",
-      "lessonsDurationSeconds",
-      "firstLessonId",
+  const plan = db.raw.sql`
+    SELECT l."id", l."subjectId"
+    FROM "public"."lesson" l
+    INNER JOIN "public"."subject" s
+      ON s."id" = l."subjectId" AND s."isPublished" = true
+    WHERE l."id" IN (
+      SELECT jsonb_array_elements_text(${JSON.stringify(lessonIds)}::jsonb)
     )
-    .include("semesters", (semesterSubject) =>
-      semesterSubject
-        .select("number")
-        .include("semester", (semester) =>
-          semester
-            .select("id", "number")
-            .include("course", (course) =>
-              course.select("slug", "name", "alternativeName"),
-            ),
-        ),
-    )
-    .all();
+    ORDER BY l."number" ASC
+    LIMIT 1000
+  `
+    .returnsRow({
+      id: "pg/text@1",
+      subjectId: "pg/text@1",
+    })
+    .build();
 
-  return subjects.map(normalizeSubjectProgressRow);
-};
-
-const groupLessonIdsBySubject = (
-  rows: ReadonlyArray<{ id: string; subjectId: string }>,
-): Map<string, string[]> => {
-  const grouped = new Map<string, string[]>();
-  for (const row of rows) {
-    const list = grouped.get(row.subjectId);
-    if (list) {
-      list.push(row.id);
-    } else {
-      grouped.set(row.subjectId, [row.id]);
-    }
-  }
-  return grouped;
-};
-
-export async function getProgressSubjectsByLessonIds(
-  lessonIds: string[],
-): Promise<{
-  subjects: SubjectModel[];
-  completedBySubjectId: Map<string, string[]>;
-}> {
-  if (lessonIds.length === 0) {
-    return { subjects: [], completedBySubjectId: new Map() };
-  }
-
-  const matchedLessons = await db.orm.public.Lesson.where((lesson) =>
-    lesson.id.in(lessonIds),
-  )
-    .orderBy((lesson) => lesson.number.asc())
-    .select("id", "subjectId")
-    .all();
-
-  const completedBySubjectId = groupLessonIdsBySubject(matchedLessons);
-  const subjects = await fetchProgressSubjectsByIds([
-    ...completedBySubjectId.keys(),
-  ]);
-
-  return { subjects, completedBySubjectId };
-}
-
-export async function getProgressSubjectsByUserId(userId: string): Promise<{
-  subjects: SubjectModel[];
-  completedBySubjectId: Map<string, string[]>;
-  lastLessonIdBySubjectId: Map<string, string | null>;
-}> {
-  const [completedLessons, subjectSummaries] = await Promise.all([
-    db.orm.public.Lesson.where((lesson) =>
-      lesson.progresses.some((progress) => progress.userId.eq(userId)),
-    )
-      .orderBy((lesson) => lesson.number.asc())
-      .select("id", "subjectId")
-      .all(),
-    db.orm.public.UserSubjectProgress.where({ userId })
-      .orderBy((summary) => summary.updatedAt.desc())
-      .select("subjectId", "lastLessonId")
-      .all(),
-  ]);
-
-  const completedBySubjectId = groupLessonIdsBySubject(completedLessons);
-  const lastLessonIdBySubjectId = new Map<string, string | null>(
-    subjectSummaries.map((item) => [item.subjectId, item.lastLessonId]),
-  );
-
-  const orderedSubjectIds = Array.from(
-    new Set([
-      ...subjectSummaries.map((item) => item.subjectId),
-      ...completedBySubjectId.keys(),
-    ]),
-  ).filter((subjectId) => completedBySubjectId.has(subjectId));
-
-  const subjects = await fetchProgressSubjectsByIds(orderedSubjectIds);
-  const subjectById = new Map(subjects.map((subject) => [subject.id, subject]));
-  const orderedSubjects = orderedSubjectIds.flatMap((id) => {
-    const found = subjectById.get(id);
-    return found ? [found] : [];
-  });
-
-  return {
-    subjects: orderedSubjects,
-    completedBySubjectId,
-    lastLessonIdBySubjectId,
-  };
+  return await db.query(plan);
 }

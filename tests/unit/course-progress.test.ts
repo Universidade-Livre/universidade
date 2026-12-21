@@ -11,6 +11,7 @@ const sampleCourse: Course = {
   slug: "ciencia-da-computacao",
   name: "Ciência da Computação",
   alternativeName: "Computação",
+  description: null,
   semesters: [
     {
       id: "s1",

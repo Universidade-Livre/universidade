@@ -78,7 +78,7 @@ export const LessonPlaylistPanel = ({
                 {`${subjectProgress.completed} / ${subjectProgress.total}`}
               </span>
             )}
-            {onCollapseDesktop ? (
+            {onCollapseDesktop && (
               <button
                 type="button"
                 onClick={onCollapseDesktop}
@@ -88,7 +88,7 @@ export const LessonPlaylistPanel = ({
               >
                 <PanelRightClose className="h-4 w-4" />
               </button>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -108,7 +108,7 @@ export const LessonPlaylistPanel = ({
               aria-label="Buscar aula na playlist"
               className="h-8 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-7 text-xs text-zinc-100 placeholder:text-zinc-400 focus:border-blue-400/60 focus:outline-none focus:ring-1 focus:ring-blue-400/40"
             />
-            {searchQuery ? (
+            {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
@@ -117,7 +117,7 @@ export const LessonPlaylistPanel = ({
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-            ) : null}
+            )}
           </div>
 
           <button

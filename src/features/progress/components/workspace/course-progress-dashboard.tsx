@@ -1,7 +1,7 @@
 "use client";
 
 import { getCourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
-import { useCourseWorkspace } from "@/features/progress/components/workspace/course-workspace-context";
+import { useCourseWorkspaceActions } from "@/features/progress/components/workspace/course-workspace-context";
 import SubjectProgressTile from "@/features/progress/components/workspace/subject-progress-tile";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import {
@@ -30,8 +30,15 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useDeferredValue, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import {
+  Suspense,
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 type CourseVisualTheme = ReturnType<typeof getCourseVisualTheme>;
 
@@ -75,7 +82,7 @@ const CourseHeader = ({
       <Image
         src={theme.image}
         alt={`Capa do curso ${course.name}`}
-        priority
+        preload
         fill
         sizes="100vw"
         className="object-cover opacity-45"
@@ -116,12 +123,12 @@ const CourseHeader = ({
               <span>disciplinas</span>
             </span>
 
-            {summary.totalDurationSeconds > 0 ? (
+            {summary.totalDurationSeconds > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-zinc-400" />
                 <span>{formatDuration(summary.totalDurationSeconds)}</span>
               </span>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -136,7 +143,7 @@ const CourseHeader = ({
             <Progress value={summary.percentage} className="h-2 bg-zinc-800/90" />
           </div>
 
-          {summary.nextSubject ? (
+          {summary.nextSubject && (
             <Button
               asChild
               className={cn("h-10 shrink-0 font-medium", theme.buttonPrimary)}
@@ -147,13 +154,14 @@ const CourseHeader = ({
                     ? routes.lesson(resumeLessonId)
                     : routes.subject(summary.nextSubject.slug)
                 }
+                prefetch={false}
                 className="flex items-center gap-2"
               >
                 <Play className="h-4 w-4" />
                 <span>{primaryActionLabel}</span>
               </Link>
             </Button>
-          ) : null}
+          )}
         </div>
       </div>
     </header>
@@ -163,26 +171,55 @@ const CourseHeader = ({
 interface CourseContentProps {
   summary: CourseProgressSummary;
   theme: CourseVisualTheme;
-  initialSemesterNumber: number | null;
+  selectedSemester: number | null;
+  hasEtapaParam: boolean;
+  onSelectSemester: (semesterNumber: number | null) => void;
   getSubjectResumeLessonId: (subject: {
     id: string;
     firstLessonId: string | null;
   }) => string | null;
 }
 
+const StageParamSync = ({
+  validSemesterNumbers,
+  onSync,
+}: {
+  validSemesterNumbers: ReadonlySet<number>;
+  onSync: (semesterNumber: number | null, hasEtapaParam: boolean) => void;
+}) => {
+  const searchParams = useSearchParams();
+  const rawEtapa = searchParams.get("etapa");
+
+  useEffect(() => {
+    if (!rawEtapa) {
+      onSync(null, false);
+      return;
+    }
+
+    const parsedStage = Number(rawEtapa);
+    onSync(
+      Number.isInteger(parsedStage) && validSemesterNumbers.has(parsedStage)
+        ? parsedStage
+        : null,
+      true,
+    );
+  }, [onSync, rawEtapa, validSemesterNumbers]);
+
+  return null;
+};
+
 const CourseContent = ({
   summary,
   theme,
-  initialSemesterNumber,
+  selectedSemester,
+  hasEtapaParam,
+  onSelectSemester,
   getSubjectResumeLessonId,
 }: CourseContentProps) => {
   const router = useRouter();
   const pathname = usePathname();
 
   const [statusFilter, setStatusFilter] = useState<ProgressStatusFilter>("all");
-  const [selectedSemester, setSelectedSemester] = useState<number | null>(
-    initialSemesterNumber,
-  );
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
 
@@ -203,12 +240,12 @@ const CourseContent = ({
 
   const selectSemester = useCallback(
     (semesterNumber: number | null) => {
-      setSelectedSemester(semesterNumber);
-      if (initialSemesterNumber !== null && semesterNumber === null) {
+      onSelectSemester(semesterNumber);
+      if (semesterNumber === null && hasEtapaParam) {
         router.replace(pathname, { scroll: false });
       }
     },
-    [initialSemesterNumber, pathname, router],
+    [hasEtapaParam, onSelectSemester, pathname, router],
   );
 
   const resetFilters = useCallback(() => {
@@ -289,7 +326,7 @@ const CourseContent = ({
               onChange={(event) => setQuery(event.target.value)}
               className="h-8 border-zinc-800 bg-zinc-900/70 pr-8 pl-8 text-xs text-zinc-100 placeholder:text-zinc-500"
             />
-            {query ? (
+            {query && (
               <button
                 type="button"
                 aria-label="Limpar busca"
@@ -298,7 +335,7 @@ const CourseContent = ({
               >
                 <X className="h-3.5 w-3.5" />
               </button>
-            ) : null}
+            )}
           </div>
         </div>
       </div>
@@ -314,7 +351,7 @@ const CourseContent = ({
               Limpe os filtros para visualizar todas as matérias do curso
               novamente.
             </p>
-            {hasActiveFilters ? (
+            {hasActiveFilters && (
               <Button
                 type="button"
                 variant="outline"
@@ -323,7 +360,7 @@ const CourseContent = ({
               >
                 Mostrar curso inteiro
               </Button>
-            ) : null}
+            )}
           </div>
         ) : (
           filteredSemesters.map((semesterEntry) => (
@@ -375,14 +412,30 @@ const CourseContent = ({
 
 interface CourseProgressDashboardProps {
   course: Course;
-  initialSemesterNumber?: number | null;
 }
 
 export const CourseProgressDashboard = ({
   course,
-  initialSemesterNumber = null,
 }: CourseProgressDashboardProps) => {
-  const { setMobileDrawerOpen } = useCourseWorkspace();
+  const [selectedSemester, setSelectedSemester] = useState<number | null>(null);
+  const [hasEtapaParam, setHasEtapaParam] = useState<boolean>(false);
+  const validSemesterNumbers = useMemo(
+    () => new Set(course.semesters.map((semester) => semester.number)),
+    [course.semesters],
+  );
+
+  const handleSyncStageParam = useCallback(
+    (semesterNumber: number | null, hasParam: boolean) => {
+      setSelectedSemester(semesterNumber);
+      setHasEtapaParam(hasParam);
+    },
+    [],
+  );
+
+  const { setMobileDrawerOpen } = useCourseWorkspaceActions();
+  const handleOpenMobileDrawer = useCallback(() => {
+    setMobileDrawerOpen(true);
+  }, [setMobileDrawerOpen]);
   const { getSubjectLessonProgress, getSubjectResumeLessonId } =
     useUserSubjectLessonProgress();
   const theme = getCourseVisualTheme(course.slug);
@@ -398,12 +451,19 @@ export const CourseProgressDashboard = ({
 
   return (
     <div className="flex w-full flex-col">
+      <Suspense fallback={null}>
+        <StageParamSync
+          validSemesterNumbers={validSemesterNumbers}
+          onSync={handleSyncStageParam}
+        />
+      </Suspense>
+
       <CourseHeader
         course={course}
         summary={summary}
         theme={theme}
         resumeLessonId={headerResumeLessonId}
-        onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+        onOpenMobileDrawer={handleOpenMobileDrawer}
       />
 
       <Separator
@@ -413,7 +473,9 @@ export const CourseProgressDashboard = ({
       <CourseContent
         summary={summary}
         theme={theme}
-        initialSemesterNumber={initialSemesterNumber}
+        selectedSemester={selectedSemester}
+        hasEtapaParam={hasEtapaParam}
+        onSelectSemester={setSelectedSemester}
         getSubjectResumeLessonId={getSubjectResumeLessonId}
       />
     </div>

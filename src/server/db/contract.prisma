@@ -1,5 +1,9 @@
 // use prisma-8
 
+// ============================================================================
+// Authentication (Better Auth — keep table and column names aligned with adapter)
+// ============================================================================
+
 model User {
   id                String                @id
   name              String
@@ -7,11 +11,10 @@ model User {
   emailVerified     Boolean               @default(false)
   image             String?
   createdAt         DateTime              @default(now())
-  updatedAt         DateTime              @onCreate(now()) @onUpdate(now())
+  updatedAt         DateTime              @default(now()) @onCreate(now()) @onUpdate(now())
   accounts          Account[]
   sessions          Session[]
   lessonProgresses  UserLessonProgress[]
-  subjectProgresses UserSubjectProgress[]
 
   @@map("user")
 }
@@ -21,13 +24,14 @@ model Session {
   expiresAt DateTime
   token     String   @unique
   createdAt DateTime @default(now())
-  updatedAt DateTime @onCreate(now()) @onUpdate(now())
+  updatedAt DateTime @default(now()) @onCreate(now()) @onUpdate(now())
   ipAddress String?
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
   @@map("session")
 }
 
@@ -44,9 +48,10 @@ model Account {
   scope                 String?
   password              String?
   createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @onCreate(now()) @onUpdate(now())
+  updatedAt             DateTime  @default(now()) @onCreate(now()) @onUpdate(now())
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([providerId, accountId])
   @@index([userId])
   @@map("account")
 }
@@ -57,23 +62,37 @@ model Verification {
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())
-  updatedAt  DateTime @onCreate(now()) @onUpdate(now())
+  updatedAt  DateTime @default(now()) @onCreate(now()) @onUpdate(now())
 
   @@index([identifier])
+  @@index([expiresAt])
   @@map("verification")
 }
 
+// ============================================================================
+// Curriculum Catalog (Standalone Courses & University-Style Tracks)
+// ============================================================================
+
+// A structured learning track (e.g., Ciência da Computação, Matemática)
+// organized into recommended semesters.
 model Course {
   id              String                @id @onCreate(cuid(2))
   slug            String                @unique
   name            String
   alternativeName String?
+  description     String?
+  isPublished     Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @default(now()) @onCreate(now()) @onUpdate(now())
   semesters       Semester[]
   prerequisites   SubjectPrerequisite[]
 
+  @@check(expression: sql`"slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'`, name: "course_slug_format")
+  @@check(expression: sql`length(btrim("name")) > 0`, name: "course_name_non_empty")
   @@map("course")
 }
 
+// An ordered term (1-indexed) within a Course track.
 model Semester {
   id       String            @id @onCreate(cuid(2))
   number   Int
@@ -82,9 +101,14 @@ model Semester {
   subjects SemesterSubject[]
 
   @@unique([courseId, number])
+  @@check(expression: sql`"number" > 0`, name: "semester_number_positive")
   @@map("semester")
 }
 
+// A free course / discipline. Can be offered standalone (0 semesters) or
+// reused across one or more Course tracks via SemesterSubject.
+// Note: lessonsCount, lessonsDurationSeconds, and firstLessonId are
+// denormalized summary fields (no circular FK to Lesson to keep seeds simple).
 model Subject {
   id                     String                @id @onCreate(cuid(2))
   slug                   String                @unique
@@ -92,19 +116,29 @@ model Subject {
   description            String?
   category               String?
   url                    String
+  isPublished            Boolean               @default(true)
   lessonsCount           Int                   @default(0)
   lessonsDurationSeconds Int                   @default(0)
   firstLessonId          String?
+  createdAt              DateTime              @default(now())
+  updatedAt              DateTime              @default(now()) @onCreate(now()) @onUpdate(now())
   lessons                Lesson[]
   semesters              SemesterSubject[]
   books                  SubjectBook[]
   dependents             SubjectPrerequisite[] @relation("SubjectDependents")
   prerequisites          SubjectPrerequisite[] @relation("SubjectPrerequisites")
-  userProgresses         UserSubjectProgress[]
 
+  @@index([category])
+  @@check(expression: sql`"slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'`, name: "subject_slug_format")
+  @@check(expression: sql`length(btrim("name")) > 0`, name: "subject_name_non_empty")
+  @@check(expression: sql`length(btrim("url")) > 0`, name: "subject_url_non_empty")
+  @@check(expression: sql`"category" IS NULL OR length(btrim("category")) > 0`, name: "subject_category_non_empty")
+  @@check(expression: sql`"lessonsCount" >= 0`, name: "subject_lessons_count_non_negative")
+  @@check(expression: sql`"lessonsDurationSeconds" >= 0`, name: "subject_lessons_duration_non_negative")
   @@map("subject")
 }
 
+// Places a Subject into a Semester at a 1-indexed display position.
 model SemesterSubject {
   semesterId String
   subjectId  String
@@ -115,9 +149,11 @@ model SemesterSubject {
   @@id([semesterId, subjectId])
   @@unique([semesterId, number])
   @@index([subjectId])
+  @@check(expression: sql`"number" > 0`, name: "semester_subject_number_positive")
   @@map("semester_subject")
 }
 
+// Directed prerequisite edge scoped to a specific Course track.
 model SubjectPrerequisite {
   courseId       String
   dependentId    String
@@ -129,9 +165,11 @@ model SubjectPrerequisite {
   @@id([courseId, dependentId, prerequisiteId])
   @@index([dependentId])
   @@index([prerequisiteId])
+  @@check(expression: sql`"dependentId" <> "prerequisiteId"`, name: "subject_prerequisite_no_self_reference")
   @@map("subject_prerequisite")
 }
 
+// Recommended reference book or reading resource for a Subject.
 model SubjectBook {
   id        String  @id @onCreate(cuid(2))
   name      String
@@ -139,12 +177,16 @@ model SubjectBook {
   subjectId String
   subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
+  @@unique([subjectId, url])
   @@index([subjectId])
+  @@check(expression: sql`length(btrim("name")) > 0`, name: "subject_book_name_non_empty")
+  @@check(expression: sql`length(btrim("url")) > 0`, name: "subject_book_url_non_empty")
   @@map("subject_book")
 }
 
+// An ordered lesson (1-indexed) belonging to a Subject.
 model Lesson {
-  id              String               @id @onCreate(cuid(2))
+  id              String                @id @onCreate(cuid(2))
   number          Int
   name            String
   durationSeconds Int?
@@ -154,10 +196,20 @@ model Lesson {
   progresses      UserLessonProgress[]
 
   @@unique([subjectId, number])
-  @@index([subjectId])
+  @@check(expression: sql`"number" > 0`, name: "lesson_number_positive")
+  @@check(expression: sql`length(btrim("name")) > 0`, name: "lesson_name_non_empty")
+  @@check(expression: sql`length(btrim("embedUrl")) > 0`, name: "lesson_embed_url_non_empty")
+  @@check(expression: sql`"durationSeconds" IS NULL OR "durationSeconds" >= 0`, name: "lesson_duration_non_negative")
   @@map("lesson")
 }
 
+// ============================================================================
+// Student Progress (Single Source of Truth)
+// ============================================================================
+
+// Atomic record of each lesson completed by an authenticated user.
+// Subject-level progress (completed count, last completed lesson, recency) is
+// derived directly from this table via indexed aggregation on (userId, completedAt).
 model UserLessonProgress {
   userId      String
   lessonId    String
@@ -166,21 +218,7 @@ model UserLessonProgress {
   lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
 
   @@id([userId, lessonId])
+  @@index([userId, completedAt])
   @@index([lessonId])
   @@map("user_lesson_progress")
-}
-
-model UserSubjectProgress {
-  userId         String
-  subjectId      String
-  completedCount Int      @default(0)
-  lastLessonId   String?
-  updatedAt      DateTime @default(now()) @onCreate(now()) @onUpdate(now())
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subject        Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-
-  @@id([userId, subjectId])
-  @@index([userId, updatedAt])
-  @@index([subjectId])
-  @@map("user_subject_progress")
 }

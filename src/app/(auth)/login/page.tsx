@@ -8,6 +8,7 @@ import { routes } from "@/shared/lib/routes";
 import { BookOpenCheck } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 interface LoginPageProps {
   searchParams: Promise<{
@@ -40,7 +41,7 @@ const sanitizeCallbackUrl = (
   return isInternalRelativePath ? candidate : undefined;
 };
 
-export default async function LoginPage({ searchParams }: LoginPageProps) {
+async function LoginContent({ searchParams }: LoginPageProps) {
   const [requestHeaders, resolvedSearchParams] = await Promise.all([
     headers(),
     searchParams,
@@ -88,5 +89,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     >
       <LoginForm redirectTo={redirectTo} />
     </AuthCard>
+  );
+}
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <LoginContent searchParams={searchParams} />
+    </Suspense>
   );
 }

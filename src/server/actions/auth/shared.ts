@@ -4,7 +4,6 @@ import { rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
 import { routes } from "@/shared/lib/routes";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { APIError } from "better-auth/api";
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 type AuthFlow = "login" | "sign-up";
@@ -128,8 +127,6 @@ export const handleAuthError = (
 export function resolveAuthSuccess(
   destination = routes.home(),
 ): AuthActionState {
-  revalidatePath("/", "layout");
-
   return {
     errorMessages: [],
     redirectTo: destination,

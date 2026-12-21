@@ -5,5 +5,6 @@ export interface Course {
   slug: string;
   name: string;
   alternativeName: string | null;
+  description: string | null;
   semesters: Semester[];
 }
