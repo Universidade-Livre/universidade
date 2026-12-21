@@ -5,6 +5,12 @@ import { pgPool } from "@/server/db/client";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 
+const CUSTOM_TRUSTED_ORIGINS = ["https://plataforma.ulivre.dev"] as const;
+
+const trustedOrigins = Array.from(
+  new Set([new URL(env.BETTER_AUTH_URL).origin, ...CUSTOM_TRUSTED_ORIGINS]),
+);
+
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   database: pgPool,
@@ -18,6 +24,6 @@ export const auth = betterAuth({
       maxAge: 5 * 60,
     },
   },
-  trustedOrigins: [env.BETTER_AUTH_URL],
+  trustedOrigins,
   plugins: [nextCookies()],
 });

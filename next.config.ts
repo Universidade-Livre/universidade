@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "radix-ui", "@tanstack/react-query"],
+    serverActions: {
+      allowedOrigins: ["plataforma.ulivre.dev"],
+    },
   },
   async headers() {
     return [
