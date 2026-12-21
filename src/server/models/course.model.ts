@@ -2,7 +2,7 @@ import "server-only";
 
 import type { Models } from "@/server/db/contract.d";
 import type { SemesterModel } from "@/server/models/semester.model";
-import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 
 export type CourseScalars = Scalars<Models.public_Course>;
 

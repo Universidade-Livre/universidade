@@ -3,7 +3,7 @@ import "server-only";
 import type { Models } from "@/server/db/contract.d";
 import { db } from "@/server/db/client";
 import { parseJsonArrayColumn } from "@/server/repositories/json-column";
-import type { Scalars } from "@prisma/orm-postgres/family-contract/types";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
 import { z } from "zod";
 
 type LessonRow = Scalars<Models.public_Lesson>;
