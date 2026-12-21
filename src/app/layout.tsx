@@ -2,6 +2,7 @@ import Providers from "@/app/providers";
 import BackgroundGrid from "@/shared/components/layout/background-grid";
 import Footer from "@/shared/components/layout/footer";
 import Navbar from "@/shared/components/layout/navbar/navbar";
+import { SITE_NAME, SITE_URL } from "@/shared/lib/site";
 import { cn } from "@/shared/lib/utils";
 import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/next";
@@ -23,8 +24,19 @@ const roboto = Roboto({
 });
 
 export const metadata: Metadata = {
-  title: "Universidade Brasileira Livre",
-  description: "Uma plataforma sem fins lucrativos de apoio de estudantes e conhecimentos em torno de diferentes currículos de código aberto.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description:
+    "Uma plataforma sem fins lucrativos de apoio de estudantes e conhecimentos em torno de diferentes currículos de código aberto.",
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description:
+      "Uma plataforma sem fins lucrativos de apoio de estudantes e conhecimentos em torno de diferentes currículos de código aberto.",
+  },
 };
 
 export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
