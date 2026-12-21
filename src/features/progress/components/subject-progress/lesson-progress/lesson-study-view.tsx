@@ -80,9 +80,7 @@ export const LessonStudyView = ({
         />
 
         <div className="mx-auto w-full max-w-5xl space-y-5 px-4 py-4 sm:px-6 sm:py-5">
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
-            <VideoPlayer key={currentLesson.id} url={currentLesson.embedUrl} />
-          </div>
+          <VideoPlayer key={currentLesson.id} url={currentLesson.embedUrl} />
 
           <LessonActionBar
             currentLesson={currentLesson}
