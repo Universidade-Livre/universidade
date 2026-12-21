@@ -1,82 +1,62 @@
 import type { NextConfig } from "next";
+import { SITE_URL } from "./src/shared/lib/site";
+import { YOUTUBE_EMBED_ORIGIN, YOUTUBE_THUMBNAIL_ORIGIN } from "./src/shared/lib/youtube";
 
-const buildContentSecurityPolicyHeader = (frameSources?: string[]): string => {
-  return `
-      default-src 'self';
-      script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""};
-      style-src 'self' 'unsafe-inline';
-      img-src 'self' blob: data:;
-      font-src 'self';
-      object-src 'none';
-      base-uri 'self';
-      frame-src ${frameSources ? frameSources.join(" ") : "'none'"};
-      form-action 'self';
-      frame-ancestors 'none';
-      upgrade-insecure-requests;
-  `
-    .replace(/\s{2,}/g, " ")
-    .trim();
-};
+const scriptSrc =
+  process.env.NODE_ENV === "development"
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
+    : "'self' 'unsafe-inline'";
+
+const CSP = [
+  "default-src 'self'",
+  `script-src ${scriptSrc}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' blob: data: ${YOUTUBE_THUMBNAIL_ORIGIN}`,
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  `frame-src ${YOUTUBE_EMBED_ORIGIN}`,
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const SECURITY_HEADERS = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Content-Security-Policy", value: CSP },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  compress: true,
   output: "standalone",
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
   cacheLife: {
     catalog: {
-      stale: 60 * 60, // 1h in client router
-      revalidate: 60 * 60 * 24, // 24h SWR on server
-      expire: 60 * 60 * 24 * 7, // 7d max expiration
+      stale: 60 * 60,
+      revalidate: 60 * 60 * 24,
+      expire: 60 * 60 * 24 * 7,
     },
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "radix-ui", "@tanstack/react-query"],
     serverActions: {
-      allowedOrigins: ["plataforma.ulivre.dev"],
+      allowedOrigins: [new URL(SITE_URL).host],
     },
   },
   async headers() {
     return [
       {
         source: "/favicon.ico",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=86400, stale-while-revalidate=604800",
-          },
-        ],
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       {
         source: "/:path*",
-        headers: [
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          {
-            key: "Content-Security-Policy",
-            value: buildContentSecurityPolicyHeader(["https://www.youtube.com"]),
-          },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(); battery=(); geolocation=(); microphone=()",
-          },
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains; preload",
-          },
-          {
-            key: "Referrer-Policy",
-            value: "strict-origin-when-cross-origin",
-          },
-        ],
+        headers: SECURITY_HEADERS,
       },
     ];
   },
