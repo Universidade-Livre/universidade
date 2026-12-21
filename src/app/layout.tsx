@@ -6,6 +6,7 @@ import { SITE_NAME, SITE_URL } from "@/shared/lib/site";
 import { cn } from "@/shared/lib/utils";
 import "@/styles/globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Exo_2, Roboto } from "next/font/google";
 import type { ReactNode } from "react";
@@ -64,6 +65,7 @@ export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
           </div>
         </Providers>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
