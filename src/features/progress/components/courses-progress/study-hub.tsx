@@ -2,6 +2,7 @@
 
 import { getCourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
 import { summarizeCourse } from "@/features/courses/lib/catalog";
+import { aggregateCourseResources } from "@/features/learning/lib/subject-resources";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import { computeCourseProgress } from "@/features/progress/lib/course-progress-summary";
 import { Button } from "@/shared/components/ui/button";
@@ -12,15 +13,15 @@ import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
 import {
-  ArrowRight,
   Binary,
   BookOpen,
+  BrainCircuit,
   Calculator,
+  ChevronRight,
   Clock3,
+  FlaskConical,
   GitBranch,
   Info,
-  Layers,
-  Play,
 } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -35,6 +36,8 @@ const getCourseIcon = (slug: string) => {
       return Binary;
     case "matematica":
       return Calculator;
+    case "inteligencia-artificial":
+      return BrainCircuit;
     default:
       return BookOpen;
   }
@@ -48,7 +51,6 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
   const {
     subjects: activeSubjects,
     getSubjectLessonProgress,
-    getSubjectResumeLessonId,
     isLoading,
   } = useUserSubjectLessonProgress();
 
@@ -71,36 +73,40 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
     return items;
   }, [activeSubjects, getSubjectLessonProgress]);
 
-  const courseSummaries = useMemo(
+  const courseEntries = useMemo(
     () =>
       courses.map((course) => ({
         course,
         summary: summarizeCourse(course),
+        resources: aggregateCourseResources(course),
       })),
     [courses],
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-      <header className="flex flex-col gap-4 border-b border-zinc-800 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-5 py-9 sm:px-8 sm:py-11 lg:px-10">
+      <header className="flex flex-col gap-4 border-b border-zinc-800/80 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-100 sm:text-3xl">
+          <p className="text-xs font-medium text-zinc-400">
+            Universidade Brasileira Livre · Formações Abertas
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
             {isAuthenticated && userName
-              ? `Área de estudos de ${userName}`
-              : "Sua área de estudos"}
+              ? `Portal de estudos de ${userName}`
+              : "Portal de estudos"}
           </h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Escolha uma trilha de formação, acompanhe seu progresso por etapa e retome suas videoaulas.
+          <p className="max-w-2xl text-sm leading-relaxed text-zinc-400">
+            Escolha uma formação integrada em Computação, Matemática ou Inteligência Artificial. Disciplinas compartilhadas sincronizam seu progresso automaticamente.
           </p>
         </div>
 
         {!isSessionPending && !isAuthenticated && (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-card px-4 py-2.5 text-xs text-zinc-300">
-            <Info className="h-4 w-4 shrink-0 text-blue-400" />
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 px-4 py-2.5 text-xs text-zinc-300">
+            <Info className="h-4 w-4 shrink-0 text-zinc-400" />
             <span>Progresso salvo localmente neste navegador.</span>
             <Link
               href={routes.login()}
-              className="font-semibold text-blue-400 transition-colors hover:text-blue-300"
+              className="font-semibold text-zinc-100 underline-offset-4 hover:underline"
             >
               Entrar para sincronizar
             </Link>
@@ -109,20 +115,16 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
       </header>
 
       {!isLoading && recentSubjectItems.length > 0 && (
-        <section aria-labelledby="retomar-estudos" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2
-              id="retomar-estudos"
-              className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
-            >
-              Continuar de onde parou
-            </h2>
-          </div>
+        <section aria-labelledby="retomar-estudos" className="space-y-3.5">
+          <h2
+            id="retomar-estudos"
+            className="text-sm font-semibold tracking-tight text-zinc-200 sm:text-base"
+          >
+            Disciplinas em andamento
+          </h2>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
             {recentSubjectItems.map(({ subject, progress }) => {
-
-              const targetLessonId = getSubjectResumeLessonId(subject);
               const primaryTrack = subject.tracks[0];
               const trackHeader =
                 subject.tracks.length > 1
@@ -135,24 +137,20 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
                   : primaryTrack
                     ? primaryTrack.course.alternativeName ||
                       primaryTrack.course.name
-                    : subject.category ?? "Curso livre";
+                    : subject.category ?? "Disciplina livre";
 
               return (
                 <Link
                   key={subject.id}
-                  href={
-                    targetLessonId
-                      ? routes.lesson(targetLessonId)
-                      : routes.subject(subject.slug)
-                  }
+                  href={routes.subject(subject.slug)}
                   prefetch={false}
-                  className="group flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-card p-4 transition-colors hover:border-blue-400/50 hover:bg-zinc-900"
+                  className="group flex flex-col justify-between gap-4 rounded-xl border border-zinc-800/90 bg-zinc-900/45 p-4 transition-colors hover:border-zinc-700 hover:bg-zinc-900/80"
                 >
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+                    <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
                       <span className="truncate">{trackHeader}</span>
                       {subject.tracks.length === 1 && primaryTrack && (
-                        <span className="shrink-0 tabular-nums text-zinc-400">
+                        <span className="shrink-0 font-mono">
                           {`Etapa ${primaryTrack.semester.number}`}
                         </span>
                       )}
@@ -167,20 +165,14 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
                       <span className="tabular-nums text-zinc-400">
                         {`${progress.completed}/${progress.total} aulas`}
                       </span>
-                      <span className="font-medium tabular-nums text-blue-400">
+                      <span className="font-mono font-medium text-zinc-200">
                         {`${progress.percentage}%`}
                       </span>
                     </div>
                     <Progress
                       value={progress.percentage}
-                      className="h-1.5 bg-zinc-800"
+                      className="h-1 bg-zinc-800"
                     />
-                    <div className="flex items-center justify-end pt-1 text-xs font-medium text-blue-400 group-hover:text-blue-300">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Play className="h-3 w-3 fill-current" />
-                        <span>Retomar</span>
-                      </span>
-                    </div>
                   </div>
                 </Link>
               );
@@ -192,13 +184,13 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
       <section aria-labelledby="trilhas-estudo" className="space-y-4">
         <h2
           id="trilhas-estudo"
-          className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
+          className="text-sm font-semibold tracking-tight text-zinc-200 sm:text-base"
         >
-          Trilhas de estudo
+          Formações acadêmicas abertas
         </h2>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {courseSummaries.map(({ course, summary }) => {
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          {courseEntries.map(({ course, summary, resources }) => {
             const metrics = computeCourseProgress(
               course,
               getSubjectLessonProgress,
@@ -210,96 +202,122 @@ export const StudyHub = ({ courses }: StudyHubProps) => {
             return (
               <article
                 key={course.id}
-                className="flex flex-col justify-between gap-6 rounded-2xl border border-zinc-800 bg-card p-6 transition-colors hover:border-zinc-700"
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-900/40 transition-colors hover:border-zinc-700"
               >
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                      <div
-                        className={cn(
-                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-700/80 bg-zinc-900",
-                          theme.accentText,
-                        )}
-                      >
-                        <Icon className="h-6 w-6" />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="text-xl font-semibold tracking-tight text-zinc-50">
-                          {course.name}
-                        </h3>
-                        <p className="mt-0.5 text-xs tabular-nums text-zinc-400">
-                          {`${summary.semestersCount} etapas · ${summary.subjectsCount} disciplinas · ${summary.lessonsCount} aulas`}
-                        </p>
+                <div>
+                  <div className={cn("h-1 w-full", theme.accentBar)} />
+
+                  <div className="space-y-5 p-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-950">
+                          <Icon className={cn("h-5 w-5", theme.accentText)} />
+                        </div>
+                        <div>
+                          <span className="font-mono text-[11px] text-zinc-500">
+                            {`FORMAÇÃO · ${theme.codePrefix}`}
+                          </span>
+                          <h3 className="text-lg font-bold tracking-tight text-zinc-50">
+                            {course.name}
+                          </h3>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <p className="text-sm leading-relaxed text-zinc-300">
-                    {theme.tagline}
-                  </p>
+                    <p className="text-sm leading-relaxed text-zinc-400">
+                      {course.description || theme.tagline}
+                    </p>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock3 className="h-3.5 w-3.5 text-zinc-400" />
-                      <span className="tabular-nums text-zinc-300">
-                        {formatDuration(summary.totalDurationSeconds)}
-                      </span>
-                      <span>em vídeo</span>
-                    </span>
-                    {summary.booksCount > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5 text-zinc-400" />
-                        <span className="tabular-nums text-zinc-300">
-                          {summary.booksCount}
-                        </span>
+                    <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-3.5 text-xs">
+                      <div>
+                        <dt className="text-zinc-500">Estrutura</dt>
+                        <dd className="mt-0.5 font-mono font-medium text-zinc-200">
+                          {`${summary.semestersCount} etapas · ${summary.subjectsCount} disc.`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-zinc-500">Aulas</dt>
+                        <dd className="mt-0.5 font-mono font-medium text-zinc-200">
+                          {`${summary.lessonsCount} unidades`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-zinc-500">Prática</dt>
+                        <dd className="mt-0.5 font-mono font-medium text-zinc-200">
+                          {`${resources.allLabs.length} labs · ${resources.allQuestions.length} questões`}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-zinc-500">Biblioteca</dt>
+                        <dd className="mt-0.5 font-mono font-medium text-zinc-200">
+                          {`${resources.allDocuments.length} textos · ${resources.allBooks.length} livros`}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {summary.totalDurationSeconds > 0 && (
+                      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+                        <Clock3 className="h-3.5 w-3.5" />
                         <span>
-                          {summary.booksCount === 1
-                            ? "livro indicado"
-                            : "livros indicados"}
+                          {`Carga horária estimada: ${formatDuration(summary.totalDurationSeconds)}`}
                         </span>
-                      </span>
+                      </div>
                     )}
                   </div>
                 </div>
 
-                <div className="space-y-4 border-t border-zinc-800 pt-4">
+                <div className="space-y-4 border-t border-zinc-800/80 p-6 pt-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-zinc-400">
                         {hasStarted
-                          ? `${metrics.completedLessons} de ${metrics.totalLessons} aulas concluídas`
-                          : "Nenhuma aula concluída ainda"}
+                          ? `${metrics.completedLessons} de ${metrics.totalLessons} aulas`
+                          : "Não iniciado"}
                       </span>
-                      <span className="font-medium tabular-nums text-zinc-200">
+                      <span className="font-mono font-medium text-zinc-200">
                         {`${metrics.percentage}%`}
                       </span>
                     </div>
                     <Progress
                       value={metrics.percentage}
-                      className="h-1.5 bg-zinc-800"
+                      className="h-1 bg-zinc-800"
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Link
-                      href={routes.curriculum(course.slug)}
-                      prefetch={false}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 transition-colors hover:text-white"
-                    >
-                      <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
-                      <span>Ver grade e pré-requisitos</span>
-                    </Link>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-3 text-xs text-zinc-400">
+                      <Link
+                        href={routes.curriculum(course.slug)}
+                        prefetch={false}
+                        className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
+                      >
+                        <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
+                        <span>Grade</span>
+                      </Link>
+                      <Link
+                        href={routes.coursePractice(course.slug)}
+                        prefetch={false}
+                        className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
+                      >
+                        <FlaskConical className="h-3.5 w-3.5 text-zinc-500" />
+                        <span>Prática</span>
+                      </Link>
+                    </div>
 
                     <Button
                       asChild
                       size="sm"
-                      className={cn("font-semibold", theme.buttonPrimary)}
+                      className={cn("h-8 font-medium", theme.buttonPrimary)}
                     >
-                      <Link href={routes.myCourse(course.slug)} prefetch={false}>
+                      <Link
+                        href={routes.myCourse(course.slug)}
+                        prefetch={false}
+                        className="inline-flex items-center gap-1"
+                      >
                         <span>
-                          {hasStarted ? "Continuar trilha" : "Acessar trilha"}
+                          {hasStarted ? "Continuar curso" : "Acessar curso"}
                         </span>
-                        <ArrowRight className="h-4 w-4" />
+                        <ChevronRight className="h-3.5 w-3.5" />
                       </Link>
                     </Button>
                   </div>

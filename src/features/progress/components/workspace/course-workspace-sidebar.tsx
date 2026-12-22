@@ -3,19 +3,25 @@
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
 import { routes } from "@/shared/lib/routes";
+import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
 import {
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Circle,
+  FlaskConical,
   GitBranch,
+  LayoutList,
   LogIn,
+  MessagesSquare,
   PanelLeftClose,
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 interface CourseWorkspaceSidebarProps {
@@ -31,11 +37,11 @@ export const CourseWorkspaceSidebar = ({
   onCollapseDesktop,
   onCloseMobile,
 }: CourseWorkspaceSidebarProps) => {
+  const pathname = usePathname();
   const {
     isAuthenticated,
     isSessionPending,
     getSubjectLessonProgress,
-    getSubjectResumeLessonId,
   } = useUserSubjectLessonProgress();
 
   const orderedSemesters = useMemo(
@@ -80,9 +86,36 @@ export const CourseWorkspaceSidebar = ({
     [],
   );
 
+  const navItems = [
+    {
+      href: routes.myCourse(course.slug),
+      label: "Plano de estudos",
+      icon: LayoutList,
+      exact: true,
+    },
+    {
+      href: routes.coursePractice(course.slug),
+      label: "Labs e questões",
+      icon: FlaskConical,
+      exact: false,
+    },
+    {
+      href: routes.courseLibrary(course.slug),
+      label: "Biblioteca e leituras",
+      icon: BookOpen,
+      exact: false,
+    },
+    {
+      href: routes.courseCommunity(course.slug),
+      label: "Fórum do curso",
+      icon: MessagesSquare,
+      exact: false,
+    },
+  ] as const;
+
   return (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="shrink-0 space-y-2.5 border-b border-zinc-800 px-4 py-3.5">
+    <div className="flex h-full flex-col bg-zinc-950 text-zinc-100">
+      <div className="shrink-0 space-y-3 border-b border-zinc-800/90 px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
           <Link
             href={routes.myCourse()}
@@ -90,16 +123,16 @@ export const CourseWorkspaceSidebar = ({
             className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Todos os cursos</span>
+            <span>Todas as formações</span>
           </Link>
 
           {onCollapseDesktop && (
             <button
               type="button"
               onClick={onCollapseDesktop}
-              aria-label="Ocultar trilha"
-              title="Ocultar trilha"
-              className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white lg:inline-flex"
+              aria-label="Ocultar navegação lateral"
+              title="Ocultar navegação lateral"
+              className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white lg:inline-flex"
             >
               <PanelLeftClose className="h-4 w-4" />
             </button>
@@ -110,23 +143,59 @@ export const CourseWorkspaceSidebar = ({
               type="button"
               onClick={onCloseMobile}
               aria-label="Fechar navegação do curso"
-              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <h2 className="truncate text-base font-semibold tracking-tight text-zinc-50">
+        <h2 className="truncate text-sm font-semibold tracking-tight text-zinc-50">
           {course.name}
         </h2>
+
+        <nav aria-label="Áreas do curso" className="space-y-0.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = item.exact
+              ? pathname === item.href
+              : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                prefetch={false}
+                onClick={onNavigate}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
+                  isActive
+                    ? "bg-zinc-800/90 text-white"
+                    : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200",
+                )}
+              >
+                <Icon
+                  className={cn(
+                    "h-3.5 w-3.5 shrink-0",
+                    isActive ? "text-ubl-green" : "text-zinc-500",
+                  )}
+                />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
       <nav
-        aria-label="Grade recomendada do curso"
+        aria-label="Etapas e disciplinas"
         className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3"
       >
-        <ul className="space-y-1.5">
+        <p className="mb-2 px-2 text-[11px] font-medium text-zinc-500">
+          Etapas curriculares
+        </p>
+
+        <ul className="space-y-1">
           {semesterEntries.map(({ semester, metrics: semesterMetrics }) => {
             const isExpanded = isSemesterExpanded(semester.number);
             const isSemesterComplete =
@@ -135,7 +204,7 @@ export const CourseWorkspaceSidebar = ({
 
             return (
               <li key={semester.id} className="rounded-lg">
-                <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-800/60">
+                <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-900">
                   <button
                     type="button"
                     aria-expanded={isExpanded}
@@ -145,7 +214,7 @@ export const CourseWorkspaceSidebar = ({
                         : `Expandir Etapa ${semester.number}`
                     }
                     onClick={() => toggleSemester(semester.number, isExpanded)}
-                    className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+                    className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
                   >
                     {isExpanded ? (
                       <ChevronDown className="h-3.5 w-3.5" />
@@ -160,12 +229,12 @@ export const CourseWorkspaceSidebar = ({
                     onClick={onNavigate}
                     className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1 pr-1.5 text-left"
                   >
-                    <span className="truncate text-xs font-semibold tracking-tight text-zinc-300">
+                    <span className="truncate text-xs font-medium text-zinc-300">
                       {`Etapa ${semester.number}`}
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-zinc-400">
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-500">
                       {isSemesterComplete ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-ubl-green" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                       ) : (
                         <span>
                           {`${semesterMetrics.completedSubjects}/${semesterMetrics.totalSubjects}`}
@@ -176,7 +245,7 @@ export const CourseWorkspaceSidebar = ({
                 </div>
 
                 {isExpanded && (
-                  <ul className="mt-1 space-y-0.5 pl-3">
+                  <ul className="mt-0.5 space-y-0.5 pl-3">
                     {semester.subjects.map((subject) => {
                       const subjectProgress = getSubjectLessonProgress(
                         subject.id,
@@ -186,37 +255,31 @@ export const CourseWorkspaceSidebar = ({
                         subjectProgress.total > 0 &&
                         subjectProgress.completed >= subjectProgress.total;
 
-                      const targetLessonId = getSubjectResumeLessonId(subject);
-
                       return (
                         <li key={subject.id}>
                           <Link
-                            href={
-                              targetLessonId
-                                ? routes.lesson(targetLessonId)
-                                : routes.subject(subject.slug)
-                            }
+                            href={routes.subject(subject.slug)}
                             prefetch={false}
                             onClick={onNavigate}
                             title={subject.name}
-                            className="group flex items-start gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-zinc-300 transition-colors hover:border-zinc-800 hover:bg-zinc-900 hover:text-zinc-100"
+                            className="group flex items-start gap-2.5 rounded-lg px-2.5 py-1.5 text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-100"
                           >
                             <span className="mt-0.5 shrink-0">
                               {isDone ? (
-                                <CheckCircle2 className="h-3.5 w-3.5 text-ubl-green" />
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                               ) : subjectProgress.completed > 0 ? (
-                                <span className="inline-block h-3.5 w-3.5 rounded-full border-2 border-ubl-green bg-ubl-green/20" />
+                                <span className="inline-block h-3 w-3 rounded-full border-2 border-emerald-400 bg-emerald-400/20" />
                               ) : (
-                                <Circle className="h-3.5 w-3.5 text-zinc-600 group-hover:text-zinc-400" />
+                                <Circle className="h-3.5 w-3.5 text-zinc-700 group-hover:text-zinc-500" />
                               )}
                             </span>
 
                             <div className="min-w-0 flex-1">
                               <div className="flex items-baseline justify-between gap-2">
-                                <span className="line-clamp-2 text-[13px] font-medium leading-snug">
+                                <span className="line-clamp-2 text-xs leading-snug">
                                   {subject.name}
                                 </span>
-                                <span className="shrink-0 text-[11px] tabular-nums text-zinc-400">
+                                <span className="shrink-0 font-mono text-[10px] text-zinc-500">
                                   {`${subjectProgress.completed}/${subjectProgress.total}`}
                                 </span>
                               </div>
@@ -233,24 +296,24 @@ export const CourseWorkspaceSidebar = ({
         </ul>
       </nav>
 
-      <div className="shrink-0 space-y-2 border-t border-zinc-800 p-3">
+      <div className="shrink-0 space-y-2 border-t border-zinc-800/90 p-3">
         <Link
           href={routes.curriculum(course.slug)}
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
+          className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white"
         >
           <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
-          <span>Mapa de pré-requisitos</span>
+          <span>Grafo de pré-requisitos</span>
         </Link>
 
         {!isSessionPending && !isAuthenticated && (
           <Link
             href={routes.login()}
             onClick={onNavigate}
-            className="flex items-center justify-between gap-2 rounded-lg border border-blue-400/40 bg-blue-400/10 px-3 py-2 text-xs text-blue-300 transition-colors hover:bg-blue-400/20"
+            className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-xs text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white"
           >
-            <span className="truncate">Sincronizar progresso</span>
-            <LogIn className="h-3.5 w-3.5 shrink-0 text-blue-400" />
+            <span className="truncate">Entrar para sincronizar</span>
+            <LogIn className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
           </Link>
         )}
       </div>

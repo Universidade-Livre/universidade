@@ -76,6 +76,8 @@ export function NavbarAccount() {
           className="flex cursor-pointer items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60"
         >
           <UserAvatar src={user.image ?? undefined} alt={name} />
+          <p className="truncate text-sm font-medium text-zinc-100">{name}</p>
+
           <ChevronDown aria-hidden="true" className="h-4 w-4 text-zinc-400" />
         </button>
       </DropdownMenuTrigger>

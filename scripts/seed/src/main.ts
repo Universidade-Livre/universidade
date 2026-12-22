@@ -1,3 +1,4 @@
+import courseAI from "@/data/courseAI";
 import courseCC from "@/data/courseCC";
 import courseMath from "@/data/courseMath";
 import { db } from "@/lib/prisma";
@@ -13,7 +14,7 @@ async function main() {
   try {
     const youtubeService: YoutubeService = new YoutubeService(youtubeApiKey);
     const courseService: CourseService = new CourseService(youtubeService);
-    for (const course of [courseCC, courseMath]) {
+    for (const course of [courseCC, courseMath, courseAI]) {
       await courseService.create(course);
     }
   } finally {

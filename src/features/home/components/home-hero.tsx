@@ -1,15 +1,22 @@
 import bannerSimpleImg from "@/assets/bannerSimple.png";
 import { Button } from "@/shared/components/ui/button";
-import { ArrowRight, BookOpen, Map, User } from "lucide-react";
+import { routes } from "@/shared/lib/routes";
+import {
+  Binary,
+  BookOpen,
+  BrainCircuit,
+  Calculator,
+  Map,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 
 const HERO_TYPEWRITER_WORDS = [
-  { text: "Planeje," },
-  { text: "acompanhe" },
+  { text: "Estude," },
+  { text: "pratique" },
   { text: "e" },
-  { text: "aprenda." },
+  { text: "construa." },
 ];
 
 const TypewriterEffect = dynamic(
@@ -20,90 +27,110 @@ const TypewriterEffect = dynamic(
   {
     loading: () => (
       <span className="text-lg font-semibold text-white sm:text-2xl md:text-3xl lg:text-4xl">
-        Planeje, acompanhe e aprenda.
+        Estude, pratique e construa.
       </span>
     ),
   },
 );
 
+const INTEGRATED_TRACKS = [
+  {
+    slug: "ciencia-da-computacao",
+    label: "Ciência da Computação",
+    icon: Binary,
+  },
+  {
+    slug: "matematica",
+    label: "Matemática",
+    icon: Calculator,
+  },
+  {
+    slug: "inteligencia-artificial",
+    label: "Inteligência Artificial",
+    icon: BrainCircuit,
+  },
+] as const;
+
 export const HomeHero = () => {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-10 px-6 py-10 sm:gap-12 sm:px-10 sm:py-12 md:min-h-[calc(100svh-3.5rem)] md:flex-row md:gap-16 md:py-0 lg:px-14">
-      <div className="flex order-last flex-1 flex-col items-center text-center md:order-0 md:items-start md:text-left">
-        <h1 className="mb-6 sm:mb-7 text-[3rem] sm:text-5xl md:text-[5.1rem] lg:text-[5.6rem] font-semibold leading-none sm:leading-[0.95] tracking-[-0.03em] bg-clip-text text-transparent bg-linear-to-br from-ubl-green to-ubl-blue">
+    <section className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-10 px-6 py-10 sm:gap-12 sm:px-10 sm:py-12 md:min-h-[calc(100svh-3.5rem)] md:flex-row md:gap-16 md:py-0 lg:px-14">
+      <div className="order-last flex flex-1 flex-col items-center text-center md:order-0 md:items-start md:text-left">
+        <div className="mb-5 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+          {INTEGRATED_TRACKS.map((track) => {
+            const Icon = track.icon;
+            return (
+              <Link
+                key={track.slug}
+                href={routes.myCourse(track.slug)}
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-900 hover:text-white"
+              >
+                <Icon className="h-3.5 w-3.5 text-ubl-green" />
+                <span>{track.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
+        <h1 className="mb-5 bg-linear-to-br from-ubl-green to-ubl-blue bg-clip-text text-[2.75rem] leading-none font-semibold tracking-[-0.03em] text-transparent sm:mb-6 sm:text-5xl sm:leading-[0.95] md:text-[4.8rem] lg:text-[5.3rem]">
           Universidade{" "}
           <span className="whitespace-nowrap">Brasileira Livre</span>
         </h1>
 
-        <p className="max-w-2xl text-base font-light leading-relaxed text-zinc-100/90 sm:text-xl md:text-2xl">
-          Uma plataforma{" "}
+        <p className="max-w-2xl text-base leading-relaxed font-light text-zinc-200/90 sm:text-lg md:text-xl">
+          Formações universitárias abertas e integradas em{" "}
           <span className="font-semibold text-zinc-50">
-            sem fins lucrativos
-          </span>{" "}
-          de apoio de estudantes e conhecimentos em torno de diferentes
-          currículos de código aberto.
+            Computação, Matemática e Inteligência Artificial
+          </span>
+          , organizadas por etapas com aulas, leituras técnicas, laboratórios práticos, questões comentadas, bibliografia e comunidade.
         </p>
 
-        <div className="mt-6 sm:mt-8">
+        <div className="mt-6 sm:mt-7">
           <TypewriterEffect
             words={HERO_TYPEWRITER_WORDS}
-            className="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-semibold text-left"
-            cursorClassName="bg-ubl-blue h-4 sm:h-5 md:h-7 lg:h-9"
+            className="text-left text-lg font-semibold sm:text-2xl md:text-3xl"
+            cursorClassName="bg-ubl-blue h-4 sm:h-5 md:h-7"
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full mt-8 sm:mt-10 max-w-2xl mx-auto md:mx-0">
+        <div className="mx-auto mt-8 grid w-full max-w-xl grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:mx-0">
           <Button
             asChild
-            size={"lg"}
-            className="h-12 bg-zinc-800/95 text-zinc-100 shadow-lg shadow-black/30 hover:bg-zinc-800/80 sm:h-14"
+            size="lg"
+            className="h-12 rounded-xl bg-zinc-100 font-semibold text-zinc-950 hover:bg-white sm:h-13"
           >
-            <a
-              href="https://github.com/Universidade-Livre"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2"
-            >
-              <User className="w-4 h-4" />
-              <span className="text-base sm:text-xl">Sobre nós</span>
-            </a>
-          </Button>
-
-          <Button
-            asChild
-            size={"lg"}
-            className="h-12 bg-ubl-blue/80 text-white hover:bg-ubl-blue/90 sm:h-14"
-          >
-            <Link href="/grade-curricular" className="flex items-center gap-2">
-              <Map className="w-4 h-4" />
-              <span className="text-base sm:text-xl">Explorar Grade</span>
-              <ArrowRight className="w-4 h-4" />
+            <Link href={routes.myCourse()} className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4" />
+              <span className="text-base">Acessar portal de estudos</span>
             </Link>
           </Button>
 
           <Button
             asChild
-            size={"lg"}
-            className="col-span-1 h-12 bg-ubl-green/80 text-white hover:bg-ubl-green/90 sm:col-span-2 sm:h-14"
+            size="lg"
+            variant="outline"
+            className="h-12 rounded-xl border-zinc-800 bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800 sm:h-13"
           >
-            <Link href="/meu-curso" className="flex items-center gap-2">
-              <BookOpen className="w-4 h-4" />
-              <span className="text-base sm:text-xl">Começar a Estudar</span>
-              <ArrowRight className="w-4 h-4" />
+            <Link
+              href={routes.curriculum()}
+              className="flex items-center gap-2"
+            >
+              <Map className="h-4 w-4 text-ubl-green" />
+              <span className="text-base">Explorar grade curricular</span>
             </Link>
           </Button>
         </div>
       </div>
 
-      <div className="flex order-first w-full flex-1 items-center justify-center md:order-0">
+      <div className="order-first flex w-full flex-1 items-center justify-center md:order-0">
         <Image
           src={bannerSimpleImg}
-          alt="Banner UBL"
+          alt="Banner Universidade Brasileira Livre"
           preload
-          className="w-full max-w-48 sm:max-w-xs md:max-w-md lg:max-w-lg h-auto object-contain"
+          className="h-auto w-full max-w-48 object-contain sm:max-w-xs md:max-w-md lg:max-w-lg"
         />
       </div>
-    </main>
+    </section>
   );
 };
 
