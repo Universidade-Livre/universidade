@@ -3,7 +3,6 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/components/ui/breadcrumb";
 import { routes } from "@/shared/lib/routes";
@@ -84,9 +83,15 @@ export const LessonProgressBreadcrumb = ({
         )}
 
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className="block truncate font-medium text-zinc-200">
-            {subject.name}
-          </BreadcrumbPage>
+          <BreadcrumbLink asChild>
+            <Link
+              href={routes.subject(subject.slug)}
+              prefetch={false}
+              className="block truncate font-medium text-zinc-200 transition-colors hover:text-white"
+            >
+              {subject.name}
+            </Link>
+          </BreadcrumbLink>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

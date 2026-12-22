@@ -16,8 +16,32 @@ describe("routes", () => {
     expect(routes.myCourse("matematica", 2)).toBe(
       "/meu-curso/matematica?etapa=2",
     );
+    expect(routes.coursePractice("ciencia-da-computacao")).toBe(
+      "/meu-curso/ciencia-da-computacao/pratica",
+    );
+    expect(routes.courseLibrary("ciencia-da-computacao")).toBe(
+      "/meu-curso/ciencia-da-computacao/biblioteca",
+    );
+    expect(routes.courseCommunity("ciencia-da-computacao")).toBe(
+      "/meu-curso/ciencia-da-computacao/comunidade",
+    );
     expect(routes.subject("teoria-dos-grafos")).toBe(
       "/disciplinas/teoria-dos-grafos",
+    );
+    expect(routes.subjectReadings("teoria-dos-grafos")).toBe(
+      "/disciplinas/teoria-dos-grafos/leituras",
+    );
+    expect(routes.subjectLabs("teoria-dos-grafos")).toBe(
+      "/disciplinas/teoria-dos-grafos/labs",
+    );
+    expect(routes.subjectQuestions("teoria-dos-grafos")).toBe(
+      "/disciplinas/teoria-dos-grafos/questoes",
+    );
+    expect(routes.subjectBooks("teoria-dos-grafos")).toBe(
+      "/disciplinas/teoria-dos-grafos/bibliografia",
+    );
+    expect(routes.subjectCommunity("teoria-dos-grafos")).toBe(
+      "/disciplinas/teoria-dos-grafos/comunidade",
     );
     expect(routes.lesson("lesson-xyz")).toBe("/aulas/lesson-xyz");
   });

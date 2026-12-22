@@ -18,7 +18,10 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Clock,
+  FileText,
+  FlaskConical,
   GitBranch,
+  HelpCircle,
   Layers,
   Play,
   PlayCircle,
@@ -122,7 +125,7 @@ const StageSection = memo(({
                 </h4>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400">
+              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs text-zinc-400">
                 <span className="inline-flex items-center gap-1.5">
                   <PlayCircle className="h-3.5 w-3.5 text-zinc-500" />
                   <span>{`${subject.lessons} aulas`}</span>
@@ -133,6 +136,18 @@ const StageSection = memo(({
                     <span>{formatDuration(subject.lessonsDurationSeconds)}</span>
                   </span>
                 )}
+                <span className="inline-flex items-center gap-1 text-zinc-400">
+                  <FileText className="h-3 w-3 text-zinc-500" />
+                  <span>Leitura</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-zinc-400">
+                  <FlaskConical className="h-3 w-3 text-zinc-500" />
+                  <span>Lab</span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-zinc-400">
+                  <HelpCircle className="h-3 w-3 text-zinc-500" />
+                  <span>Questões</span>
+                </span>
                 {subject.books.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="h-3.5 w-3.5 text-zinc-500" />
@@ -155,16 +170,12 @@ const StageSection = memo(({
 
             <div className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-3">
               <Link
-                href={
-                  subject.firstLessonId
-                    ? routes.lesson(subject.firstLessonId)
-                    : routes.subject(subject.slug)
-                }
+                href={routes.subject(subject.slug)}
                 prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
               >
                 <Play className="h-3 w-3" />
-                <span>Assistir aulas</span>
+                <span>Abrir módulo completo</span>
               </Link>
 
               {!singleCourseMode && (

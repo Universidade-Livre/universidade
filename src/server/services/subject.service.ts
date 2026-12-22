@@ -1,12 +1,15 @@
 import "server-only";
 
+import { toLessonFromModel } from "@/server/mappers/lesson.mapper";
 import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
 import {
   getAllCatalogSubjectModels,
   getLessonSubjectMappingsByLessonIds,
   getSubjectFirstLessonIdModel,
+  getSubjectStudyBundleBySlugOrIdModel,
 } from "@/server/repositories/subject.repository";
 import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
+import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { cacheLife, cacheTag } from "next/cache";
@@ -50,6 +53,33 @@ export async function getFirstLessonIdBySubjectSlugOrId(
   return (
     matched.firstLessonId ?? (await getSubjectFirstLessonIdModel(matched.id))
   );
+}
+
+export interface SubjectStudyDetail {
+  subject: Subject;
+  lessons: Lesson[];
+}
+
+export async function getSubjectDetailBySlugOrId(
+  slugOrId: string,
+): Promise<SubjectStudyDetail | null> {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.subjectBySlugOrId(slugOrId),
+  );
+
+  const bundle = await getSubjectStudyBundleBySlugOrIdModel(slugOrId);
+  if (!bundle) {
+    return null;
+  }
+
+  return {
+    subject: toSubjectFromModel(bundle.subject),
+    lessons: bundle.lessons.map(toLessonFromModel),
+  };
 }
 
 // Avoid combinatorial cache keys for arbitrary guest lessonId subsets:
