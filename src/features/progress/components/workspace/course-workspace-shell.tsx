@@ -4,7 +4,7 @@ import {
   CourseWorkspaceProvider,
   useCourseWorkspace,
 } from "@/features/progress/components/workspace/course-workspace-context";
-import CourseWorkspaceSidebar from "@/features/progress/components/workspace/course-workspace-sidebar";
+import CourseWorkspaceSidebar from "./sidebar/course-workspace-sidebar";
 import {
   Dialog,
   DialogContent,
