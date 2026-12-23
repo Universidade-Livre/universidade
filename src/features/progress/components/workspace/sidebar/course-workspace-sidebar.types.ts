@@ -3,14 +3,14 @@ import type { computeSemesterProgress } from "@/features/progress/lib/course-pro
 import type { Course } from "@/shared/types/course/course.interface";
 
 export type CourseSemester = Course["semesters"][number];
-export type CourseSubject = CourseSemester["subjects"][number];
+type CourseSubject = CourseSemester["subjects"][number];
 
 export type GetSubjectLessonProgress = ReturnType<
   typeof useUserSubjectLessonProgress
 >["getSubjectLessonProgress"];
 
 export type SubjectLessonProgress = ReturnType<GetSubjectLessonProgress>;
-export type SemesterProgressMetrics = ReturnType<
+type SemesterProgressMetrics = ReturnType<
   typeof computeSemesterProgress
 >;
 

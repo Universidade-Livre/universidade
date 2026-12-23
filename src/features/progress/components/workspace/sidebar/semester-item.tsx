@@ -37,7 +37,7 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
 
   return (
     <li className="rounded-lg">
-      <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-surface-tertiary">
+      <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-900">
         <button
           type="button"
           aria-expanded={isExpanded}
@@ -48,7 +48,7 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
               : `Expandir Etapa ${semesterNumber}`
           }
           onClick={handleToggle}
-          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-surface-elevated hover:text-zinc-100"
+          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
         >
           {isExpanded ? (
             <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
