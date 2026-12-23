@@ -2686,8 +2686,7 @@ INSERT INTO public.subject_book ("id", "name", "url", "subjectId") VALUES
 	('cmlpywyz9001zs1cmy2j5nroq', 'Livros sobre Deep Learning', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/32_deep_learning.md', 'cmlpywyz8001ys1cm992rj78s'),
 	('cmlpywyzb0021s1cmlr8ubbsl', 'Livros sobre Compiladores', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/33_compilers.md', 'cmlpywyza0020s1cmj5looywn'),
 	('cmlpywyzd0023s1cmved2tdkj', 'Livros sobre Computação Quântica', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/34_quantum_copmputing.md', 'cmlpywyzd0022s1cmqgxkwo8q'),
-	('cmlpywyzg0025s1cmddmj0ah0', 'Livros sobre Metodologia de Pesquisa', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/35_methodology.md', 'cmlpywyzf0024s1cm9rinfrrx')
-ON CONFLICT DO NOTHING;
+	('cmlpywyzg0025s1cmddmj0ah0', 'Livros sobre Metodologia de Pesquisa', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/bibliography/35_methodology.md', 'cmlpywyzf0024s1cm9rinfrrx');
 
 
 --
@@ -2740,111 +2739,6 @@ INSERT INTO public.subject_prerequisite ("courseId", "dependentId", "prerequisit
 	('cmlpyxkmf016is1cm97atwbzb', 'cmlpyxknw017gs1cmpni8awgr', 'cmlpyxkn3016xs1cmqvz4xml7'),
 	('cmlpyxkmf016is1cm97atwbzb', 'cmlpyxknz017is1cmeap5khwh', 'cmlpyxknj0178s1cme1zytpez'),
 	('cmlpyxkmf016is1cm97atwbzb', 'cmlpyxknz017is1cmeap5khwh', 'cmlpyxknx017hs1cm6e4ktcye')
-ON CONFLICT DO NOTHING;
-
-
--- ============================================================================
--- Integrated Course Track: Inteligência Artificial (Computação + Matemática + IA)
--- ============================================================================
-
-INSERT INTO public.course ("id", "slug", "name", "alternativeName", "description") VALUES
-	('cmlpyz0000200s1cmai000001', 'inteligencia-artificial', 'Inteligência Artificial', 'Engenharia de IA', 'Formação integrada conectando Matemática universitária, Ciência da Computação, Redes Neurais, LLMs, RAG e Sistemas Agênticos.')
-ON CONFLICT ("id") DO UPDATE SET
-	"description" = EXCLUDED."description",
-	"alternativeName" = EXCLUDED."alternativeName";
-
-UPDATE public.course SET "description" = 'Da arquitetura de computadores, estruturas de dados e algoritmos até sistemas operacionais, compiladores e sistemas distribuídos.'
-WHERE "slug" = 'ciencia-da-computacao' AND "description" IS NULL;
-
-UPDATE public.course SET "description" = 'Formação rigorosa em lógica, cálculo, álgebra linear, análise, topologia, estruturas algébricas e probabilidade.'
-WHERE "slug" = 'matematica' AND "description" IS NULL;
-
-INSERT INTO public.semester ("id", "number", "courseId") VALUES
-	('cmlpyz0000201s1cmai000002', 1, 'cmlpyz0000200s1cmai000001'),
-	('cmlpyz0000202s1cmai000003', 2, 'cmlpyz0000200s1cmai000001'),
-	('cmlpyz0000203s1cmai000004', 3, 'cmlpyz0000200s1cmai000001'),
-	('cmlpyz0000204s1cmai000005', 4, 'cmlpyz0000200s1cmai000001')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.subject ("id", "slug", "name", "description", "category", "url") VALUES
-	('cmlpyz0010210s1cmai000010', 'fundamentos-de-modelos-e-llms', 'Fundamentos de Modelos e LLMs', 'Acompanhe o caminho do texto bruto até a predição probabilística: tokenização subword, embeddings, autoatenção em Transformers e calibração.', 'Inteligência Artificial', 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi'),
-	('cmlpyz0020211s1cmai000011', 'inferencia-e-engenharia-de-contexto', 'Inferência e Engenharia de Contexto', 'Domine KV Cache, quantização, saídas estruturadas com schemas rigorosos, orçamento de janela de contexto e avaliação sistemática.', 'Inteligência Artificial', 'https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ'),
-	('cmlpyz0030212s1cmai000012', 'busca-vetorial-e-arquiteturas-rag', 'Busca Vetorial e Arquiteturas RAG', 'Projete motores híbridos BM25 + embeddings, índices HNSW, chunking semântico, reranking e geração ancorada em fontes verificáveis.', 'Inteligência Artificial', 'https://www.youtube.com/playlist?list=PLoROMvodv4rOSH4v6133s9LFPRHjEmbmJ'),
-	('cmlpyz0040213s1cmai000013', 'agentes-autonomos-e-orquestracao', 'Agentes Autônomos e Orquestração', 'Construa fluxos determinísticos e loops agênticos com tool calling tipado, subagentes, memória de estado e segurança contra prompt injection.', 'Inteligência Artificial', 'https://www.youtube.com/playlist?list=PLoROMvodv4rOca_Ovz1DvdtWuz8BfSWL2')
-ON CONFLICT ("id") DO UPDATE SET
-	"description" = EXCLUDED."description";
-
-INSERT INTO public.semester_subject ("semesterId", "subjectId", "number") VALUES
-	-- Etapa 1: Base Matemática & Programação Científica (integrada com Computação & Matemática)
-	('cmlpyz0000201s1cmai000002', 'cmlpywywu0008s1cmj1xfu6s5', 1),
-	('cmlpyz0000201s1cmai000002', 'cmlpywywx000as1cm1vym7jxp', 2),
-	('cmlpyz0000201s1cmai000002', 'cmlpywyx2000ds1cmymfbsnmb', 3),
-	('cmlpyz0000201s1cmai000002', 'cmlpywyx5000fs1cmxxy65dje', 4),
-	-- Etapa 2: Algoritmos, Probabilidade & Computação Numérica
-	('cmlpyz0000202s1cmai000003', 'cmlpywyx8000hs1cmagpk3fw4', 1),
-	('cmlpyz0000202s1cmai000003', 'cmlpywyxn000ss1cmuir89pgf', 2),
-	('cmlpyz0000202s1cmai000003', 'cmlpywyxp000us1cm1e0gjkxw', 3),
-	('cmlpyz0000202s1cmai000003', 'cmlpywyxz0011s1cm5erorhou', 4),
-	-- Etapa 3: Otimização, Aprendizado de Máquina & Fundamentos de LLMs
-	('cmlpyz0000203s1cmai000004', 'cmlpywyyk001gs1cmof2c7x9d', 1),
-	('cmlpyz0000203s1cmai000004', 'cmlpywyyu001ns1cm0zgqplnu', 2),
-	('cmlpyz0000203s1cmai000004', 'cmlpywyz8001ys1cm992rj78s', 3),
-	('cmlpyz0000203s1cmai000004', 'cmlpyz0010210s1cmai000010', 4),
-	-- Etapa 4: Engenharia de IA Aplicada, RAG & Sistemas Agênticos
-	('cmlpyz0000204s1cmai000005', 'cmlpyz0020211s1cmai000011', 1),
-	('cmlpyz0000204s1cmai000005', 'cmlpyz0030212s1cmai000012', 2),
-	('cmlpyz0000204s1cmai000005', 'cmlpyz0040213s1cmai000013', 3)
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.lesson ("id", "number", "name", "durationSeconds", "embedUrl", "subjectId") VALUES
-	-- Fundamentos de Modelos e LLMs (5 aulas)
-	('cmlpyz1010220s1cmai000101', 1, 'Tokenização e Vocabulários Subword (BPE)', 1240, 'https://www.youtube.com/embed/zduSFxRajkE', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz1020221s1cmai000102', 2, 'Embeddings e Geometria Semântica em Alta Dimensão', 1180, 'https://www.youtube.com/embed/wjZofJX0v4M', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz1030222s1cmai000103', 3, 'LLMs, Transformers e Mecanismo de Autoatenção', 1560, 'https://www.youtube.com/embed/eMlx5fFNoYc', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz1040223s1cmai000104', 4, 'Treinamento, Pós-Treino (SFT) e Alinhamento', 1320, 'https://www.youtube.com/embed/kCc8FmEb1nY', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz1050224s1cmai000105', 5, 'Calibração de Probabilidades, Incerteza e Abstenção', 1140, 'https://www.youtube.com/embed/9-Jl0dxWQs8', 'cmlpyz0010210s1cmai000010'),
-	-- Inferência e Engenharia de Contexto (4 aulas)
-	('cmlpyz2010230s1cmai000201', 1, 'Anatomia da Inferência: Prefill, Decode e KV Cache', 1290, 'https://www.youtube.com/embed/zjkBMFhNj_g', 'cmlpyz0020211s1cmai000011'),
-	('cmlpyz2020231s1cmai000202', 2, 'Engenharia de Contexto, Prefix Caching e Janelas Longas', 1170, 'https://www.youtube.com/embed/7xTGNNLPyMI', 'cmlpyz0020211s1cmai000011'),
-	('cmlpyz2030232s1cmai000203', 3, 'Geração Estruturada, Schemas e Decodificação Guiada', 1080, 'https://www.youtube.com/embed/VMj-3S1tku0', 'cmlpyz0020211s1cmai000011'),
-	('cmlpyz2040233s1cmai000204', 4, 'Avaliação Sistemática (Evals), Latência e Quantização', 1350, 'https://www.youtube.com/embed/PaCmpygFfXo', 'cmlpyz0020211s1cmai000011'),
-	-- Busca Vetorial e Arquiteturas RAG (4 aulas)
-	('cmlpyz3010240s1cmai000301', 1, 'Representações Densas, Cosseno e Índices HNSW', 1200, 'https://www.youtube.com/embed/wjZofJX0v4M', 'cmlpyz0030212s1cmai000012'),
-	('cmlpyz3020241s1cmai000302', 2, 'Chunking Semântico, Metadados e Ingestão Técnica', 1110, 'https://www.youtube.com/embed/7xTGNNLPyMI', 'cmlpyz0030212s1cmai000012'),
-	('cmlpyz3030242s1cmai000303', 3, 'Busca Híbrida (BM25 + Vetores) e Fusão RRF', 1260, 'https://www.youtube.com/embed/eMlx5fFNoYc', 'cmlpyz0030212s1cmai000012'),
-	('cmlpyz3040243s1cmai000304', 4, 'Reranking Cross-Encoder, Grounding e Verificação de Citações', 1185, 'https://www.youtube.com/embed/9-Jl0dxWQs8', 'cmlpyz0030212s1cmai000012'),
-	-- Agentes Autônomos e Orquestração (4 aulas)
-	('cmlpyz4010250s1cmai000401', 1, 'Workflows Determinísticos vs Loops Agênticos', 1150, 'https://www.youtube.com/embed/zjkBMFhNj_g', 'cmlpyz0040213s1cmai000013'),
-	('cmlpyz4020251s1cmai000402', 2, 'Tool Calling Tipado, Sandboxes e Recuperação de Falhas', 1320, 'https://www.youtube.com/embed/kCc8FmEb1nY', 'cmlpyz0040213s1cmai000013'),
-	('cmlpyz4030252s1cmai000403', 3, 'Orquestração Multi-Agente, Memória e Grafos de Execução', 1280, 'https://www.youtube.com/embed/7xTGNNLPyMI', 'cmlpyz0040213s1cmai000013'),
-	('cmlpyz4040253s1cmai000404', 4, 'Segurança Agêntica, Guardrails e Observabilidade em Produção', 1190, 'https://www.youtube.com/embed/zduSFxRajkE', 'cmlpyz0040213s1cmai000013')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.subject_book ("id", "name", "url", "subjectId") VALUES
-	('cmlpyz5010260s1cmai000501', 'Speech and Language Processing (Jurafsky & Martin — Stanford Open Draft)', 'https://web.stanford.edu/~jurafsky/slp3/', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz5020261s1cmai000502', 'Understanding Deep Learning (Simon J. D. Prince — Open Access)', 'https://udlbook.github.io/udlbook/', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz5030262s1cmai000503', 'AI Engineering Resources & Open Notes (Chip Huyen)', 'https://github.com/chiphuyen/aie-book', 'cmlpyz0020211s1cmai000011'),
-	('cmlpyz5040263s1cmai000504', 'Introduction to Information Retrieval (Manning, Raghavan & Schütze)', 'https://nlp.stanford.edu/IR-book/', 'cmlpyz0030212s1cmai000012'),
-	('cmlpyz5050264s1cmai000505', 'Artificial Intelligence: A Modern Approach (Russell & Norvig)', 'https://aima.cs.berkeley.edu/', 'cmlpyz0040213s1cmai000013')
-ON CONFLICT DO NOTHING;
-
-INSERT INTO public.subject_prerequisite ("courseId", "dependentId", "prerequisiteId") VALUES
-	('cmlpyz0000200s1cmai000001', 'cmlpywyx2000ds1cmymfbsnmb', 'cmlpywywx000as1cm1vym7jxp'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyx5000fs1cmxxy65dje', 'cmlpywywx000as1cm1vym7jxp'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyx8000hs1cmagpk3fw4', 'cmlpywywu0008s1cmj1xfu6s5'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyxn000ss1cmuir89pgf', 'cmlpywyx2000ds1cmymfbsnmb'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyxp000us1cm1e0gjkxw', 'cmlpywyx2000ds1cmymfbsnmb'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyxz0011s1cm5erorhou', 'cmlpywywu0008s1cmj1xfu6s5'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyyk001gs1cmof2c7x9d', 'cmlpywyx5000fs1cmxxy65dje'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyyu001ns1cm0zgqplnu', 'cmlpywyx8000hs1cmagpk3fw4'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyyu001ns1cm0zgqplnu', 'cmlpywyxn000ss1cmuir89pgf'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyz8001ys1cm992rj78s', 'cmlpywyyu001ns1cm0zgqplnu'),
-	('cmlpyz0000200s1cmai000001', 'cmlpywyz8001ys1cm992rj78s', 'cmlpywyx5000fs1cmxxy65dje'),
-	('cmlpyz0000200s1cmai000001', 'cmlpyz0010210s1cmai000010', 'cmlpywyz8001ys1cm992rj78s'),
-	('cmlpyz0000200s1cmai000001', 'cmlpyz0020211s1cmai000011', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz0000200s1cmai000001', 'cmlpyz0030212s1cmai000012', 'cmlpyz0010210s1cmai000010'),
-	('cmlpyz0000200s1cmai000001', 'cmlpyz0040213s1cmai000013', 'cmlpyz0020211s1cmai000011'),
-	('cmlpyz0000200s1cmai000001', 'cmlpyz0040213s1cmai000013', 'cmlpyz0030212s1cmai000012')
 ON CONFLICT DO NOTHING;
 
 

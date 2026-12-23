@@ -71,7 +71,7 @@ export const SubjectNavItem = memo(function SubjectNavItem({
                 prefetch={false}
                 onClick={onNavigate}
                 title={name}
-                className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-zinc-400 transition-colors hover:bg-surface-tertiary hover:text-zinc-100"
+                className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-100"
             >
                 <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                     <SubjectStatusIcon status={status} />
