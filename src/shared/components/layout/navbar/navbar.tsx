@@ -13,7 +13,7 @@ export const Navbar = () => {
   const isCourseWorkspace = isStudyWorkspacePath(pathname);
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-secondary bg-card/95 backdrop-blur-md">
+    <header className="h-14 border-b border-secondary bg-card/95 backdrop-blur-md">
       <div
         className={cn(
           "mx-auto grid h-full w-full grid-cols-[auto_1fr] items-center px-4 sm:px-6 md:grid-cols-[1fr_auto_1fr]",

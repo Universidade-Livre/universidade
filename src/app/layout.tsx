@@ -1,5 +1,6 @@
 import Providers from "@/app/providers";
 import BackgroundGrid from "@/shared/components/layout/background-grid";
+import BetaBanner from "@/shared/components/layout/beta-banner";
 import Footer from "@/shared/components/layout/footer";
 import Navbar from "@/shared/components/layout/navbar/navbar";
 import { SITE_NAME, SITE_URL } from "@/shared/lib/site";
@@ -49,13 +50,17 @@ export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
             <BackgroundGrid />
           </Suspense>
           <div className="relative z-10 min-h-screen flex flex-col">
-            <Suspense
-              fallback={
-                <header className="sticky top-0 z-40 h-14 border-b border-secondary bg-card/95 backdrop-blur-md" />
-              }
-            >
-              <Navbar />
-            </Suspense>
+            <div className="sticky top-0 z-40">
+              <Suspense
+                fallback={
+                  <header className="h-14 border-b border-secondary bg-card" />
+                }
+              >
+                <Navbar />
+                <BetaBanner />
+
+              </Suspense>
+            </div>
             <main className="flex-1">
               {children}
             </main>
