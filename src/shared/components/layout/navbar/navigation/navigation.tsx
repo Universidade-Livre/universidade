@@ -31,12 +31,15 @@ export const Navigation = ({
       )}
     >
       <NavigationMenuList
-        className={cn("gap-1.5 font-sans", mobile && "flex-col items-start gap-2")}
+        className={cn(
+          "gap-1 font-sans whitespace-nowrap lg:gap-1.5",
+          mobile && "w-full flex-col items-stretch gap-1",
+        )}
       >
         {items.map((item) => (
           <NavigationItem key={item.href} href={item.href}>
             <NavigationIcon icon={item.icon} />
-            <span>{item.label}</span>
+            <span className="whitespace-nowrap">{item.label}</span>
           </NavigationItem>
         ))}
       </NavigationMenuList>

@@ -23,25 +23,28 @@ export function NavbarAccount() {
   const [isLoggingOut, startLogoutTransition] = useTransition();
 
   if (isPending) {
-    return <Skeleton className="h-8 w-28 rounded-full bg-zinc-800" />;
+    return (
+      <Skeleton className="h-8 w-8 rounded-full bg-secondary sm:w-28" />
+    );
   }
 
   const user = session?.user ?? null;
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <Link
           href={routes.signUp()}
-          className="hidden text-sm text-zinc-300 transition hover:text-zinc-100 sm:inline-flex"
+          className="hidden whitespace-nowrap text-xs font-medium text-zinc-300 transition-colors hover:text-white lg:inline-flex"
         >
           Criar conta
         </Link>
         <Link
           href={routes.login()}
-          className="inline-flex items-center gap-2 rounded-full border border-blue-400/60 bg-blue-400/10 px-3.5 py-1.5 text-sm font-medium text-blue-400 transition hover:bg-blue-400/20"
+          className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-ubl-blue/50  px-2.5 text-xs font-medium transition-colors hover:bg-ubl-blue/25 sm:px-3.5 sm:text-sm"
         >
-          <CircleUserRound aria-hidden="true" className="h-4 w-4" />
-          <span>Fazer login</span>
+          <CircleUserRound aria-hidden="true" className="h-4 w-4 shrink-0" />
+          <span className="hidden sm:inline">Fazer login</span>
+          <span className="sm:hidden">Entrar</span>
         </Link>
       </div>
     );
@@ -73,12 +76,16 @@ export function NavbarAccount() {
         <button
           type="button"
           aria-label={`Menu da conta de ${name}`}
-          className="flex cursor-pointer items-center gap-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60"
+          className="flex min-w-0 cursor-pointer items-center gap-2 rounded-full py-0.5 pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <UserAvatar src={user.image ?? undefined} alt={name} />
-          <p className="truncate text-sm font-medium text-zinc-100">{name}</p>
-
-          <ChevronDown aria-hidden="true" className="h-4 w-4 text-zinc-400" />
+          <span className="hidden max-w-28 truncate text-sm font-medium text-zinc-100 sm:inline md:max-w-32 lg:max-w-44">
+            {name}
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="hidden h-4 w-4 shrink-0 text-zinc-400 sm:block"
+          />
         </button>
       </DropdownMenuTrigger>
 
