@@ -17,7 +17,7 @@ export const Navbar = () => {
       <div
         className={cn(
           "mx-auto flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]",
-          isCourseWorkspace ? "max-w-none" : "max-w-7xl",
+          "max-w-7xl",
         )}
       >
         <Link
