@@ -55,9 +55,9 @@ export const getTheme = (number: number) => {
       };
     default:
       return {
-        text: "text-zinc-400",
-        border: "border-zinc-400",
-        glow: "from-zinc-500/10 via-transparent",
+        text: "text-muted-foreground",
+        border: "border-border-strong",
+        glow: "from-muted/20 via-transparent",
       };
   }
 };
@@ -67,7 +67,7 @@ export const SemesterCard = ({ semesterNumber, label, className, children }: Sem
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border bg-zinc-900/80 p-5 sm:p-6",
+        "relative overflow-hidden rounded-2xl border border-border-subtle bg-card p-5 sm:p-6",
         className,
       )}
     >

@@ -13,28 +13,21 @@ export const CoursesGuestFooter = () => {
   }
 
   return (
-    <footer className="flex flex-col items-start justify-between gap-4 rounded-xl border border-zinc-800/80 bg-zinc-900/45 p-6 sm:flex-row sm:items-center">
+    <footer className="flex flex-col items-start justify-between gap-4 rounded-xl border border-border-subtle bg-card p-6 sm:flex-row sm:items-center">
       <div className="space-y-1">
-        <h2 className="text-base font-semibold text-zinc-100">
+        <h2 className="text-base font-semibold text-foreground">
           Progresso salvo automaticamente
         </h2>
-        <p className="text-sm text-zinc-400">
+        <p className="text-sm text-muted-foreground">
           Suas aulas concluídas ficam salvas neste navegador e são sincronizadas
           quando você cria uma conta gratuita.
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2.5">
-        <Button
-          asChild
-          variant="outline"
-          className="border-zinc-700 bg-zinc-900/70 text-zinc-100 hover:bg-zinc-800"
-        >
+        <Button asChild variant="outline">
           <Link href={routes.login()}>Entrar</Link>
         </Button>
-        <Button
-          asChild
-          className="bg-zinc-100 text-zinc-950 hover:bg-zinc-200"
-        >
+        <Button asChild variant="brand">
           <Link href={routes.signUp()}>Criar conta gratuita</Link>
         </Button>
       </div>

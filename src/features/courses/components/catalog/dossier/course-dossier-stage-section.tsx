@@ -48,12 +48,12 @@ export const CourseDossierStageSection = memo(
 
     return (
       <div className="space-y-5">
-        <div className="flex flex-col gap-3 border-b border-zinc-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            <h3 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {`Etapa ${semester.number}`}
             </h3>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400 sm:text-sm">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-muted-foreground sm:text-sm">
               <span>{`${semesterSummary.subjectsCount} disciplinas`}</span>
               <span>{`${semesterSummary.lessonsCount} aulas`}</span>
               {semesterSummary.totalDurationSeconds > 0 ? (
@@ -78,7 +78,7 @@ export const CourseDossierStageSection = memo(
               <button
                 type="button"
                 onClick={onToggleShowAll}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-700/80 bg-zinc-900/75 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-secondary px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
               >
                 {showAllStages ? (
                   <>
@@ -100,26 +100,26 @@ export const CourseDossierStageSection = memo(
           {semester.subjects.map((subject) => (
             <div
               key={subject.id}
-              className="flex flex-col justify-between gap-4 rounded-xl border border-zinc-800/85 bg-zinc-900/45 p-4 transition-colors hover:border-zinc-700 hover:bg-zinc-900/85"
+              className="flex flex-col justify-between gap-4 rounded-xl bg-muted p-4 transition-colors hover:bg-secondary"
             >
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <span className="inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md border border-zinc-700/80 bg-zinc-950 px-1.5 font-mono text-xs font-medium text-zinc-300">
+                  <span className="inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md bg-background px-1.5 text-xs font-semibold tabular-nums text-foreground">
                     {String(subject.number).padStart(2, "0")}
                   </span>
-                  <h4 className="text-base font-medium leading-snug text-zinc-100">
+                  <h4 className="text-base font-medium leading-snug text-foreground">
                     {subject.name}
                   </h4>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs tabular-nums text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <PlayCircle className="h-3.5 w-3.5 text-zinc-500" />
+                    <PlayCircle className="h-3.5 w-3.5" />
                     <span>{`${subject.lessons} aulas`}</span>
                   </span>
                   {subject.lessonsDurationSeconds > 0 ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5 text-zinc-500" />
+                      <Clock className="h-3.5 w-3.5" />
                       <span>
                         {formatDuration(subject.lessonsDurationSeconds)}
                       </span>
@@ -127,7 +127,7 @@ export const CourseDossierStageSection = memo(
                   ) : null}
                   {subject.books.length > 0 ? (
                     <span className="inline-flex items-center gap-1.5">
-                      <BookOpen className="h-3.5 w-3.5 text-zinc-500" />
+                      <BookOpen className="h-3.5 w-3.5" />
                       <span>
                         {`${subject.books.length} ${
                           subject.books.length === 1 ? "livro" : "livros"
@@ -138,14 +138,14 @@ export const CourseDossierStageSection = memo(
                 </div>
 
                 {subject.prerequisites.length > 0 ? (
-                  <p className="text-xs leading-relaxed text-zinc-400">
-                    <span className="text-zinc-500">Pré-requisitos: </span>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    <span className="text-foreground/75">Pré-requisitos: </span>
                     <span>{formatPrerequisites(subject.prerequisites)}</span>
                   </p>
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-zinc-800/70 pt-3">
+              <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
                 <Link
                   href={
                     subject.firstLessonId
@@ -153,7 +153,7 @@ export const CourseDossierStageSection = memo(
                       : routes.subject(subject.slug)
                   }
                   prefetch={false}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-950/80 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-500 hover:bg-zinc-800 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   <Play className="h-3 w-3" />
                   <span>Assistir aulas</span>
@@ -163,7 +163,7 @@ export const CourseDossierStageSection = memo(
                   <Link
                     href={routes.curriculum(courseSlug)}
                     prefetch={false}
-                    className="text-xs text-zinc-400 transition-colors hover:text-zinc-200"
+                    className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
                     Ver na grade
                   </Link>

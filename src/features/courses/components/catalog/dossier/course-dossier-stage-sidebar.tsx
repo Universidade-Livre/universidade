@@ -30,9 +30,9 @@ export const CourseDossierStageSidebar = memo(
     const theme = getCourseVisualTheme(courseSlug);
 
     return (
-      <aside className="border-b border-zinc-800/80 bg-zinc-900/35 p-4 sm:p-5 lg:border-b-0 lg:border-r">
+      <aside className="border-b border-border-subtle bg-sidebar p-4 sm:p-5 lg:border-b-0 lg:border-r">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-foreground/85">
             <Layers className="h-3.5 w-3.5" />
             <span>Etapas do curso</span>
           </span>
@@ -68,17 +68,17 @@ export const CourseDossierStageSidebar = memo(
                 aria-selected={isSelected}
                 onClick={() => onSelectSemester(semester.number)}
                 className={cn(
-                  "min-w-44 shrink-0 cursor-pointer rounded-xl border px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 lg:min-w-0",
+                  "min-w-44 shrink-0 cursor-pointer rounded-xl border px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-w-0",
                   isSelected
                     ? theme.activeTab
-                    : "border-zinc-800/90 bg-zinc-950/60 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900/80 hover:text-white",
+                    : "border-transparent bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">
                     {`Etapa ${semester.number}`}
                   </span>
-                  <span className="font-mono text-xs text-zinc-400">
+                  <span className="text-xs tabular-nums text-muted-foreground">
                     {`${semesterSummary.subjectsCount} ${
                       semesterSummary.subjectsCount === 1
                         ? "matéria"
@@ -86,7 +86,7 @@ export const CourseDossierStageSidebar = memo(
                     }`}
                   </span>
                 </div>
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-400">
+                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
                   <span>{`${semesterSummary.lessonsCount} aulas`}</span>
                   {semesterSummary.totalDurationSeconds > 0 ? (
                     <span>
