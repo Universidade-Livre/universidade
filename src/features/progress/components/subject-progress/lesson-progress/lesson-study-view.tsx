@@ -58,6 +58,10 @@ export const LessonStudyView = ({
     [toggleUserLessonProgress],
   );
 
+  const handleToggleCurrentCompleted = useCallback(() => {
+    void toggleUserLessonProgress(currentLesson.id);
+  }, [currentLesson.id, toggleUserLessonProgress]);
+
   const handleToggleFocusMode = useCallback(() => {
     setIsFocusMode((prev) => !prev);
   }, []);
@@ -87,6 +91,7 @@ export const LessonStudyView = ({
             previousLesson={previousLesson}
             nextLesson={nextLesson}
             isCompleted={isCurrentCompleted}
+            onToggleCompleted={handleToggleCurrentCompleted}
           />
 
           <LessonStudyTabs
