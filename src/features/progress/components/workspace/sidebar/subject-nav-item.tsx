@@ -34,7 +34,7 @@ const SubjectStatusIcon = ({ status }: { status: SubjectProgressStatus }) => {
         return (
             <span
                 aria-hidden="true"
-                className="block h-3 w-3 rounded-full border-2 border-ubl-green bg-ubl-green/20"
+                className="block h-2 w-2 rounded-full bg-ubl-blue-text"
             />
         );
     }
@@ -42,7 +42,7 @@ const SubjectStatusIcon = ({ status }: { status: SubjectProgressStatus }) => {
     return (
         <Circle
             aria-hidden="true"
-            className="h-3.5 w-3.5 text-zinc-700 group-hover:text-zinc-500"
+            className="h-3 w-3 text-muted-foreground/45 group-hover:text-muted-foreground"
         />
     );
 };
@@ -71,7 +71,7 @@ export const SubjectNavItem = memo(function SubjectNavItem({
                 prefetch={false}
                 onClick={onNavigate}
                 title={name}
-                className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-zinc-400 transition-colors hover:bg-zinc-900 hover:text-zinc-100"
+                className="group flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
             >
                 <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center">
                     <SubjectStatusIcon status={status} />
@@ -79,7 +79,7 @@ export const SubjectNavItem = memo(function SubjectNavItem({
 
                 <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
                     <span className="line-clamp-2 text-xs leading-snug">{name}</span>
-                    <span className="shrink-0 font-mono text-[10px] leading-none text-zinc-500">
+                    <span className="shrink-0 text-[10px] leading-none tabular-nums text-muted-foreground">
                         {`${completed}/${total}`}
                     </span>
                 </div>

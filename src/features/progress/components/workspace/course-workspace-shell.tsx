@@ -43,8 +43,8 @@ const WorkspaceFrame = ({
           isFocusMode
             ? "w-0 overflow-hidden border-r-0"
             : showDesktopSidebar
-              ? "w-72 border-r border-zinc-800 xl:w-76"
-              : "w-11 border-r border-zinc-800 bg-sidebar",
+              ? "w-72 border-r border-sidebar-border xl:w-76"
+              : "w-11 border-r border-sidebar-border bg-sidebar",
         )}
       >
         {showDesktopSidebar && (
@@ -62,7 +62,7 @@ const WorkspaceFrame = ({
               onClick={toggleSidebar}
               aria-label="Mostrar trilha do curso"
               title="Mostrar trilha do curso"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <PanelLeftOpen className="h-4 w-4" />
             </button>
@@ -73,7 +73,7 @@ const WorkspaceFrame = ({
       <Dialog open={isMobileDrawerOpen} onOpenChange={setMobileDrawerOpen}>
         <DialogContent
           showCloseButton={false}
-          className="fixed inset-y-0 left-0 top-0 h-dvh w-[min(20rem,88vw)] max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-y-0 border-l-0 border-r border-zinc-800 bg-sidebar p-0 shadow-2xl data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left sm:max-w-none lg:hidden"
+          className="fixed inset-y-0 left-0 top-0 h-dvh w-[min(20rem,88vw)] max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-y-0 border-l-0 border-r border-sidebar-border bg-sidebar p-0 shadow-2xl data-[state=open]:zoom-in-100 data-[state=closed]:zoom-out-100 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left sm:max-w-none lg:hidden"
         >
           <DialogTitle className="sr-only">
             {`Navegação do curso ${course.name}`}
