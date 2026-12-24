@@ -22,16 +22,16 @@ export const HomeProgressSkeleton = () => {
               <Skeleton className="h-9 w-32" />
             </div>
           </div>
-          <CardDescription className="mt-3 text-base sm:text-lg text-zinc-200/90 font-light leading-relaxed">
+          <CardDescription className="mt-3 text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
             <Skeleton className="h-[1.25em] w-full max-w-xs sm:max-w-md" />
           </CardDescription>
         </CardHeader>
         <ScrollArea className="h-60" viewportClassName="overscroll-y-contain">
           <div className="grid grid-cols-1 items-start gap-6 pt-0 pr-3 sm:grid-cols-2 sm:pr-4 lg:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Card key={index} className="text-left p-6 flex min-h-56 flex-col gap-3">
+              <Card key={index} variant="muted" className="text-left p-6 flex min-h-56 flex-col gap-3">
                 <CardHeader className="p-0 space-y-1">
-                  <CardDescription className="font-semibold text-gray-400 leading-tight line-clamp-2 sm:min-h-10 lg:min-h-0">
+                  <CardDescription className="font-semibold text-muted-foreground leading-tight line-clamp-2 sm:min-h-10 lg:min-h-0">
                     <div className="space-y-1">
                       <Skeleton className="h-[1.05em] w-full max-w-44" />
                       <Skeleton className="h-[1.05em] w-3/4 max-w-32" />
@@ -42,12 +42,12 @@ export const HomeProgressSkeleton = () => {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="mt-auto p-0 flex flex-col gap-1">
-                  <div className="flex items-center justify-between text-base text-gray-400">
+                  <div className="flex items-center justify-between text-base text-muted-foreground">
                     <Skeleton className="h-[1.1em] w-20" />
                     <Skeleton className="h-[1.1em] w-10" />
                   </div>
-                  <Skeleton className="mb-3 h-2 w-full bg-zinc-700/70" />
-                  <Skeleton className="h-10 w-full bg-zinc-300/25" />
+                  <Skeleton className="mb-3 h-1.5 w-full bg-secondary" />
+                  <Skeleton className="h-10 w-full bg-secondary" />
                 </CardContent>
               </Card>
             ))}

@@ -53,11 +53,11 @@ export const HomeProgress = () => {
       <Card className="w-full border-0 bg-card p-10 sm:p-14">
         <CardHeader className="p-0 pb-2">
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <CardTitle className="text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] bg-clip-text text-transparent bg-linear-to-br from-zinc-100 via-zinc-300 to-zinc-400">
+            <CardTitle className="text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
               Continue onde parou
             </CardTitle>
             <div className="flex items-center gap-3">
-              <span className="uppercase text-xs text-zinc-400">
+              <span className="text-xs text-muted-foreground">
                 Ordenar por
               </span>
               <Select
@@ -83,7 +83,7 @@ export const HomeProgress = () => {
               </Select>
             </div>
           </div>
-          <CardDescription className="mt-3 text-base sm:text-lg text-zinc-200/90 font-light leading-relaxed">
+          <CardDescription className="mt-3 text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
             Retome rapidamente os cursos em andamento.
           </CardDescription>
         </CardHeader>

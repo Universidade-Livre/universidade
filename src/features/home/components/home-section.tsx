@@ -35,10 +35,10 @@ export const HomeSection = ({
         )}
       >
         <div className="space-y-4">
-          <h2 className="mb-4 text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] bg-clip-text text-transparent bg-linear-to-br from-zinc-100 via-zinc-300 to-zinc-400">
+          <h2 className="mb-4 text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
             {title}
           </h2>
-          <p className="text-base sm:text-lg text-zinc-200/90 font-light leading-relaxed">
+          <p className="text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
             {description}
           </p>
           {children}

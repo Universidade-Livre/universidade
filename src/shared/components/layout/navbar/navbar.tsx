@@ -16,7 +16,7 @@ export const Navbar = () => {
             <span className="bg-linear-to-r from-ubl-green via-ubl-blue to-ubl-blue bg-clip-text text-2xl font-bold tracking-tight text-transparent sm:text-[1.75rem]">
               UBL
             </span>
-            <span className="hidden text-[10px] font-medium tracking-wide text-zinc-400 xl:block">
+            <span className="hidden text-[10px] font-medium tracking-wide text-muted-foreground xl:block">
               Universidade Brasileira Livre
             </span>
           </div>
