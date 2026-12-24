@@ -40,8 +40,8 @@ export const LessonPlaylistRail = memo(({
         isFocusMode
           ? "w-0 overflow-hidden border-l-0"
           : showPanel
-            ? "w-80 border-l border-zinc-800 xl:w-88"
-            : "w-11 border-l border-zinc-800 bg-sidebar",
+            ? "w-80 border-l border-sidebar-border xl:w-88"
+            : "w-11 border-l border-sidebar-border bg-sidebar",
       )}
     >
       {showPanel && (
@@ -62,7 +62,7 @@ export const LessonPlaylistRail = memo(({
             onClick={onOpen}
             aria-label="Mostrar aulas da disciplina"
             title="Mostrar aulas da disciplina"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <PanelRightOpen className="h-4 w-4" />
           </button>

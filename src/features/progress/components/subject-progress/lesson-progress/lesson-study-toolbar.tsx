@@ -27,14 +27,9 @@ export const LessonStudyToolbar = memo(({
       : routes.myCourse();
 
   return (
-    <div className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-zinc-800 bg-background/95 px-3 backdrop-blur-md sm:px-5">
+    <div className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-background px-3 sm:px-5">
       <div className="flex min-w-0 items-center gap-2">
-        <Button
-          asChild
-          variant="ghost"
-          size="icon-sm"
-          className="text-zinc-300 hover:bg-zinc-800 hover:text-white"
-        >
+        <Button asChild variant="ghost" size="icon-sm">
           <Link href={backHref} prefetch={false} aria-label="Voltar para a área de estudos">
             <ArrowLeft className="h-4 w-4" />
           </Link>
@@ -51,10 +46,10 @@ export const LessonStudyToolbar = memo(({
           onClick={onToggleFocusMode}
           aria-pressed={isFocusMode}
           className={cn(
-            "cursor-pointer gap-1.5 text-xs",
+            "text-xs",
             isFocusMode
-              ? "bg-blue-500/15 text-blue-300 hover:bg-blue-500/20"
-              : "text-zinc-300 hover:bg-zinc-800 hover:text-white",
+              ? "bg-ubl-blue/15 text-ubl-blue-text hover:bg-ubl-blue/25 hover:text-ubl-blue-text"
+              : "",
           )}
         >
           {isFocusMode ? (
