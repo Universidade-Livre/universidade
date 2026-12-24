@@ -20,8 +20,8 @@ const HEX_CLASS_ALLOWLIST = new Set([
   "src/features/design-system/components/guidelines-section.tsx",
 ]);
 
-// Ceiling prevents new raw zinc-* drift while allowing gradual migration to semantic tokens.
-const MAX_ZINC_CLASS_OCCURRENCES = 374;
+// Fully migrated to semantic tokens; keep at 0 to prevent regressions.
+const MAX_ZINC_CLASS_OCCURRENCES = 0;
 
 const collectUiFiles = (dir: string): string[] => {
   const results: string[] = [];

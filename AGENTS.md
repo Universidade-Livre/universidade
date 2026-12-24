@@ -23,7 +23,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 Antes de criar ou alterar UI, consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) e, em desenvolvimento, a vitrine interativa em `/design` (retorna `404` em produção).
 
 - Use tokens semânticos opacos (`background`, `sidebar`, `card`, `muted`, `secondary`, `accent`, `border-subtle`, `border`, `border-strong`, `ubl-green`, `ubl-blue`, `ubl-blue-text`).
-- **Proibido** (verificado em `tests/unit/design-system-boundaries.test.ts`): `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*`, hex hardcoded em `className` e aumentar ocorrências de `zinc-*`.
+- **Proibido** (verificado em `tests/unit/design-system-boundaries.test.ts`): `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className`.
 - Reutilize primitivos com `cva` de `src/shared/components/ui/`: `Surface`, `Card`, `Button` (`brand`, `brand-blue`, `success-subtle`), `Badge` (`rounded-md`), `StatusDot` (minimalista), `StatCard`, `EmptyState`, `PageHeader`.
 - Evite bordas em cascata ("borda dentro de borda") e fundos translúcidos sobre o `BackgroundGrid`; use `tabular-nums` em contadores, durações e percentuais.
 

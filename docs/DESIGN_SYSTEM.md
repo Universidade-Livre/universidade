@@ -85,7 +85,7 @@ Outros primitivos base disponíveis: `Input`, `PasswordInput`, `Select`, `Checkb
 
 - **Layout fixo:** `Navbar` (`h-14 border-b border-border bg-card`) + `BetaBanner` (`border-b border-border bg-background`) dentro do wrapper `sticky top-0 z-40`.
 - **Botão de conclusão de aula:** `variant="success-subtle"` quando concluída.
-- **Guardrail automático:** `tests/unit/design-system-boundaries.test.ts` bloqueia `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*`, hex hardcoded em `className` e aumento de `zinc-*`.
+- **Guardrail automático:** `tests/unit/design-system-boundaries.test.ts` bloqueia `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className` (`0` ocorrências de `zinc-*` permitidas).
 
 ## 6. Checklist para PRs (Humanos e Agentes)
 - [ ] Apenas tokens semânticos (`background`, `card`, `secondary`, `muted`, `border`, `ubl-green`, `ubl-blue`); zero `gray-*`/`slate-*` ou hex hardcoded.
