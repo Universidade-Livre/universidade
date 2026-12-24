@@ -8,7 +8,7 @@ import useUserLessonProgress from "@/features/progress/hooks/use-user-lesson-pro
 import { VideoPlayer } from "@/shared/components/common/video-player";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
-import { useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 interface LessonStudyViewProps {
   subject: Subject;
@@ -16,7 +16,7 @@ interface LessonStudyViewProps {
   currentLesson: Lesson;
 }
 
-export const LessonStudyView = ({
+export const LessonStudyView = memo(({
   subject,
   lessons,
   currentLesson,
@@ -118,6 +118,6 @@ export const LessonStudyView = ({
       />
     </div>
   );
-};
+});
 
 export default LessonStudyView;

@@ -5,6 +5,8 @@ import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { PanelRightOpen } from "lucide-react";
 
+import { memo } from "react";
+
 interface LessonPlaylistRailProps {
   currentLesson: Lesson;
   lessons: Lesson[];
@@ -17,7 +19,7 @@ interface LessonPlaylistRailProps {
   onToggleLessonProgress: (lessonId: string) => void;
 }
 
-export const LessonPlaylistRail = ({
+export const LessonPlaylistRail = memo(({
   currentLesson,
   lessons,
   completedLessonIds,
@@ -68,6 +70,6 @@ export const LessonPlaylistRail = ({
       )}
     </aside>
   );
-};
+});
 
 export default LessonPlaylistRail;

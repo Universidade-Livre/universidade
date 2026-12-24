@@ -1,25 +1,12 @@
-"use client";
-
 import Navigation from "@/shared/components/layout/navbar/navigation/navigation";
 import NavigationMobile from "@/shared/components/layout/navbar/navigation/navigation-mobile";
-import { isStudyWorkspacePath } from "@/shared/lib/routes";
-import { cn } from "@/shared/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { NavbarAccount } from "./navbar-account";
 
 export const Navbar = () => {
-  const pathname = usePathname();
-  const isCourseWorkspace = isStudyWorkspacePath(pathname);
-
   return (
     <header className="h-14 border-b border-border bg-card">
-      <div
-        className={cn(
-          "mx-auto flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]",
-          "max-w-7xl",
-        )}
-      >
+      <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
           aria-label="Universidade Brasileira Livre — Página inicial"

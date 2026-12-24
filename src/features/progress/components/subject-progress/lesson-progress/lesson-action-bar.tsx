@@ -11,6 +11,7 @@ import {
   Circle,
 } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 
 interface LessonActionBarProps {
   currentLesson: Lesson;
@@ -22,7 +23,7 @@ interface LessonActionBarProps {
 
 const getLessonHref = (lesson: Lesson) => routes.lesson(lesson.id);
 
-export const LessonActionBar = ({
+export const LessonActionBar = memo(({
   currentLesson,
   previousLesson,
   nextLesson,
@@ -114,6 +115,6 @@ export const LessonActionBar = ({
       </div>
     </div>
   );
-};
+});
 
 export default LessonActionBar;
