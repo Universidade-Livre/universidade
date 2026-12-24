@@ -12,7 +12,14 @@ import {
 } from "@/shared/lib/youtube";
 import { AlertTriangle, Play } from "lucide-react";
 import Image from "next/image";
-import { type SyntheticEvent, useId, useLayoutEffect, useState } from "react";
+import {
+  memo,
+  type SyntheticEvent,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useState,
+} from "react";
 import { preconnect } from "react-dom";
 
 const IFRAME_ALLOW =
@@ -140,11 +147,15 @@ const VideoPlayerFallback = ({ videoId }: { videoId: string }) => {
   );
 };
 
-export const VideoPlayer = ({ url }: { url: string }) => {
+export const VideoPlayer = memo(({ url }: { url: string }) => {
   const [isActivated, setIsActivated] = useState(false);
 
   // Reseta para a facade quando o Next.js <Activity> oculta a rota.
   useLayoutEffect(() => () => setIsActivated(false), []);
+
+  const handlePlay = useCallback(() => {
+    setIsActivated(true);
+  }, []);
 
   const videoId = getYoutubeVideoId(url);
   const src = getYoutubeEmbedUrl(url, { autoplay: isActivated });
@@ -157,13 +168,13 @@ export const VideoPlayer = ({ url }: { url: string }) => {
     <div className="w-full space-y-2">
       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
         {videoId && !isActivated ? (
-          <VideoFacade videoId={videoId} onPlay={() => setIsActivated(true)} />
+          <VideoFacade videoId={videoId} onPlay={handlePlay} />
         ) : (
           <YoutubeIframe src={src} />
         )}
       </div>
 
-      {videoId && <VideoPlayerFallback videoId={videoId} />}
+      {videoId ? <VideoPlayerFallback videoId={videoId} /> : null}
     </div>
   );
-};
+});

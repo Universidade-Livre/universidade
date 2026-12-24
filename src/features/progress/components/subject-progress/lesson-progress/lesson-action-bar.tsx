@@ -2,28 +2,33 @@
 
 import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
+import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Circle,
 } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 
 interface LessonActionBarProps {
   currentLesson: Lesson;
   previousLesson: Lesson | null;
   nextLesson: Lesson | null;
   isCompleted: boolean;
+  onToggleCompleted: () => void;
 }
 
 const getLessonHref = (lesson: Lesson) => routes.lesson(lesson.id);
 
-export const LessonActionBar = ({
+export const LessonActionBar = memo(({
   currentLesson,
   previousLesson,
   nextLesson,
   isCompleted,
+  onToggleCompleted,
 }: LessonActionBarProps) => {
   return (
     <div className="space-y-4 border-b border-zinc-800 pb-5">
@@ -31,16 +36,30 @@ export const LessonActionBar = ({
         {currentLesson.name}
       </h1>
 
-      <div className="flex flex-row justify-between ">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-          {isCompleted && (
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-ubl-green/40 bg-ubl-green/15 px-2.5 py-1 font-medium text-emerald-300">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Concluída</span>
-            </span>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Button
+          type="button"
+          size="sm"
+          onClick={onToggleCompleted}
+          className={cn(
+            "cursor-pointer gap-1.5 font-semibold",
+            isCompleted
+              ? "border border-ubl-green/45 bg-ubl-green/15 text-ubl-green hover:bg-ubl-green/25"
+              : "bg-muted-foreground text-zinc-950 hover:bg-muted-foreground/90",
           )}
-        </div>
-        <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        >
+          {isCompleted ? (
+            <>
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Aula concluída</span>
+            </>
+          ) : (
+            <>
+              <Circle className="h-4 w-4" />
+              <span>Marcar como concluída</span>
+            </>
+          )}
+        </Button>
 
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             {previousLesson ? (
@@ -93,12 +112,9 @@ export const LessonActionBar = ({
               </Button>
             )}
           </div>
-
-
-        </div>
       </div>
     </div>
   );
-};
+});
 
 export default LessonActionBar;

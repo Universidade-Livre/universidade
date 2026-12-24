@@ -10,7 +10,7 @@ export type ProgressStatusFilter =
   | "not_started"
   | "completed";
 
-export interface SubjectWithProgress {
+interface SubjectWithProgress {
   subject: Subject;
   progress: UserSubjectLessonProgress;
   status: Exclude<ProgressStatusFilter, "all">;

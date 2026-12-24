@@ -8,7 +8,7 @@ import { cn } from "@/shared/lib/utils";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { BookOpen, Layers, ListVideo, NotebookPen } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 type StudyTab = "playlist" | "overview" | "books" | "notes";
 type DesktopStudyTab = Exclude<StudyTab, "playlist">;
@@ -42,7 +42,7 @@ interface LessonStudyTabsProps {
   onToggleLessonProgress: (lessonId: string) => void;
 }
 
-export const LessonStudyTabs = ({
+export const LessonStudyTabs = memo(({
   subject,
   lessons,
   currentLesson,
@@ -160,6 +160,6 @@ export const LessonStudyTabs = ({
       <div className="hidden lg:block">{renderContent(desktopTab)}</div>
     </section>
   );
-};
+});
 
 export default LessonStudyTabs;

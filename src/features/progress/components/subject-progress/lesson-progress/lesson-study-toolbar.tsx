@@ -7,6 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
+import { memo } from "react";
 
 interface LessonStudyToolbarProps {
   subject: Subject;
@@ -14,7 +15,7 @@ interface LessonStudyToolbarProps {
   onToggleFocusMode: () => void;
 }
 
-export const LessonStudyToolbar = ({
+export const LessonStudyToolbar = memo(({
   subject,
   isFocusMode,
   onToggleFocusMode,
@@ -71,6 +72,6 @@ export const LessonStudyToolbar = ({
       </div>
     </div>
   );
-};
+});
 
 export default LessonStudyToolbar;
