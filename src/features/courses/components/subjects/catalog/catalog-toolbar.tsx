@@ -19,7 +19,6 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { Surface } from "@/shared/components/ui/surface";
-import { cn } from "@/shared/lib/utils";
 import {
   ArrowUpDown,
   RotateCcw,
@@ -29,7 +28,7 @@ import {
 } from "lucide-react";
 import { memo, useMemo } from "react";
 
-const STATUS_TABS: ReadonlyArray<{
+const STATUS_OPTIONS: ReadonlyArray<{
   value: ProgressStatusFilter;
   label: string;
 }> = [
@@ -38,6 +37,12 @@ const STATUS_TABS: ReadonlyArray<{
   { value: "in_progress", label: "Em andamento" },
   { value: "completed", label: "Concluídos" },
 ];
+
+const STATUS_LABELS: Record<Exclude<ProgressStatusFilter, "all">, string> = {
+  not_started: "Não iniciados",
+  in_progress: "Em andamento",
+  completed: "Concluídos",
+};
 
 const DURATION_OPTIONS: ReadonlyArray<{
   value: SubjectDurationFilter;
@@ -95,6 +100,7 @@ export const CatalogToolbar = memo(
     );
 
     const extraFilterCount =
+      (filters.status !== "all" ? 1 : 0) +
       (filters.category !== "all" ? 1 : 0) +
       (filters.duration !== "all" ? 1 : 0) +
       (filters.origin !== "all" ? 1 : 0);
@@ -102,13 +108,19 @@ export const CatalogToolbar = memo(
     const hasActiveFilters =
       extraFilterCount > 0 ||
       filters.query.trim().length > 0 ||
-      filters.status !== "all" ||
       filters.sort !== "name-asc";
 
     const activeExtraPills = useMemo(() => {
       const pills: Array<{ key: string; label: string; onRemove: () => void }> =
         [];
 
+      if (filters.status !== "all") {
+        pills.push({
+          key: "status",
+          label: STATUS_LABELS[filters.status],
+          onRemove: () => onStatusChange("all"),
+        });
+      }
       if (filters.origin !== "all") {
         pills.push({
           key: "origin",
@@ -136,10 +148,12 @@ export const CatalogToolbar = memo(
 
       return pills;
     }, [
+      filters.status,
       filters.origin,
       filters.category,
       filters.duration,
       trackNameBySlug,
+      onStatusChange,
       onOriginChange,
       onCategoryChange,
       onDurationChange,
@@ -147,67 +161,40 @@ export const CatalogToolbar = memo(
 
     return (
       <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <h2
-            id="todos-os-cursos-heading"
-            className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
-          >
-            Todos os cursos
-          </h2>
-          <Badge variant="secondary" className="tabular-nums">
-            {filteredCount}
-          </Badge>
-
-          <Select value={filters.origin} onValueChange={onOriginChange}>
-            <SelectTrigger
-              aria-label="Selecionar origem dos cursos"
-              size="sm"
-              className="h-7 border-transparent bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
-            >
-              <SelectValue placeholder="Todas as origens" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todas as origens</SelectItem>
-              {standaloneCount > 0 && (
-                <SelectItem value="standalone">
-                  {`Cursos livres e Especializações (${standaloneCount})`}
-                </SelectItem>
-              )}
-              {tracks.map((track) => (
-                <SelectItem key={track.slug} value={track.slug}>
-                  {`${track.name} (${track.count})`}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div
-            role="tablist"
-            aria-label="Filtrar por status de progresso"
-            className="flex flex-wrap items-center gap-1.5"
-          >
-            {STATUS_TABS.map((tab) => {
-              const isSelected = filters.status === tab.value;
-              return (
-                <button
-                  key={tab.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => onStatusChange(tab.value)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    isSelected
-                      ? "bg-secondary font-semibold text-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2
+              id="todos-os-cursos-heading"
+              className="text-lg font-semibold tracking-tight text-foreground sm:text-xl"
+            >
+              Todos os cursos
+            </h2>
+            <Badge variant="secondary" className="tabular-nums">
+              {filteredCount}
+            </Badge>
+
+            <Select value={filters.origin} onValueChange={onOriginChange}>
+              <SelectTrigger
+                aria-label="Selecionar origem dos cursos"
+                size="sm"
+                className="h-7 border-transparent bg-transparent px-2 text-xs text-muted-foreground shadow-none hover:bg-muted hover:text-foreground"
+              >
+                <SelectValue placeholder="Todas as origens" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as origens</SelectItem>
+                {standaloneCount > 0 && (
+                  <SelectItem value="standalone">
+                    {`Cursos livres e Especializações (${standaloneCount})`}
+                  </SelectItem>
+                )}
+                {tracks.map((track) => (
+                  <SelectItem key={track.slug} value={track.slug}>
+                    {`${track.name} (${track.count})`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -243,6 +230,7 @@ export const CatalogToolbar = memo(
               }
               size="sm"
               onClick={onToggleFiltersPanel}
+              aria-expanded={filtersPanelOpen}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Filtros</span>
@@ -290,8 +278,27 @@ export const CatalogToolbar = memo(
             padding="sm"
             className="space-y-3"
           >
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-xs font-medium text-muted-foreground">
+                Status:
+              </span>
+              {STATUS_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  type="button"
+                  size="xs"
+                  variant={
+                    filters.status === option.value ? "brand-blue" : "secondary"
+                  }
+                  onClick={() => onStatusChange(option.value)}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+
             {categories.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-border-subtle pt-3">
                 <span className="mr-1 text-xs font-medium text-muted-foreground">
                   Categoria:
                 </span>
