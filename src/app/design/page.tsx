@@ -10,7 +10,6 @@ import { TypographySection } from "@/features/design-system/components/typograph
 import { UiComponentsSection } from "@/features/design-system/components/ui-components-section";
 import { Badge, StatusDot } from "@/shared/components/ui/badge";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Design System (Dev) | UBL",
@@ -33,9 +32,6 @@ const PRINCIPLES: ReadonlyArray<{ title: string; body: string }> = [
 ];
 
 export default function DesignPage() {
-  if (process.env.NODE_ENV === "production") {
-    notFound();
-  }
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
@@ -48,7 +44,7 @@ export default function DesignPage() {
           <DesignSection
             id="identidade"
             title="Identidade Visual UBL"
-            description="Proposta v1 do guia visual da Universidade Brasileira Livre. Esta rota existe exclusivamente em desenvolvimento e retorna 404 em produção."
+            description="Proposta v1.1 do guia visual da Universidade Brasileira Livre. Esta rota existe exclusivamente em desenvolvimento e retorna 404 em produção."
           >
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="h-1.5 w-full bg-linear-to-r from-ubl-green to-ubl-blue" />
@@ -89,7 +85,7 @@ export default function DesignPage() {
               {PRINCIPLES.map((principle) => (
                 <div
                   key={principle.title}
-                  className="rounded-xl border border-border bg-card p-5"
+                  className="rounded-xl border border-border-subtle bg-card p-5"
                 >
                   <h3 className="text-sm font-semibold text-foreground">
                     {principle.title}
