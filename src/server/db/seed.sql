@@ -2743,6 +2743,72 @@ ON CONFLICT DO NOTHING;
 
 
 --
+-- Mock standalone subjects (Especializações & Extras) for local testing
+-- Simula cursos livres sem trilha fixa (0 semestres) para validar navegação livre e filtros.
+--
+
+INSERT INTO public.subject ("id", "slug", "name", "description", "category", "url") VALUES
+	('mocksub01devops0000000001', 'docker-e-containers-na-pratica', 'Docker e Containers na Prática', 'Curso mock para teste local: fundamentos de containers, imagens, volumes, redes e composição de ambientes com Docker Compose.', 'Especialização · DevOps', 'https://www.youtube.com/watch?v=yb2udL9GG2U'),
+	('mocksub02web0000000000002', 'arquitetura-de-apis-rest-modernas', 'Arquitetura de APIs REST Modernas', 'Curso mock para teste local: modelagem de recursos, contratos HTTP, autenticação, validação e boas práticas de backends web.', 'Especialização · Desenvolvimento Web', 'https://www.youtube.com/watch?v=9UJYaAt7v2o'),
+	('mocksub03dados00000000003', 'fundamentos-de-aprendizado-de-maquina', 'Fundamentos de Aprendizado de Máquina', 'Curso mock para teste local: aprendizado supervisionado e não supervisionado, validação cruzada, métricas e pipelines de dados.', 'Especialização · Ciência de Dados', 'https://www.youtube.com/watch?v=1lsU6RoU9Ko'),
+	('mocksub04sec0000000000004', 'criptografia-e-seguranca-aplicada', 'Criptografia e Segurança Aplicada', 'Curso mock para teste local: cifras simétricas e assimétricas, chaves públicas e privadas, hashing e fundamentos de segurança ofensiva.', 'Especialização · CyberSecurity', 'https://www.youtube.com/watch?v=CcU5Kc_FN_4'),
+	('mocksub05gfx0000000000005', 'processamento-digital-de-imagens', 'Processamento Digital de Imagens', 'Curso mock para teste local: representação de imagens, filtros espaciais, transformações geométricas e detecção de bordas.', 'Especialização · Computação Gráfica', 'https://www.youtube.com/watch?v=RuXmtYdmQKY'),
+	('mocksub06emb0000000000006', 'sistemas-embarcados-e-tempo-real', 'Sistemas Embarcados e Tempo Real', 'Curso mock para teste local: microcontroladores, periféricos, protocolo MQTT e escalonamento de tarefas em RTOS.', 'Especialização · Embarcados', 'https://www.youtube.com/watch?v=WqHIFSYMHy0'),
+	('mocksub07ext0000000000007', 'git-github-e-fluxos-colaborativos', 'Git, GitHub e Fluxos Colaborativos', 'Curso mock para teste local: versionamento distribuído, branches, pull requests, rebase e fluxo Gitflow para projetos open-source.', 'Extras', 'https://www.youtube.com/watch?v=dJjVr6Ya7B8')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.lesson ("id", "number", "name", "durationSeconds", "embedUrl", "subjectId") VALUES
+	-- Docker e Containers na Prática (Mock)
+	('mockles01devops0000000001', 1, 'Aula 01 - O que são Containers e como o Docker funciona', 1320, 'https://www.youtube.com/embed/yb2udL9GG2U', 'mocksub01devops0000000001'),
+	('mockles01devops0000000002', 2, 'Aula 02 - Imagens, Camadas e Dockerfile Multi-stage', 1680, 'https://www.youtube.com/embed/5unI7VPnASM', 'mocksub01devops0000000001'),
+	('mockles01devops0000000003', 3, 'Aula 03 - Volumes, Redes e Docker Compose em Desenvolvimento', 1950, 'https://www.youtube.com/embed/dJjVr6Ya7B8', 'mocksub01devops0000000001'),
+	('mockles01devops0000000004', 4, 'Aula 04 - Introdução à Orquestração e Deploy em Produção', 1540, 'https://www.youtube.com/embed/yb2udL9GG2U', 'mocksub01devops0000000001'),
+
+	-- Arquitetura de APIs REST Modernas (Mock)
+	('mockles02web0000000000001', 1, 'Aula 01 - Fundamentos de HTTP, Recursos e Verbos', 1410, 'https://www.youtube.com/embed/9UJYaAt7v2o', 'mocksub02web0000000000002'),
+	('mockles02web0000000000002', 2, 'Aula 02 - Validação de Contratos, Erros e Versionamento', 1740, 'https://www.youtube.com/embed/1lsU6RoU9Ko', 'mocksub02web0000000000002'),
+	('mockles02web0000000000003', 3, 'Aula 03 - Autenticação, Sessões, JWT e Rate Limiting', 2100, 'https://www.youtube.com/embed/RuXmtYdmQKY', 'mocksub02web0000000000002'),
+	('mockles02web0000000000004', 4, 'Aula 04 - Paginação, Cache HTTP e Observabilidade', 1620, 'https://www.youtube.com/embed/MhaGPACGIEs', 'mocksub02web0000000000002'),
+
+	-- Fundamentos de Aprendizado de Máquina (Mock)
+	('mockles03dados00000000001', 1, 'Aula 01 - Panorama de Ciência de Dados e Machine Learning', 1500, 'https://www.youtube.com/embed/1lsU6RoU9Ko', 'mocksub03dados00000000003'),
+	('mockles03dados00000000002', 2, 'Aula 02 - Regressão Linear, Gradiente Descendente e Overfitting', 2280, 'https://www.youtube.com/embed/RuXmtYdmQKY', 'mocksub03dados00000000003'),
+	('mockles03dados00000000003', 3, 'Aula 03 - Classificação, Árvores de Decisão e Métricas', 1890, 'https://www.youtube.com/embed/MhaGPACGIEs', 'mocksub03dados00000000003'),
+	('mockles03dados00000000004', 4, 'Aula 04 - Agrupamento, Redução de Dimensionalidade e Validação', 1760, 'https://www.youtube.com/embed/Pg2tvTNfBzQ', 'mocksub03dados00000000003'),
+
+	-- Criptografia e Segurança Aplicada (Mock)
+	('mockles04sec0000000000001', 1, 'Aula 01 - Criptografia Simétrica e Funções de Hash', 1650, 'https://www.youtube.com/embed/CcU5Kc_FN_4', 'mocksub04sec0000000000004'),
+	('mockles04sec0000000000002', 2, 'Aula 02 - Criptografia Assimétrica e Assinatura Digital', 1820, 'https://www.youtube.com/embed/HCHqtpipwu4', 'mocksub04sec0000000000004'),
+	('mockles04sec0000000000003', 3, 'Aula 03 - Gerenciamento de Chaves Públicas e Privadas', 1490, 'https://www.youtube.com/embed/7BEsfupYngE', 'mocksub04sec0000000000004'),
+
+	-- Processamento Digital de Imagens (Mock)
+	('mockles05gfx0000000000001', 1, 'Aula 01 - Amostragem, Quantização e Espaços de Cor', 1580, 'https://www.youtube.com/embed/RuXmtYdmQKY', 'mocksub05gfx0000000000005'),
+	('mockles05gfx0000000000002', 2, 'Aula 02 - Convolução, Filtros Espaciais e Detecção de Bordas', 1940, 'https://www.youtube.com/embed/MhaGPACGIEs', 'mocksub05gfx0000000000005'),
+	('mockles05gfx0000000000003', 3, 'Aula 03 - Transformações Geométricas e Segmentação', 1710, 'https://www.youtube.com/embed/ZQkNfdwaG2c', 'mocksub05gfx0000000000005'),
+
+	-- Sistemas Embarcados e Tempo Real (Mock)
+	('mockles06emb0000000000001', 1, 'Aula 01 - Arquitetura de Microcontroladores e Periféricos', 1620, 'https://www.youtube.com/embed/WqHIFSYMHy0', 'mocksub06emb0000000000006'),
+	('mockles06emb0000000000002', 2, 'Aula 02 - Comunicação Serial, Timers e Interrupções', 1840, 'https://www.youtube.com/embed/Pg2tvTNfBzQ', 'mocksub06emb0000000000006'),
+	('mockles06emb0000000000003', 3, 'Aula 03 - Tarefas, Filas e Protocolo MQTT em Tempo Real', 1730, 'https://www.youtube.com/embed/ZQkNfdwaG2c', 'mocksub06emb0000000000006'),
+
+	-- Git, GitHub e Fluxos Colaborativos (Mock)
+	('mockles07ext0000000000001', 1, 'Aula 01 - Commits, Branches e Modelo de Objetos do Git', 1240, 'https://www.youtube.com/embed/dJjVr6Ya7B8', 'mocksub07ext0000000000007'),
+	('mockles07ext0000000000002', 2, 'Aula 02 - Merge, Rebase e Resolução de Conflitos', 1510, 'https://www.youtube.com/embed/9UJYaAt7v2o', 'mocksub07ext0000000000007'),
+	('mockles07ext0000000000003', 3, 'Aula 03 - Pull Requests, Code Review e Boas Práticas Open-Source', 1390, 'https://www.youtube.com/embed/5unI7VPnASM', 'mocksub07ext0000000000007')
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.subject_book ("id", "name", "url", "subjectId") VALUES
+	('mockbk01devops00000000001', 'Especialização DevOps — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/devops.md', 'mocksub01devops0000000001'),
+	('mockbk02web00000000000002', 'Especialização Desenvolvimento Web — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/web_development.md', 'mocksub02web0000000000002'),
+	('mockbk03dados000000000003', 'Especialização Ciência de Dados — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/data_science.md', 'mocksub03dados00000000003'),
+	('mockbk04sec00000000000004', 'Especialização CyberSecurity — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/cybersecurity.md', 'mocksub04sec0000000000004'),
+	('mockbk05gfx00000000000005', 'Especialização Computação Gráfica — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/computer_graphics.md', 'mocksub05gfx0000000000005'),
+	('mockbk06emb00000000000006', 'Especialização Embarcados — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/specializations/embedded_systems.md', 'mocksub06emb0000000000006'),
+	('mockbk07ext00000000000007', 'Cursos Extras — Repositório UBL', 'https://github.com/Universidade-Livre/ciencia-da-computacao/blob/main/extras/courses.md', 'mocksub07ext0000000000007')
+ON CONFLICT DO NOTHING;
+
+
+--
 -- Sync denormalized subject metrics (lessonsCount, lessonsDurationSeconds, firstLessonId)
 --
 

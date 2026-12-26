@@ -1,16 +1,23 @@
 import "server-only";
 
+import { toLessonFromModel } from "@/server/mappers/lesson.mapper";
 import { toSubjectFromModel } from "@/server/mappers/subject.mapper";
 import {
   getAllCatalogSubjectModels,
   getLessonSubjectMappingsByLessonIds,
-  getSubjectFirstLessonIdModel,
+  getSubjectDetailBundleBySlugOrIdModel,
 } from "@/server/repositories/subject.repository";
 import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
+import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { cacheLife, cacheTag } from "next/cache";
 import { cache } from "react";
+
+export interface SubjectDetail {
+  subject: Subject;
+  lessons: Lesson[];
+}
 
 export async function getSubjectCatalog(): Promise<Subject[]> {
   "use cache";
@@ -21,36 +28,35 @@ export async function getSubjectCatalog(): Promise<Subject[]> {
   return subjects.map(toSubjectFromModel);
 }
 
+export async function getSubjectDetailBySlugOrId(
+  slugOrId: string,
+): Promise<SubjectDetail | null> {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.course,
+    CACHE_TAGS.subjectBySlugOrId(slugOrId),
+  );
+
+  const bundle = await getSubjectDetailBundleBySlugOrIdModel(slugOrId);
+  if (!bundle) {
+    return null;
+  }
+
+  return {
+    subject: toSubjectFromModel(bundle.subject),
+    lessons: bundle.lessons.map(toLessonFromModel),
+  };
+}
+
 export const getSubjectCatalogByIdMap = cache(
   async (): Promise<ReadonlyMap<string, Subject>> => {
     const subjects = await getSubjectCatalog();
     return new Map(subjects.map((subject) => [subject.id, subject]));
   },
 );
-
-export async function getFirstLessonIdBySubjectSlugOrId(
-  slugOrId: string,
-): Promise<string | null> {
-  "use cache";
-  cacheLife(CACHE_PROFILES.catalog);
-  cacheTag(
-    CACHE_TAGS.subject,
-    CACHE_TAGS.lesson,
-    CACHE_TAGS.subjectBySlugOrId(slugOrId),
-  );
-
-  const catalog = await getSubjectCatalog();
-  const matched = catalog.find(
-    (subject) => subject.slug === slugOrId || subject.id === slugOrId,
-  );
-  if (!matched) {
-    return null;
-  }
-
-  return (
-    matched.firstLessonId ?? (await getSubjectFirstLessonIdModel(matched.id))
-  );
-}
 
 // Avoid combinatorial cache keys for arbitrary guest lessonId subsets:
 // hydrate subject metadata from the cached catalog and run one lightweight indexed lookup.
