@@ -72,7 +72,10 @@ export const HomeProgress = () => {
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">Ordenar por</span>
               <Select value={orderBy} onValueChange={handleOrderChange}>
-                <SelectTrigger className="h-9 w-36 cursor-pointer bg-card">
+                <SelectTrigger
+                  aria-label="Ordenar disciplinas em andamento"
+                  className="h-9 w-36 cursor-pointer bg-card"
+                >
                   <SelectValue placeholder="Ordenar por" />
                 </SelectTrigger>
                 <SelectContent>

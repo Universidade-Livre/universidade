@@ -71,7 +71,7 @@ export const CourseDossierStageSidebar = memo(
                   "min-w-44 shrink-0 cursor-pointer rounded-xl border px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-w-0",
                   isSelected
                     ? theme.activeTab
-                    : "border-transparent bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "border-border-subtle bg-card text-foreground hover:border-border-strong hover:bg-muted",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">

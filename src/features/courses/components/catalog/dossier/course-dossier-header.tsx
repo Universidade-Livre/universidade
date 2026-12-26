@@ -56,7 +56,7 @@ export const CourseDossierHeader = memo(
           </div>
 
           <div className="flex flex-col gap-4 lg:items-end">
-            <dl className="grid grid-cols-3 gap-4 rounded-xl bg-background px-4 py-3">
+            <dl className="grid grid-cols-3 gap-4 rounded-xl border border-border-subtle bg-background px-4 py-3">
               <div>
                 <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <PlayCircle className="h-3.5 w-3.5" />

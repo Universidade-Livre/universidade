@@ -118,7 +118,10 @@ export const StudyHubCourseCard = memo(
               prefetch={false}
               className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
+              <GitBranch
+                aria-hidden="true"
+                className={cn("h-3.5 w-3.5", theme.accentText)}
+              />
               <span>Ver grade e pré-requisitos</span>
             </Link>
 

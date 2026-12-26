@@ -31,7 +31,7 @@ export const SidebarFooter = memo(function SidebarFooter({
         <Link
           href={routes.login()}
           onClick={onNavigate}
-          className="flex items-center justify-between gap-2 rounded-lg bg-ubl-blue/15 px-3 py-2 text-xs font-medium text-ubl-blue-text transition-colors hover:bg-ubl-blue/25"
+          className="flex items-center justify-between gap-2 rounded-lg bg-ubl-blue-surface px-3 py-2 text-xs font-medium text-ubl-blue-text transition-colors hover:bg-secondary"
         >
           <span className="truncate">Entrar para sincronizar</span>
           <LogIn

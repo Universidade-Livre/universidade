@@ -75,10 +75,11 @@ export const LessonStudyTabs = memo(({
 
   return (
     <section aria-label="Conteúdo complementar da aula" className="pb-6">
+      {/* Mobile tablist */}
       <div
         role="tablist"
         aria-label="Seções da aula"
-        className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-border-subtle pb-2"
+        className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-border-subtle pb-2 lg:hidden"
       >
         <button
           type="button"
@@ -86,23 +87,62 @@ export const LessonStudyTabs = memo(({
           aria-selected={mobileTab === "playlist"}
           onClick={() => setMobileTab("playlist")}
           className={cn(
-            "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors lg:hidden",
+            "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
             mobileTab === "playlist"
               ? "bg-secondary text-foreground"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
-          <ListVideo className="h-3.5 w-3.5" />
+          <ListVideo className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Aulas</span>
-          <span className="rounded bg-background/70 px-1.5 py-0.5 text-[10px] tabular-nums">
+          <span className="rounded bg-background/70 px-1.5 py-0.5 text-[11px] tabular-nums">
             {lessons.length}
           </span>
         </button>
 
         {STUDY_TABS.map((tab) => {
           const Icon = tab.icon;
-          const isSelectedDesktop = desktopTab === tab.id;
           const isSelectedMobile = mobileTab === tab.id;
+          const badge = tab.id === "books" ? booksBadge : undefined;
+
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelectedMobile}
+              onClick={() => {
+                setDesktopTab(tab.id);
+                setMobileTab(tab.id);
+              }}
+              className={cn(
+                "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+                isSelectedMobile
+                  ? "bg-secondary text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.mobileLabel ?? tab.label}</span>
+              {badge ? (
+                <span className="rounded bg-background/70 px-1.5 py-0.5 text-[11px] tabular-nums">
+                  {badge}
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Desktop tablist */}
+      <div
+        role="tablist"
+        aria-label="Seções da aula"
+        className="mb-4 hidden items-center gap-1 overflow-x-auto border-b border-border-subtle pb-2 lg:flex"
+      >
+        {STUDY_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const isSelectedDesktop = desktopTab === tab.id;
           const badge = tab.id === "books" ? booksBadge : undefined;
 
           return (
@@ -117,32 +157,24 @@ export const LessonStudyTabs = memo(({
               }}
               className={cn(
                 "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
-                isSelectedMobile
-                  ? "bg-secondary text-foreground lg:bg-transparent lg:text-muted-foreground"
+                isSelectedDesktop
+                  ? "bg-secondary text-foreground"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                isSelectedDesktop && "lg:bg-secondary lg:text-foreground",
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
-              {tab.mobileLabel ? (
-                <>
-                  <span className="sm:hidden">{tab.mobileLabel}</span>
-                  <span className="hidden sm:inline">{tab.label}</span>
-                </>
-              ) : (
-                <span>{tab.label}</span>
-              )}
-              {badge && (
-                <span className="rounded bg-background/70 px-1.5 py-0.5 text-[10px] tabular-nums">
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{tab.label}</span>
+              {badge ? (
+                <span className="rounded bg-background/70 px-1.5 py-0.5 text-[11px] tabular-nums">
                   {badge}
                 </span>
-              )}
+              ) : null}
             </button>
           );
         })}
       </div>
 
-      <div className="lg:hidden">
+      <div role="tabpanel" className="lg:hidden">
         {mobileTab === "playlist" ? (
           <LessonPlaylistPanel
             currentLesson={currentLesson}
@@ -157,7 +189,9 @@ export const LessonStudyTabs = memo(({
         )}
       </div>
 
-      <div className="hidden lg:block">{renderContent(desktopTab)}</div>
+      <div role="tabpanel" className="hidden lg:block">
+        {renderContent(desktopTab)}
+      </div>
     </section>
   );
 });

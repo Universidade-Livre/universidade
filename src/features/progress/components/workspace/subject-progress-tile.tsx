@@ -8,7 +8,6 @@ import { StatusDot } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
-import { cn } from "@/shared/lib/utils";
 import type { Subject } from "@/shared/types/course/subject.interface";
 import { Clock, Play } from "lucide-react";
 import Link from "next/link";
@@ -25,22 +24,16 @@ interface SubjectProgressTileProps {
 
 const STATUS_STYLE = {
   completed: {
-    cardClass:
-      "border-ubl-green/35 bg-card hover:border-ubl-green/55",
     dotTone: "success" as const,
     ctaLabel: "Revisar",
     statusLabel: "Concluída",
   },
   in_progress: {
-    cardClass:
-      "border-ubl-blue/35 bg-card hover:border-ubl-blue-text/55",
     dotTone: "info" as const,
     ctaLabel: "Continuar",
     statusLabel: "Em andamento",
   },
   not_started: {
-    cardClass:
-      "border-border-subtle bg-card hover:border-border-strong",
     dotTone: "neutral" as const,
     ctaLabel: "Iniciar",
     statusLabel: null,
@@ -79,10 +72,7 @@ export const SubjectProgressTile = memo(
             : routes.subject(subject.slug)
         }
         prefetch={false}
-        className={cn(
-          "group flex flex-col overflow-hidden rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          style.cardClass,
-        )}
+        className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <div className="relative h-28 w-full shrink-0">
           <SubjectIsometricArt

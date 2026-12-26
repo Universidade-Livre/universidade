@@ -93,7 +93,10 @@ export const HomeTracksSection = () => {
                       href={routes.curriculum(track.slug)}
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85 transition-colors hover:text-foreground"
                     >
-                      <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
+                      <GitBranch
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 ${theme.accentText}`}
+                      />
                       <span>Explorar pré-requisitos</span>
                     </Link>
 

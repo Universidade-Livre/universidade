@@ -17,7 +17,7 @@ export const HomeCommunitySection = () => {
       className="bg-sidebar"
     >
       <div className="mt-4 flex flex-wrap items-center gap-3 pt-2">
-        <Button asChild size="lg" variant="secondary" className="h-12 px-6">
+        <Button asChild size="lg" variant="default" className="h-12 px-6">
           <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
             <MessagesSquare className="h-4 w-4" />
             <span>Entrar no Discord</span>
