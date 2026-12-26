@@ -8,7 +8,7 @@ import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import type { Course } from "@/shared/types/course/course.interface";
-import { ArrowRight, BookOpen, Compass, Cpu, Sigma } from "lucide-react";
+import { ArrowRight, BookOpen, Compass } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { memo, useMemo } from "react";
@@ -52,14 +52,7 @@ export const TrackCatalogCard = memo(
         />
 
         <div className="relative z-10 space-y-2">
-          <Badge variant={isMath ? "info" : "success"}>
-            {isMath ? (
-              <Sigma className="h-3 w-3" />
-            ) : (
-              <Cpu className="h-3 w-3" />
-            )}
-            <span>{isMath ? "Matemática & Teoria" : "Tecnologia & Sistemas"}</span>
-          </Badge>
+
 
           <h3 className="max-w-md text-lg font-semibold tracking-tight text-foreground">
             <Link

@@ -103,26 +103,26 @@ export const SubjectCatalogCard = memo(
       : (primaryTrack?.course.alternativeName || primaryTrack?.course.name || "Disciplina");
 
     return (
-      <article className="group flex flex-col justify-between gap-3 rounded-xl border border-border-subtle bg-card p-3 transition-colors hover:border-border-strong">
-        <div className="space-y-3">
-          <Link
-            href={routes.subject(subject.slug)}
-            prefetch={false}
-            aria-label={`Ver ementa de ${subject.name}`}
-            className="relative block h-32 w-full overflow-hidden rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <SubjectIsometricArt
-              motif={motif}
-              domain={domain}
-              className="h-full w-full"
-            />
-            <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-md bg-background px-2 py-0.5 text-[11px] font-medium tabular-nums text-foreground">
-              <BookOpen className="h-3 w-3 text-muted-foreground" />
-              <span>{`${total} ${total === 1 ? "aula" : "aulas"}`}</span>
-            </span>
-          </Link>
+      <article className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong">
+        <Link
+          href={routes.subject(subject.slug)}
+          prefetch={false}
+          aria-label={`Ver ementa de ${subject.name}`}
+          className="relative block h-32 w-full shrink-0 border-b border-border-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <SubjectIsometricArt
+            motif={motif}
+            domain={domain}
+            className="h-full w-full"
+          />
+          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-md bg-background px-2 py-0.5 text-[11px] font-medium tabular-nums text-foreground">
+            <BookOpen className="h-3 w-3 text-muted-foreground" />
+            <span>{`${total} ${total === 1 ? "aula" : "aulas"}`}</span>
+          </span>
+        </Link>
 
-          <div className="space-y-2 px-0.5">
+        <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+          <div className="space-y-2">
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="inline-flex min-w-0 items-center gap-1.5">
                 {isStandalone ? (
@@ -158,55 +158,49 @@ export const SubjectCatalogCard = memo(
                   {subject.category}
                 </Badge>
               ) : null}
-
-              {isStandalone ? (
-                <Badge variant="success">Acesso livre</Badge>
-              ) : primaryTrack ? (
-                <Badge variant="secondary">
-                  {`Etapa ${primaryTrack.semester.number}`}
-                </Badge>
-              ) : null}
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-between gap-2 border-t border-border-subtle px-0.5 pt-2.5">
-          {status === "not_started" ? (
-            <span className="text-xs text-muted-foreground">Não iniciado</span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
-              <ProgressRing
-                percentage={percentage}
-                completed={status === "completed"}
-              />
-              <span>
-                {status === "completed"
-                  ? "Concluído"
-                  : `Progresso: ${percentage}%`}
+          <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
+            {status === "not_started" ? (
+              <span className="text-xs text-muted-foreground">
+                Não iniciado
               </span>
-            </span>
-          )}
-
-          <Button
-            variant="outline"
-            size="xs"
-            asChild
-            className={cn(
-              "h-7 px-3 text-xs font-medium",
-              status === "completed" && "border-ubl-green/40 text-ubl-green",
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+                <ProgressRing
+                  percentage={percentage}
+                  completed={status === "completed"}
+                />
+                <span>
+                  {status === "completed"
+                    ? "Concluído"
+                    : `Progresso: ${percentage}%`}
+                </span>
+              </span>
             )}
-          >
-            <Link
-              href={
-                targetLessonId
-                  ? routes.lesson(targetLessonId)
-                  : routes.subject(subject.slug)
-              }
-              prefetch={false}
+
+            <Button
+              variant="outline"
+              size="xs"
+              asChild
+              className={cn(
+                "h-7 px-3 text-xs font-medium",
+                status === "completed" && "border-ubl-green/40 text-ubl-green",
+              )}
             >
-              {CTA_LABEL[status]}
-            </Link>
-          </Button>
+              <Link
+                href={
+                  targetLessonId
+                    ? routes.lesson(targetLessonId)
+                    : routes.subject(subject.slug)
+                }
+                prefetch={false}
+              >
+                {CTA_LABEL[status]}
+              </Link>
+            </Button>
+          </div>
         </div>
       </article>
     );

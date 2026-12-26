@@ -41,16 +41,18 @@ export function SubjectsCatalogLoading() {
             {Array.from({ length: 8 }).map((_, index) => (
               <div
                 key={index}
-                className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-card p-3"
+                className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card"
               >
-                <Skeleton className="h-32 w-full rounded-lg bg-muted" />
-                <div className="space-y-2 px-0.5">
-                  <Skeleton className="h-3.5 w-24 bg-muted" />
-                  <Skeleton className="h-5 w-4/5 bg-muted" />
-                </div>
-                <div className="flex items-center justify-between border-t border-border-subtle pt-2.5">
-                  <Skeleton className="h-4 w-24 bg-muted" />
-                  <Skeleton className="h-7 w-16 rounded-md bg-muted" />
+                <Skeleton className="h-32 w-full rounded-none bg-muted" />
+                <div className="space-y-3 p-4">
+                  <div className="space-y-2">
+                    <Skeleton className="h-3.5 w-24 bg-muted" />
+                    <Skeleton className="h-5 w-4/5 bg-muted" />
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border-subtle pt-3">
+                    <Skeleton className="h-4 w-24 bg-muted" />
+                    <Skeleton className="h-7 w-16 rounded-md bg-muted" />
+                  </div>
                 </div>
               </div>
             ))}

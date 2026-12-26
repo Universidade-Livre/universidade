@@ -287,7 +287,7 @@ export const SubjectCatalog = ({ subjects, courses }: SubjectCatalogProps) => {
   const totalTrackCards = courses.length + (standaloneCount > 0 ? 1 : 0);
 
   return (
-    <div className="flex w-full flex-col bg-background">
+    <div className="flex w-full flex-col bg-background/60">
       {/* 1. Full-bleed hero banner */}
       <CatalogHeroBanner totalSubjects={subjects.length} />
 
@@ -679,7 +679,7 @@ export const SubjectCatalog = ({ subjects, courses }: SubjectCatalogProps) => {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {visibleSubjects.map((subject) => {
                 const progress = getProgressInfo(subject);
                 const status = getSubjectProgressStatus(
