@@ -32,7 +32,7 @@ export const DesignSection = ({
         </p>
       </div>
       <div className="space-y-6">{children}</div>
-      <Separator className="mt-10 data-[orientation=horizontal]:h-px" />
+      <Separator className="mt-10" />
     </section>
   );
 };

@@ -30,6 +30,7 @@ import {
 import { Checkbox } from "@/shared/components/ui/checkbox";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -133,7 +134,7 @@ export const UiComponentsSection = () => {
             <Button variant="brand-blue">Explorar Matemática</Button>
             <Button disabled>
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Salvando</span>
+              <span>Salvando…</span>
             </Button>
             <Button variant="outline" disabled>
               Desabilitado
@@ -335,10 +336,14 @@ export const UiComponentsSection = () => {
                     </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
-                    <Button variant="outline" size="sm">
-                      Cancelar
-                    </Button>
-                    <Button size="sm">Confirmar</Button>
+                    <DialogClose asChild>
+                      <Button variant="outline" size="sm">
+                        Cancelar
+                      </Button>
+                    </DialogClose>
+                    <DialogClose asChild>
+                      <Button size="sm">Confirmar</Button>
+                    </DialogClose>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
@@ -418,12 +423,12 @@ export const UiComponentsSection = () => {
               </CardFooter>
             </Card>
 
-            <ScrollArea className="h-40 rounded-lg border border-border bg-background p-3">
-              <ul className="space-y-2 text-xs">
+            <ScrollArea className="h-40 rounded-lg bg-background p-3">
+              <ul className="space-y-1.5 text-xs">
                 {Array.from({ length: 10 }, (_, idx) => (
                   <li
                     key={idx}
-                    className="rounded-md border border-border bg-card px-2.5 py-1.5 text-muted-foreground tabular-nums"
+                    className="rounded-md bg-card px-2.5 py-1.5 text-muted-foreground tabular-nums"
                   >
                     {`Aula ${String(idx + 1).padStart(2, "0")} — Conteúdo de exemplo`}
                   </li>

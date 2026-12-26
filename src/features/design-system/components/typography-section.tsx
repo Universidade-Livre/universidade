@@ -12,7 +12,7 @@ const TYPE_SCALE: ReadonlyArray<{
     role: "Display / Hero",
     spec: "36–48px · Bold · tracking-tight",
     sample: "Estude ciência e matemática sem barreiras.",
-    className: "text-3xl font-bold tracking-tight text-foreground sm:text-4xl",
+    className: "text-3xl font-bold tracking-tight text-foreground sm:text-4xl lg:text-5xl",
   },
   {
     role: "Título de página (h1)",

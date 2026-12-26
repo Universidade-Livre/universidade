@@ -61,12 +61,13 @@ export const DesignShowcaseNav = () => {
             <li key={item.id} className="shrink-0">
               <a
                 href={`#${item.id}`}
+                aria-current={isActive ? "location" : undefined}
                 onClick={() => setActiveId(item.id)}
                 className={cn(
                   "block rounded-md border px-3 py-1.5 text-xs font-medium transition-colors lg:text-sm",
                   isActive
                     ? "border-border bg-card text-foreground"
-                    : "border-transparent text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
+                    : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {item.label}

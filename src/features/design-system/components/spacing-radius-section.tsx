@@ -23,8 +23,8 @@ const SPACING_STEPS: ReadonlyArray<{ token: string; px: string; widthClass: stri
 const CONTAINERS: ReadonlyArray<{ label: string; className: string; usage: string }> = [
   { label: "max-w-7xl (1280px)", className: "w-full", usage: "Navbar, banners, catálogo e dashboards." },
   { label: "max-w-5xl (1024px)", className: "w-4/5", usage: "Player de aula e leitura focada." },
-  { label: "max-w-prose (~65ch)", className: "w-3/5", usage: "Parágrafos, descrições e documentos." },
-  { label: "max-w-md (448px)", className: "w-2/5", usage: "Formulários de login e cadastro." },
+  { label: "max-w-prose (~65ch)", className: "w-5/12", usage: "Parágrafos, descrições e documentos." },
+  { label: "max-w-md (448px)", className: "w-[35%]", usage: "Formulários de login e cadastro." },
 ];
 
 export const SpacingRadiusSection = () => {

@@ -49,14 +49,16 @@ export const IsometricArtsSection = () => {
       description="Registro completo de todas as artes de SubjectIsometricArt. Alterne a paleta para testar contraste em cada domínio ou filtre por área padrão."
     >
       <div className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
+          <legend className="sr-only">Filtrar por área</legend>
           <span className="mr-1 text-xs font-medium text-muted-foreground">
             Filtrar área:
           </span>
           <Button
             type="button"
-            size="xs"
-            variant={domainFilter === "all" ? "brand-blue" : "secondary"}
+            size="sm"
+            aria-pressed={domainFilter === "all"}
+            variant={domainFilter === "all" ? "default" : "secondary"}
             onClick={() => setDomainFilter("all")}
           >
             {`Todas (${ISOMETRIC_MOTIFS.length})`}
@@ -69,24 +71,27 @@ export const IsometricArtsSection = () => {
               <Button
                 key={domain.id}
                 type="button"
-                size="xs"
-                variant={domainFilter === domain.id ? "brand-blue" : "secondary"}
+                size="sm"
+                aria-pressed={domainFilter === domain.id}
+                variant={domainFilter === domain.id ? "default" : "secondary"}
                 onClick={() => setDomainFilter(domain.id)}
               >
                 {`${domain.label} (${count})`}
               </Button>
             );
           })}
-        </div>
+        </fieldset>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <fieldset className="m-0 flex flex-wrap items-center gap-1.5 border-0 p-0">
+          <legend className="sr-only">Testar paleta de cores</legend>
           <span className="mr-1 text-xs font-medium text-muted-foreground">
             Paleta:
           </span>
           <Button
             type="button"
-            size="xs"
-            variant={paletteMode === "default" ? "brand" : "secondary"}
+            size="sm"
+            aria-pressed={paletteMode === "default"}
+            variant={paletteMode === "default" ? "default" : "secondary"}
             onClick={() => setPaletteMode("default")}
           >
             Padrão
@@ -95,14 +100,15 @@ export const IsometricArtsSection = () => {
             <Button
               key={domain.id}
               type="button"
-              size="xs"
-              variant={paletteMode === domain.id ? "brand" : "secondary"}
+              size="sm"
+              aria-pressed={paletteMode === domain.id}
+              variant={paletteMode === domain.id ? "default" : "secondary"}
               onClick={() => setPaletteMode(domain.id)}
             >
               {domain.label}
             </Button>
           ))}
-        </div>
+        </fieldset>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -146,13 +152,13 @@ export const IsometricArtsSection = () => {
                     {motif.keywords.slice(0, 4).map((keyword) => (
                       <span
                         key={keyword}
-                        className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground"
                       >
                         {keyword}
                       </span>
                     ))}
                     {motif.keywords.length > 4 ? (
-                      <span className="px-1 py-0.5 text-[10px] tabular-nums text-muted-foreground">
+                      <span className="px-1 py-0.5 text-[11px] tabular-nums text-muted-foreground">
                         {`+${motif.keywords.length - 4}`}
                       </span>
                     ) : null}

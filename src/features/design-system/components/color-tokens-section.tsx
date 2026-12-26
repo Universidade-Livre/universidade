@@ -4,14 +4,13 @@ import { DesignSection } from "@/features/design-system/components/design-sectio
 import { Badge, StatusDot } from "@/shared/components/ui/badge";
 import { cn } from "@/shared/lib/utils";
 import { Check, Copy } from "lucide-react";
-import { memo, useCallback, useState } from "react";
+import { memo, useCallback, useState, useSyncExternalStore } from "react";
 
 interface ColorToken {
   name: string;
   token: string;
   className: string;
   swatchClass: string;
-  value: string;
   usage: string;
 }
 
@@ -21,173 +20,134 @@ const BRAND_TOKENS: ReadonlyArray<ColorToken> = [
     token: "--color-ubl-green",
     className: "bg-ubl-green",
     swatchClass: "bg-ubl-green",
-    value: "#29AD7A / oklch(0.611 0.118 162.5)",
-    usage: "Progresso concluído, Ciência da Computação, sinais open-source.",
+    usage: "CTA principal de Computação (com text-background), barras e marca.",
+  },
+  {
+    name: "Verde UBL (texto)",
+    token: "--color-ubl-green-text",
+    className: "text-ubl-green-text",
+    swatchClass: "bg-ubl-green-text",
+    usage: "Textos, ícones e status sobre fundo escuro.",
+  },
+  {
+    name: "Verde UBL (superfície)",
+    token: "--color-ubl-green-surface",
+    className: "bg-ubl-green-surface",
+    swatchClass: "bg-ubl-green-surface",
+    usage: "Superfície opaca para badges, abas e seleções (sem borda colorida).",
   },
   {
     name: "Azul UBL",
     token: "--color-ubl-blue",
     className: "bg-ubl-blue",
     swatchClass: "bg-ubl-blue",
-    value: "#406FB5 / oklch(0.479 0.108 257.9)",
-    usage: "Matemática, botões primários azuis, barras e acentos.",
+    usage: "CTA principal de Matemática (com text-foreground), barras e marca.",
   },
   {
     name: "Azul UBL (texto)",
     token: "--color-ubl-blue-text",
     className: "text-ubl-blue-text",
     swatchClass: "bg-ubl-blue-text",
-    value: "oklch(0.69 0.082 257.9)",
-    usage: "Mesmo matiz do Azul UBL, mais claro e sóbrio para leitura no escuro (substitui sky-*).",
+    usage: "Textos, links, ícones e StatusDot sobre fundo escuro.",
+  },
+  {
+    name: "Azul UBL (superfície)",
+    token: "--color-ubl-blue-surface",
+    className: "bg-ubl-blue-surface",
+    swatchClass: "bg-ubl-blue-surface",
+    usage: "Superfície opaca para badges, abas e destaques discretos.",
   },
 ];
 
-const SURFACE_TOKENS: ReadonlyArray<ColorToken> = [
-  {
-    name: "Background (Nível 0)",
-    token: "--background",
-    className: "bg-background",
-    swatchClass: "bg-background",
-    value: "oklch(0.125 0 0) · ~#080808",
-    usage: "Canvas geral da página e fundo do BetaBanner.",
-  },
-  {
-    name: "Sidebar (Nível 1)",
-    token: "--sidebar",
-    className: "bg-sidebar",
-    swatchClass: "bg-sidebar",
-    value: "oklch(0.155 0 0) · ~#0e0e0e",
-    usage: "Barras laterais fixas do workspace e playlist de aulas.",
-  },
-  {
-    name: "Card (Nível 2)",
-    token: "--card",
-    className: "bg-card",
-    swatchClass: "bg-card",
-    value: "oklch(0.175 0 0) · ~#121212",
-    usage: "Superfície opaca padrão de cards, navbar e painéis.",
-  },
-  {
-    name: "Muted (Nível 3)",
-    token: "--muted",
-    className: "bg-muted",
-    swatchClass: "bg-muted",
-    value: "oklch(0.22 0 0) · ~#1b1b1b",
-    usage: "Blocos internos, skeletons e fundos de apoio discretos.",
-  },
-  {
-    name: "Secondary (Nível 4)",
-    token: "--secondary",
-    className: "bg-secondary",
-    swatchClass: "bg-secondary",
-    value: "oklch(0.265 0 0) · ~#252525",
-    usage: "Abas selecionadas, badges sutis e botões secundários.",
-  },
-  {
-    name: "Accent / Hover (Nível 5)",
-    token: "--accent",
-    className: "bg-accent",
-    swatchClass: "bg-accent",
-    value: "oklch(0.32 0 0) · ~#323232",
-    usage: "Hover de menus, botões ghost e itens em destaque.",
-  },
-];
+const SURFACE_STEPS = [
+  { label: "background", token: "--background", cls: "bg-background" },
+  { label: "sidebar", token: "--sidebar", cls: "bg-sidebar" },
+  { label: "card", token: "--card", cls: "bg-card" },
+  { label: "muted", token: "--muted", cls: "bg-muted" },
+  { label: "popover", token: "--popover", cls: "bg-popover" },
+  { label: "secondary", token: "--secondary", cls: "bg-secondary" },
+  { label: "accent", token: "--accent", cls: "bg-accent" },
+] as const;
 
-const TEXT_TOKENS: ReadonlyArray<ColorToken> = [
+const FEEDBACK_TOKENS: ReadonlyArray<ColorToken> = [
   {
     name: "Foreground",
     token: "--foreground",
     className: "text-foreground",
     swatchClass: "bg-foreground",
-    value: "oklch(0.985 0 0)",
-    usage: "Títulos, texto principal e rótulos de ação.",
+    usage: "Títulos e leitura principal.",
   },
   {
     name: "Muted Foreground",
     token: "--muted-foreground",
     className: "text-muted-foreground",
     swatchClass: "bg-muted-foreground",
-    value: "oklch(0.73 0 0)",
-    usage: "Metadados, descrições, ícones auxiliares e placeholders.",
+    usage: "Metadados, descrições e ícones auxiliares.",
   },
   {
-    name: "Border Subtle",
-    token: "--border-subtle",
-    className: "border-border-subtle",
-    swatchClass: "bg-card ring-1 ring-inset ring-border-subtle",
-    value: "oklch(1 0 0 / 5%)",
-    usage: "Contorno discreto para cards e listas sem parecer linha branca.",
+    name: "Warning",
+    token: "--warning",
+    className: "text-warning",
+    swatchClass: "bg-warning",
+    usage: "Avisos de beta e alertas de player (com bg-warning-surface).",
   },
   {
-    name: "Border",
-    token: "--border",
-    className: "border-border",
-    swatchClass: "bg-card ring-1 ring-inset ring-border",
-    value: "oklch(1 0 0 / 9%)",
-    usage: "Divisórias estruturais (navbar, sidebar, separadores).",
-  },
-  {
-    name: "Border Strong",
-    token: "--border-strong",
-    className: "border-border-strong",
-    swatchClass: "bg-card ring-1 ring-inset ring-border-strong",
-    value: "oklch(1 0 0 / 16%)",
-    usage: "Hover, foco, dashed de empty states e controles ativos.",
+    name: "Warning Surface",
+    token: "--warning-surface",
+    className: "bg-warning-surface",
+    swatchClass: "bg-warning-surface",
+    usage: "Superfície opaca de avisos e badges de atenção.",
   },
   {
     name: "Destructive",
     token: "--destructive",
-    className: "bg-destructive",
+    className: "text-destructive",
     swatchClass: "bg-destructive",
-    value: "oklch(0.704 0.191 22.216)",
-    usage: "Erros de validação e ações irreversíveis.",
+    usage: "Erros e ações irreversíveis (com bg-destructive-surface).",
+  },
+  {
+    name: "Destructive Surface",
+    token: "--destructive-surface",
+    className: "bg-destructive-surface",
+    swatchClass: "bg-destructive-surface",
+    usage: "Superfície opaca de erros e botões destrutivos.",
   },
 ];
 
 const STATE_TOKENS: ReadonlyArray<{
   label: string;
-  description: string;
   tone: "success" | "info" | "neutral" | "warning" | "destructive";
   badgeVariant: "success" | "info" | "secondary" | "warning" | "destructive";
 }> = [
-  {
-    label: "Concluído",
-    description: "Aula ou disciplina finalizada.",
-    tone: "success",
-    badgeVariant: "success",
-  },
-  {
-    label: "Em andamento",
-    description: "Progresso iniciado ou ativo.",
-    tone: "info",
-    badgeVariant: "info",
-  },
-  {
-    label: "Não iniciada",
-    description: "Disponível sem registros ainda.",
-    tone: "neutral",
-    badgeVariant: "secondary",
-  },
-  {
-    label: "Beta / Atenção",
-    description: "Avisos e dicas de bloqueio.",
-    tone: "warning",
-    badgeVariant: "warning",
-  },
-  {
-    label: "Erro",
-    description: "Falhas de rede ou vídeo.",
-    tone: "destructive",
-    badgeVariant: "destructive",
-  },
+  { label: "Concluído", tone: "success", badgeVariant: "success" },
+  { label: "Em andamento", tone: "info", badgeVariant: "info" },
+  { label: "Não iniciada", tone: "neutral", badgeVariant: "secondary" },
+  { label: "Beta / Atenção", tone: "warning", badgeVariant: "warning" },
+  { label: "Erro", tone: "destructive", badgeVariant: "destructive" },
 ];
+
+const NOOP_SUBSCRIBE = () => () => {};
+const getEmptySnapshot = () => "";
+
+const useCssVarValue = (token: string): string => {
+  const getSnapshot = useCallback(
+    () =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue(token)
+        .trim(),
+    [token],
+  );
+
+  return useSyncExternalStore(NOOP_SUBSCRIBE, getSnapshot, getEmptySnapshot);
+};
 
 const SwatchCard = memo(({ item }: { item: ColorToken }) => {
   const [copied, setCopied] = useState(false);
+  const resolvedValue = useCssVarValue(item.token);
 
   const handleCopy = useCallback(() => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      void navigator.clipboard.writeText(item.className);
+      void navigator.clipboard.writeText(item.className).catch(() => {});
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
@@ -198,10 +158,13 @@ const SwatchCard = memo(({ item }: { item: ColorToken }) => {
       type="button"
       onClick={handleCopy}
       aria-label={`Copiar classe ${item.className} (${item.name})`}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="group flex cursor-pointer flex-col overflow-hidden rounded-xl border border-border-subtle bg-card text-left transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div
-        className={cn("h-16 w-full border-b border-border", item.swatchClass)}
+        className={cn(
+          "h-14 w-full border-b border-border-subtle",
+          item.swatchClass,
+        )}
       />
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
         <div className="flex items-center justify-between gap-2">
@@ -209,22 +172,78 @@ const SwatchCard = memo(({ item }: { item: ColorToken }) => {
             {item.name}
           </span>
           {copied ? (
-            <Check className="h-3.5 w-3.5 shrink-0 text-ubl-green" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-ubl-green-text" />
           ) : (
             <Copy className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100" />
           )}
         </div>
-        <code className="text-xs tabular-nums text-muted-foreground">
-          {copied ? "Copiado!" : `${item.className} · ${item.token}`}
+
+        <div className="space-y-1 rounded-md bg-sidebar px-2 py-1.5">
+          <code aria-live="polite" className="block text-xs font-medium text-foreground">
+            {copied ? "Copiado!" : item.token}
+          </code>
+          <code className="block text-[11px] tabular-nums text-muted-foreground">
+            {resolvedValue || "—"}
+          </code>
+        </div>
+
+        <code className="text-[11px] text-muted-foreground">
+          {item.className}
         </code>
-        <p className="text-[11px] tabular-nums text-muted-foreground">
-          {item.value}
-        </p>
-        <p className="mt-auto pt-1 text-xs leading-relaxed text-foreground/85">
+
+        <p className="mt-auto pt-1 text-xs leading-relaxed text-muted-foreground">
           {item.usage}
         </p>
       </div>
     </button>
+  );
+});
+
+const SurfaceStepItem = memo(
+  ({
+    label,
+    token,
+    cls,
+  }: {
+    label: string;
+    token: string;
+    cls: string;
+  }) => {
+    const resolvedValue = useCssVarValue(token);
+
+    return (
+      <div
+        className={cn(
+          "flex min-h-24 flex-col justify-between gap-2 p-3 text-xs",
+          cls,
+        )}
+      >
+        <span className="font-semibold text-foreground">{label}</span>
+        <div className="space-y-0.5">
+          <code className="block text-[11px] text-muted-foreground">
+            {token}
+          </code>
+          <code className="block text-[11px] tabular-nums text-foreground/85">
+            {resolvedValue || "—"}
+          </code>
+        </div>
+      </div>
+    );
+  },
+);
+
+const SurfaceStepsRow = memo(() => {
+  return (
+    <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border sm:grid-cols-4 lg:grid-cols-7">
+      {SURFACE_STEPS.map((step) => (
+        <SurfaceStepItem
+          key={step.token}
+          label={step.label}
+          token={step.token}
+          cls={step.cls}
+        />
+      ))}
+    </div>
   );
 });
 
@@ -233,72 +252,32 @@ export const ColorTokensSection = () => {
     <DesignSection
       id="cores"
       title="Paleta & Tokens Semânticos"
-      description="Escada de superfícies com degraus reais de luminosidade (sem tons duplicados) e fundos opacos para que a grade do canvas nunca prejudique a leitura."
+      description="Fonte única de verdade em src/styles/globals.css. Cada amostra lê a variável CSS e o valor OKLCH diretamente do navegador — sem valores duplicados no código."
     >
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-foreground">
-          Cores oficiais da marca
+          Marca UBL (oficial + texto + superfície opaca)
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {BRAND_TOKENS.map((item) => (
             <SwatchCard key={item.token} item={item} />
           ))}
         </div>
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="h-2.5 w-full bg-linear-to-r from-ubl-green to-ubl-blue" />
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
-            <span className="font-medium text-foreground">
-              Gradiente institucional (uso restrito: wordmark UBL e barras de progresso)
-            </span>
-            <code className="text-muted-foreground">
-              from-ubl-green to-ubl-blue
-            </code>
-          </div>
-        </div>
-      </div>
-
-      {/* Comparativo lado a lado sem bordas grossas entre swatches */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">
-          Escala contínua de superfícies (comparação direta)
-        </h3>
-        <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-border sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            { label: "background", l: "0.125", cls: "bg-background" },
-            { label: "sidebar", l: "0.155", cls: "bg-sidebar" },
-            { label: "card", l: "0.175", cls: "bg-card" },
-            { label: "muted", l: "0.220", cls: "bg-muted" },
-            { label: "secondary", l: "0.265", cls: "bg-secondary" },
-            { label: "accent", l: "0.320", cls: "bg-accent" },
-          ].map((step) => (
-            <div
-              key={step.label}
-              className={cn(
-                "flex h-24 flex-col justify-between p-3 text-xs",
-                step.cls,
-              )}
-            >
-              <span className="font-semibold text-foreground">{step.label}</span>
-              <span className="tabular-nums text-muted-foreground">
-                {`L ${step.l}`}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {SURFACE_TOKENS.map((item) => (
-            <SwatchCard key={item.token} item={item} />
-          ))}
-        </div>
       </div>
 
       <div className="space-y-3">
         <h3 className="text-sm font-semibold text-foreground">
-          Texto, borda e feedback
+          Escala contínua de superfícies (modo escuro)
         </h3>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {TEXT_TOKENS.map((item) => (
+        <SurfaceStepsRow />
+      </div>
+
+      <div className="space-y-3">
+        <h3 className="text-sm font-semibold text-foreground">
+          Texto e feedback
+        </h3>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {FEEDBACK_TOKENS.map((item) => (
             <SwatchCard key={item.token} item={item} />
           ))}
         </div>
@@ -312,23 +291,20 @@ export const ColorTokensSection = () => {
           {STATE_TOKENS.map((state) => (
             <div
               key={state.label}
-              className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5"
+              className="flex flex-col gap-3 rounded-xl border border-border-subtle bg-card p-3.5"
             >
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <span className="block text-[11px] text-muted-foreground">
-                  Minimalista (padrão)
+                  Minimalista
                 </span>
                 <StatusDot tone={state.tone}>{state.label}</StatusDot>
               </div>
-              <div className="space-y-2 border-t border-border pt-2.5">
+              <div className="space-y-1.5 border-t border-border-subtle pt-2.5">
                 <span className="block text-[11px] text-muted-foreground">
-                  Badge sutil (caixa)
+                  Badge sutil
                 </span>
                 <Badge variant={state.badgeVariant}>{state.label}</Badge>
               </div>
-              <p className="mt-auto text-xs leading-relaxed text-muted-foreground">
-                {state.description}
-              </p>
             </div>
           ))}
         </div>

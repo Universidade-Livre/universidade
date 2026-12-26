@@ -34,14 +34,14 @@ const OPEN_DECISIONS: ReadonlyArray<{
       "Hoje --font-mono aponta para Roboto (sans-serif). Opções: (A) adicionar JetBrains Mono real para código/IDs; (B) manter Exo 2 para títulos + Roboto para corpo.",
   },
   {
-    topic: "Unificação de zinc-* nos componentes atuais",
+    topic: "Guardrail de tokens já travado em 0 zinc-*",
     options:
-      "Migrar gradualmente as 314 ocorrências de zinc-* e 5 de gray-* para a nova escala opaca (card, muted, secondary, accent, border) com guardrail no Vitest.",
+      "Todas as rotas foram migradas para tokens semânticos (0 ocorrências de zinc-*, sky-*, gray-*, slate-*, neutral-* e stone-*). Próximo passo opcional: cobrir também globals.css e red-*/emerald-*/blue-*.",
   },
   {
-    topic: "Botões e paleta sem sky-*",
+    topic: "Hierarquia de variantes de Button",
     options:
-      "Padrão sky-* foi removido em favor de ubl-blue-text (mesmo matiz do Azul UBL, mais sóbrio). Variantes brand (verde) e brand-blue (azul) substituem botões brancos secos.",
+      "default (claro bg-primary) para ação neutra de destaque; brand / brand-blue para CTAs de marca; secondary (escuro) e outline para ações secundárias.",
   },
 ];
 

@@ -200,7 +200,7 @@ export const CustomCardsSection = () => {
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                    <GitBranch className="h-3.5 w-3.5 text-ubl-blue" />
+                    <GitBranch className="h-3.5 w-3.5 text-ubl-blue-text" />
                     Ver grade
                   </span>
                   <Button size="sm" variant="brand-blue">
@@ -404,12 +404,12 @@ export const CustomCardsSection = () => {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="flex flex-col space-y-3">
           <h3 className="text-sm font-semibold text-foreground">
             6. Empty State
           </h3>
           <EmptyState
-            className="h-[calc(100%-28px)]"
+            className="flex-1"
             icon={<Inbox />}
             title="Nenhuma disciplina encontrada"
             description="Nenhum item corresponde ao filtro atual. Limpe a busca para visualizar toda a grade."
