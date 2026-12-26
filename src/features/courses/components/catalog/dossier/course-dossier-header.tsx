@@ -24,13 +24,13 @@ export const CourseDossierHeader = memo(
     const theme = getCourseVisualTheme(course.slug);
 
     return (
-      <div className="relative overflow-hidden border-b border-zinc-800/80">
+      <div className="relative overflow-hidden bg-card">
         <Image
           src={theme.image}
           alt={`Capa do curso ${course.name}`}
-          className="absolute inset-0 h-full w-full object-cover opacity-50"
+          className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/90 to-zinc-950/75" />
+        <div className="absolute inset-0 bg-linear-to-r from-background via-background/88 to-background/60" />
 
         <div className="relative z-10 flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-3">
@@ -41,51 +41,48 @@ export const CourseDossierHeader = memo(
               >
                 {`${summary.semestersCount} etapas`}
               </Badge>
-              <Badge
-                variant="outline"
-                className="border-zinc-700 bg-zinc-900/80 font-normal text-zinc-200"
-              >
+              <Badge variant="secondary" className="font-normal">
                 {`${summary.subjectsCount} disciplinas`}
               </Badge>
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               {course.name}
             </h2>
 
-            <p className="max-w-2xl text-sm leading-relaxed text-zinc-300 sm:text-base">
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
               {theme.tagline}
             </p>
           </div>
 
           <div className="flex flex-col gap-4 lg:items-end">
-            <dl className="grid grid-cols-3 gap-4 rounded-xl border border-zinc-800/90 bg-zinc-950/80 px-4 py-3 backdrop-blur-xs">
+            <dl className="grid grid-cols-3 gap-4 rounded-xl bg-background px-4 py-3">
               <div>
-                <dt className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <PlayCircle className="h-3.5 w-3.5" />
                   <span>Aulas</span>
                 </dt>
-                <dd className="mt-1 font-mono text-base font-medium text-zinc-100">
+                <dd className="mt-1 text-base font-semibold tabular-nums text-foreground">
                   {summary.lessonsCount}
                 </dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3.5 w-3.5" />
                   <span>Carga horária</span>
                 </dt>
-                <dd className="mt-1 font-mono text-base font-medium text-zinc-100">
+                <dd className="mt-1 text-base font-semibold tabular-nums text-foreground">
                   {summary.totalDurationSeconds > 0
                     ? formatDuration(summary.totalDurationSeconds)
                     : "Em breve"}
                 </dd>
               </div>
               <div>
-                <dt className="flex items-center gap-1.5 text-xs text-zinc-400">
+                <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>Bibliografias</span>
                 </dt>
-                <dd className="mt-1 font-mono text-base font-medium text-zinc-100">
+                <dd className="mt-1 text-base font-semibold tabular-nums text-foreground">
                   {summary.booksCount}
                 </dd>
               </div>
@@ -95,11 +92,7 @@ export const CourseDossierHeader = memo(
               {singleCourseMode ? (
                 <CourseGraphDialog course={course} />
               ) : (
-                <Button
-                  asChild
-                  variant="outline"
-                  className="h-10 border-zinc-700 bg-zinc-900/80 text-zinc-100 hover:bg-zinc-800"
-                >
+                <Button asChild variant="outline" className="h-10 bg-card">
                   <Link
                     href={routes.curriculum(course.slug)}
                     prefetch={false}
@@ -110,10 +103,7 @@ export const CourseDossierHeader = memo(
                   </Link>
                 </Button>
               )}
-              <Button
-                asChild
-                className={cn("h-10 font-medium", theme.buttonPrimary)}
-              >
+              <Button asChild variant={theme.buttonVariant} className="h-10">
                 <Link
                   href={routes.myCourse(course.slug)}
                   prefetch={false}

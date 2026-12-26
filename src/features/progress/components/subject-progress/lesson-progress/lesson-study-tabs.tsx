@@ -78,7 +78,7 @@ export const LessonStudyTabs = memo(({
       <div
         role="tablist"
         aria-label="Seções da aula"
-        className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-zinc-800 pb-2"
+        className="mb-4 flex items-center gap-1 overflow-x-auto border-b border-border-subtle pb-2"
       >
         <button
           type="button"
@@ -88,13 +88,13 @@ export const LessonStudyTabs = memo(({
           className={cn(
             "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors lg:hidden",
             mobileTab === "playlist"
-              ? "bg-zinc-800 text-white"
-              : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
+              ? "bg-secondary text-foreground"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
         >
           <ListVideo className="h-3.5 w-3.5" />
           <span>Aulas</span>
-          <span className="rounded bg-zinc-700/70 px-1.5 py-0.5 text-[10px] tabular-nums">
+          <span className="rounded bg-background/70 px-1.5 py-0.5 text-[10px] tabular-nums">
             {lessons.length}
           </span>
         </button>
@@ -118,9 +118,9 @@ export const LessonStudyTabs = memo(({
               className={cn(
                 "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                 isSelectedMobile
-                  ? "bg-zinc-800 text-white lg:bg-transparent lg:text-zinc-400"
-                  : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200",
-                isSelectedDesktop && "lg:bg-zinc-800 lg:text-white",
+                  ? "bg-secondary text-foreground lg:bg-transparent lg:text-muted-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                isSelectedDesktop && "lg:bg-secondary lg:text-foreground",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export const LessonStudyTabs = memo(({
                 <span>{tab.label}</span>
               )}
               {badge && (
-                <span className="rounded bg-zinc-700/70 px-1.5 py-0.5 text-[10px] tabular-nums">
+                <span className="rounded bg-background/70 px-1.5 py-0.5 text-[10px] tabular-nums">
                   {badge}
                 </span>
               )}
@@ -150,7 +150,7 @@ export const LessonStudyTabs = memo(({
             completedLessonIds={completedLessonIds}
             isLoading={isLoading}
             onToggleLessonProgress={onToggleLessonProgress}
-            className="max-h-[32rem] overflow-hidden rounded-xl border border-zinc-800"
+            className="max-h-[32rem] overflow-hidden rounded-xl border border-border-subtle"
           />
         ) : (
           renderContent(mobileTab)

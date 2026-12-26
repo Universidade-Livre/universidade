@@ -1,9 +1,10 @@
 import CourseDossierCard from "@/features/courses/components/catalog/course-dossier-card";
 import CoursesGuestFooter from "@/features/courses/components/catalog/courses-guest-footer";
 import { summarizeCourse } from "@/features/courses/lib/catalog";
+import { EmptyState } from "@/shared/components/ui/empty-state";
 import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 interface CoursesOverviewProps {
@@ -19,7 +20,6 @@ export const CoursesOverview = ({
 }: CoursesOverviewProps) => {
   const summaries = courses.map(summarizeCourse);
   const HeadingTag = headingLevel;
-  const EmptyHeadingTag = headingLevel;
 
   return (
     <div
@@ -30,29 +30,22 @@ export const CoursesOverview = ({
       }
     >
       {summaries.length === 0 ? (
-        <section className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/70 p-10 text-center">
-          <EmptyHeadingTag className="text-2xl font-semibold text-zinc-100">
-            Nenhum curso encontrado no banco de dados
-          </EmptyHeadingTag>
-          <p className="mt-2 text-sm text-zinc-400">
-            Execute{" "}
-            <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-zinc-200">
-              pnpm setup
-            </code>{" "}
-            para aplicar o contrato e popular os currículos iniciais.
-          </p>
-        </section>
+        <EmptyState
+          icon={<BookOpen />}
+          title="Nenhum curso encontrado no banco de dados"
+          description="Execute pnpm setup para aplicar o contrato e popular os currículos iniciais."
+        />
       ) : (
         <section aria-labelledby="trilhas-disponiveis" className="space-y-8">
-          <div className="flex flex-col gap-4 border-b border-zinc-800/80 pb-6 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-end md:justify-between">
             <div className="space-y-2">
               <HeadingTag
                 id="trilhas-disponiveis"
-                className="text-3xl font-bold tracking-tight text-white sm:text-4xl"
+                className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
               >
                 Trilhas de formação
               </HeadingTag>
-              <p className="max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+              <p className="max-w-prose text-sm leading-relaxed text-muted-foreground sm:text-base">
                 Escolha um curso ou estude qualquer disciplina livremente — as trilhas e pré-requisitos são recomendações para guiar sua jornada autodidata.
               </p>
             </div>
@@ -60,7 +53,7 @@ export const CoursesOverview = ({
             {singleCourseMode ? (
               <Link
                 href={routes.curriculum()}
-                className="inline-flex items-center gap-2 self-start rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white md:self-auto"
+                className="inline-flex items-center gap-2 self-start rounded-lg bg-card px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary md:self-auto"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>Ver todos os cursos</span>
@@ -75,7 +68,7 @@ export const CoursesOverview = ({
                     <a
                       key={course.id}
                       href={`#curso-${course.slug}`}
-                      className="rounded-lg border border-zinc-800 bg-zinc-900/75 px-3.5 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:text-white"
+                      className="rounded-lg bg-card px-3.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
                     >
                       {course.alternativeName || course.name}
                     </a>

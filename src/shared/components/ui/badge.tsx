@@ -5,18 +5,18 @@ import { Slot } from "radix-ui"
 import { cn } from "@/shared/lib/utils"
 
 const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border border-transparent px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
+  "inline-flex items-center justify-center rounded-md border border-transparent px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1.5 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a&]:hover:bg-primary/90",
-        secondary:
-          "bg-secondary text-secondary-foreground [a&]:hover:bg-secondary/90",
-        destructive:
-          "bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
-        outline:
-          "border-border text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
-        ghost: "[a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        default: "bg-secondary text-foreground border-white/10",
+        secondary: "bg-muted text-muted-foreground",
+        outline: "border-border bg-transparent text-foreground",
+        success: "bg-ubl-green/15 text-ubl-green",
+        info: "bg-ubl-blue/15 text-ubl-blue-text",
+        warning: "bg-amber-400/15 text-amber-400",
+        destructive: "bg-destructive/15 text-destructive",
+        ghost: "[a&]:hover:bg-accent [a&]:hover:text-foreground text-muted-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
     },
@@ -45,4 +45,41 @@ function Badge({
   )
 }
 
-export { Badge, badgeVariants }
+const statusDotColorVariants = cva("h-1.5 w-1.5 shrink-0 rounded-full", {
+  variants: {
+    tone: {
+      neutral: "bg-muted-foreground",
+      success: "bg-ubl-green",
+      info: "bg-ubl-blue-text",
+      warning: "bg-amber-400",
+      destructive: "bg-destructive",
+    },
+  },
+  defaultVariants: {
+    tone: "neutral",
+  },
+})
+
+function StatusDot({
+  className,
+  tone = "neutral",
+  children,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof statusDotColorVariants>) {
+  return (
+    <span
+      data-slot="status-dot"
+      data-tone={tone}
+      className={cn(
+        "inline-flex items-center gap-2 text-xs font-medium text-foreground/85 whitespace-nowrap",
+        className
+      )}
+      {...props}
+    >
+      <span className={statusDotColorVariants({ tone })} aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
+export { Badge, badgeVariants, StatusDot }

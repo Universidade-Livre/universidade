@@ -31,8 +31,8 @@ export const LessonActionBar = memo(({
   onToggleCompleted,
 }: LessonActionBarProps) => {
   return (
-    <div className="space-y-4 border-b border-zinc-800 pb-5">
-      <h1 className="text-xl font-semibold leading-snug tracking-tight text-zinc-50 sm:text-2xl">
+    <div className="space-y-4 border-b border-border-subtle pb-5">
+      <h1 className="text-xl font-semibold leading-snug tracking-tight text-foreground sm:text-2xl">
         {currentLesson.name}
       </h1>
 
@@ -40,12 +40,11 @@ export const LessonActionBar = memo(({
         <Button
           type="button"
           size="sm"
+          variant={isCompleted ? "success-subtle" : "default"}
           onClick={onToggleCompleted}
           className={cn(
-            "cursor-pointer gap-1.5 font-semibold",
-            isCompleted
-              ? "border border-ubl-green/45 bg-ubl-green/15 text-ubl-green hover:bg-ubl-green/25"
-              : "bg-muted-foreground text-zinc-950 hover:bg-muted-foreground/90",
+            !isCompleted &&
+              "bg-muted-foreground font-semibold text-background hover:bg-muted-foreground/90",
           )}
         >
           {isCompleted ? (
@@ -63,50 +62,28 @@ export const LessonActionBar = memo(({
 
           <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             {previousLesson ? (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white"
-              >
+              <Button asChild variant="outline" size="sm">
                 <Link href={getLessonHref(previousLesson)}>
                   <ChevronLeft className="h-4 w-4" />
                   <span>Aula anterior</span>
                 </Link>
               </Button>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled
-                className="border-zinc-800 bg-zinc-900/50 text-zinc-500"
-              >
+              <Button type="button" variant="outline" size="sm" disabled>
                 <ChevronLeft className="h-4 w-4" />
                 <span>Aula anterior</span>
               </Button>
             )}
 
             {nextLesson ? (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 hover:text-white"
-              >
+              <Button asChild variant="outline" size="sm">
                 <Link href={getLessonHref(nextLesson)}>
                   <span>Próxima aula</span>
                   <ChevronRight className="h-4 w-4" />
                 </Link>
               </Button>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled
-                className="border-zinc-800 bg-zinc-900/50 text-zinc-500"
-              >
+              <Button type="button" variant="outline" size="sm" disabled>
                 <span>Próxima aula</span>
                 <ChevronRight className="h-4 w-4" />
               </Button>

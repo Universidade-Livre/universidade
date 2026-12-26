@@ -103,17 +103,17 @@ export const LessonNotesPanel = ({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-zinc-800 bg-card p-4 sm:p-5">
+    <div className="space-y-3 rounded-xl border border-border-subtle bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <NotebookPen className="h-4 w-4 text-blue-400" />
-          <h3 className="text-sm font-semibold text-zinc-100">
+          <NotebookPen className="h-4 w-4 text-ubl-blue-text" />
+          <h3 className="text-sm font-semibold text-foreground">
             Caderno desta aula
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-400">
+          <span className="text-xs text-muted-foreground">
             Salvo localmente neste navegador
           </span>
 
@@ -124,7 +124,6 @@ export const LessonNotesPanel = ({
                 size="xs"
                 variant="outline"
                 onClick={() => void handleCopy()}
-                className="cursor-pointer border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800"
               >
                 {copied ? (
                   <>
@@ -141,9 +140,8 @@ export const LessonNotesPanel = ({
               <Button
                 type="button"
                 size="xs"
-                variant="outline"
+                variant={confirmClear ? "destructive" : "outline"}
                 onClick={handleClear}
-                className="cursor-pointer border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-red-400/40 hover:bg-red-500/10 hover:text-red-200"
               >
                 <Trash2 className="h-3 w-3" />
                 <span>{confirmClear ? "Confirmar limpeza" : "Limpar"}</span>
@@ -159,10 +157,10 @@ export const LessonNotesPanel = ({
         placeholder={`Registre definições, fórmulas, dúvidas ou timestamps de "${lessonName}"...`}
         aria-label="Anotações pessoais da aula"
         rows={7}
-        className="w-full resize-y rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-3 text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus:border-blue-400/60 focus:outline-none focus:ring-1 focus:ring-blue-400/40"
+        className="w-full resize-y rounded-lg border border-border-subtle bg-background px-3.5 py-3 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground focus:border-ubl-blue-text/60 focus:outline-none focus:ring-1 focus:ring-ubl-blue-text/40"
       />
 
-      <div className="flex items-center justify-between text-xs text-zinc-400">
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>As anotações são vinculadas exclusivamente a esta aula.</span>
         <span className="tabular-nums">{`${notes.length} caracteres`}</span>
       </div>

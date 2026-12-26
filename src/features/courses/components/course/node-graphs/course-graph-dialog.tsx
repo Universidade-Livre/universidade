@@ -17,7 +17,7 @@ const CourseGraph = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full items-center justify-center text-sm text-zinc-400">
+      <div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground">
         Carregando mapa de pré-requisitos...
       </div>
     ),
@@ -35,7 +35,7 @@ const CourseGraphDialog = ({ course }: CourseGraphDialogProps) => {
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <Button
         variant="outline"
-        className="h-10 cursor-pointer justify-center border-zinc-700 bg-zinc-900/80 px-4 text-sm font-medium text-zinc-100 hover:bg-zinc-800 hover:text-white"
+        className="h-10 justify-center bg-card px-4 text-sm font-medium"
         onClick={() => setIsOpen(true)}
       >
         <Network className="h-4 w-4 text-ubl-green" />
@@ -43,18 +43,19 @@ const CourseGraphDialog = ({ course }: CourseGraphDialogProps) => {
       </Button>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[90vh] w-[90vw] max-w-none flex-col overflow-hidden rounded-xl border border-white/10 bg-zinc-950 p-0 shadow-xl sm:max-w-none"
+        className="flex h-[90vh] w-[90vw] max-w-none flex-col overflow-hidden rounded-xl border border-border bg-background p-0 shadow-xl sm:max-w-none"
       >
-        <div className="flex items-center justify-between border-b border-white/10 bg-zinc-900/80 px-4 py-2.5">
-          <DialogTitle className="truncate text-xl font-semibold text-white sm:text-2xl">
+        <div className="flex items-center justify-between border-b border-border bg-card px-4 py-2.5">
+          <DialogTitle className="truncate text-xl font-semibold text-foreground sm:text-2xl">
             {course.name}
           </DialogTitle>
           <DialogClose asChild>
             <Button
               size="icon"
-              className="cursor-pointer h-12 w-12 rounded-full border border-white/10 bg-white/5 text-white/90 hover:bg-white/10 hover:text-white"
+              variant="ghost"
+              className="h-10 w-10 rounded-full"
             >
-              <X className="h-6 w-6" />
+              <X className="h-5 w-5" />
             </Button>
           </DialogClose>
         </div>

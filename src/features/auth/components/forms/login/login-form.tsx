@@ -85,7 +85,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           render={({ field }) => (
             <Label
               htmlFor="rememberMe"
-              className="inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-300"
+              className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground/85"
             >
               <Checkbox
                 id="rememberMe"
@@ -101,8 +101,9 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 
         <Button
           type="submit"
+          variant="brand-blue"
           disabled={isLocked}
-          className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+          className="h-11 w-full"
         >
           {isLocked ? (
             <>

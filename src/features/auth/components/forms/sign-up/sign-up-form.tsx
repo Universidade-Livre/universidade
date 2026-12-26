@@ -99,8 +99,9 @@ export function SignUpForm({ redirectTo }: SignUpFormProps) {
 
         <Button
           type="submit"
+          variant="brand"
           disabled={isLocked}
-          className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+          className="h-11 w-full"
         >
           {isLocked ? (
             <>

@@ -27,12 +27,12 @@ export const SidebarHeader = memo(function SidebarHeader({
   const isPlanActive = pathname === planHref;
 
   return (
-    <div className="shrink-0 space-y-3 border-b border-zinc-800 px-4 py-3.5">
+    <div className="shrink-0 space-y-3 border-b border-sidebar-border px-4 py-3.5">
       <div className="flex items-center justify-between gap-2">
         <Link
           href={routes.myCourse()}
           onClick={onNavigate}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-100"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Todas as formações</span>
@@ -44,7 +44,7 @@ export const SidebarHeader = memo(function SidebarHeader({
             onClick={onCollapseDesktop}
             aria-label="Ocultar navegação lateral"
             title="Ocultar navegação lateral"
-            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white lg:inline-flex"
+            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:inline-flex"
           >
             <PanelLeftClose aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -55,14 +55,14 @@ export const SidebarHeader = memo(function SidebarHeader({
             type="button"
             onClick={onCloseMobile}
             aria-label="Fechar navegação do curso"
-            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white"
+            className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>
         )}
       </div>
 
-      <h2 className="truncate text-sm font-semibold tracking-tight text-zinc-50">
+      <h2 className="truncate text-sm font-semibold tracking-tight text-foreground">
         {courseName}
       </h2>
 
@@ -75,15 +75,15 @@ export const SidebarHeader = memo(function SidebarHeader({
           className={cn(
             "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium transition-colors",
             isPlanActive
-              ? "bg-zinc-800 text-white"
-              : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200",
+              ? "bg-secondary text-foreground"
+              : "text-muted-foreground hover:bg-card hover:text-foreground",
           )}
         >
           <LayoutList
             aria-hidden="true"
             className={cn(
               "h-3.5 w-3.5 shrink-0",
-              isPlanActive ? "text-ubl-green" : "text-zinc-500",
+              isPlanActive ? "text-ubl-green" : "text-muted-foreground",
             )}
           />
           <span>Plano de estudos</span>

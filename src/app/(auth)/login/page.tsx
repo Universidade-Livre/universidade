@@ -65,7 +65,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       gridClassName="md:grid-cols-[1.05fr_0.95fr]"
       highlight={
         <AuthHighlight
-          className="border-r border-border/60 bg-linear-to-br from-ubl-blue/35 via-blue-500/20 to-sky-500/10 md:order-1"
+          className="border-r border-border/60 bg-linear-to-br from-ubl-blue/35 via-blue-500/20 to-ubl-blue/10 md:order-1"
           topGlowClassName="-right-16 top-12 bg-blue-400/20"
           bottomGlowClassName="-left-16 bottom-12 bg-ubl-green/20"
         >

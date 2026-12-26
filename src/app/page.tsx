@@ -8,7 +8,7 @@ import { ArrowRight, MessagesSquare, Send } from "lucide-react";
 
 export const HomePage = () => {
   return (
-    <div className="min-h-full h-full bg-transparent text-zinc-100 font-sans">
+    <div className="min-h-full h-full bg-transparent text-foreground font-sans">
       <HomeHero />
       <HomeProgress />
       <HomeSection
@@ -25,14 +25,14 @@ export const HomePage = () => {
         imageSrc={sectionIllustrationAltImg}
         imageAlt=""
         imageReverse
-        className="bg-zinc-800"
+        className="bg-muted"
       >
         <div className="mt-6 mb-6 flex flex-wrap items-center gap-3 sm:mb-0">
           <Button
             asChild
             size="lg"
-            variant="secondary"
-            className="cursor-pointer h-12 bg-zinc-200 text-zinc-900 hover:bg-zinc-300"
+            variant="default"
+            className="h-12"
           >
             <a
               href="https://discord.com/invite/eXUBTY6HAu"
@@ -49,7 +49,7 @@ export const HomePage = () => {
             asChild
             size="lg"
             variant="outline"
-            className="cursor-pointer h-12 border-zinc-600 bg-transparent text-zinc-100 hover:bg-zinc-700/60 hover:text-white"
+            className="h-12"
           >
             <a
               href="https://t.me/universidadebrasileiralivre"

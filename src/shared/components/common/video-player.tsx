@@ -119,7 +119,7 @@ const VideoPlayerFallback = ({ videoId }: { videoId: string }) => {
           href={getYoutubeWatchUrl(videoId)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs text-zinc-400 underline underline-offset-2 transition-colors hover:text-zinc-100"
+          className="text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
         >
           O vídeo não carregou? Abrir diretamente no YouTube
         </a>

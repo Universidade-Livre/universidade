@@ -15,3 +15,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:ubl-design-system -->
+
+## Design System (UBL)
+
+Antes de criar ou alterar UI, consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) e, em desenvolvimento, a vitrine interativa em `/design` (retorna `404` em produção).
+
+- Use tokens semânticos opacos (`background`, `sidebar`, `card`, `muted`, `secondary`, `accent`, `border-subtle`, `border`, `border-strong`, `ubl-green`, `ubl-blue`, `ubl-blue-text`).
+- **Proibido** (verificado em `tests/unit/design-system-boundaries.test.ts`): `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className`.
+- Reutilize primitivos com `cva` de `src/shared/components/ui/`: `Surface`, `Card`, `Button` (`brand`, `brand-blue`, `success-subtle`), `Badge` (`rounded-md`), `StatusDot` (minimalista), `StatCard`, `EmptyState`, `PageHeader`.
+- Evite bordas em cascata ("borda dentro de borda") e fundos translúcidos sobre o `BackgroundGrid`; use `tabular-nums` em contadores, durações e percentuais.
+
+<!-- END:ubl-design-system -->

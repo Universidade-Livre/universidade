@@ -37,7 +37,7 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
 
   return (
     <li className="rounded-lg">
-      <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-zinc-900">
+      <div className="flex items-center gap-1 rounded-lg px-1.5 py-1 transition-colors hover:bg-card">
         <button
           type="button"
           aria-expanded={isExpanded}
@@ -48,7 +48,7 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
               : `Expandir Etapa ${semesterNumber}`
           }
           onClick={handleToggle}
-          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+          className="inline-flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
           {isExpanded ? (
             <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
@@ -63,10 +63,10 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
           onClick={onNavigate}
           className="flex min-w-0 flex-1 items-center justify-between gap-2 py-1 pr-1.5 text-left"
         >
-          <span className="truncate text-xs font-medium text-zinc-300">
+          <span className="truncate text-xs font-medium text-foreground/90">
             {`Etapa ${semesterNumber}`}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-zinc-500">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] tabular-nums text-muted-foreground">
             {isComplete ? (
               <CheckCircle2
                 aria-hidden="true"

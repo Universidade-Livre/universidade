@@ -22,7 +22,7 @@ export const LessonProgressBreadcrumb = ({
 
   return (
     <Breadcrumb className="min-w-0">
-      <BreadcrumbList className="min-w-0 flex-nowrap text-xs text-zinc-400 sm:text-sm">
+      <BreadcrumbList className="min-w-0 flex-nowrap text-xs text-muted-foreground sm:text-sm">
         {subject.tracks.length === 1 && primaryTrack ? (
           <>
             <BreadcrumbItem className="hidden shrink-0 sm:inline-flex">
@@ -30,7 +30,7 @@ export const LessonProgressBreadcrumb = ({
                 <Link
                   href={routes.myCourse(primaryTrack.course.slug)}
                   prefetch={false}
-                  className="truncate transition-colors hover:text-zinc-100"
+                  className="truncate transition-colors hover:text-foreground"
                 >
                   {primaryTrack.course.alternativeName ||
                     primaryTrack.course.name}
@@ -50,7 +50,7 @@ export const LessonProgressBreadcrumb = ({
                     primaryTrack.semester.number,
                   )}
                   prefetch={false}
-                  className="transition-colors hover:text-zinc-100"
+                  className="transition-colors hover:text-foreground"
                 >
                   {`Etapa ${primaryTrack.semester.number}`}
                 </Link>
@@ -68,7 +68,7 @@ export const LessonProgressBreadcrumb = ({
                 <Link
                   href={routes.myCourse()}
                   prefetch={false}
-                  className="transition-colors hover:text-zinc-100"
+                  className="transition-colors hover:text-foreground"
                 >
                   {subject.tracks.length > 1
                     ? "Disciplina compartilhada"
@@ -84,7 +84,7 @@ export const LessonProgressBreadcrumb = ({
         )}
 
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className="block truncate font-medium text-zinc-200">
+          <BreadcrumbPage className="block truncate font-medium text-foreground">
             {subject.name}
           </BreadcrumbPage>
         </BreadcrumbItem>

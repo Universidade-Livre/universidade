@@ -46,45 +46,45 @@ export const StudyHubCourseCard = memo(
     const hasStarted = completedLessons > 0;
 
     return (
-      <article className="flex flex-col justify-between gap-6 rounded-2xl border border-zinc-800 bg-card p-6 transition-colors hover:border-zinc-700">
+      <article className="flex flex-col justify-between gap-6 rounded-2xl border border-border-subtle bg-card p-6 transition-colors hover:border-border-strong">
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div
                 className={cn(
-                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-700/80 bg-zinc-900",
+                  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-background",
                   theme.accentText,
                 )}
               >
                 {COURSE_ICONS[course.slug] ?? DEFAULT_COURSE_ICON}
               </div>
               <div className="min-w-0">
-                <h3 className="text-xl font-semibold tracking-tight text-zinc-50">
+                <h3 className="text-xl font-semibold tracking-tight text-foreground">
                   {course.name}
                 </h3>
-                <p className="mt-0.5 text-xs tabular-nums text-zinc-400">
+                <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
                   {`${summary.semestersCount} etapas · ${summary.subjectsCount} disciplinas · ${summary.lessonsCount} aulas`}
                 </p>
               </div>
             </div>
           </div>
 
-          <p className="text-sm leading-relaxed text-zinc-300">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {theme.tagline}
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-400">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <Clock3 className="h-3.5 w-3.5 text-zinc-400" />
-              <span className="tabular-nums text-zinc-300">
+              <Clock3 className="h-3.5 w-3.5" />
+              <span className="tabular-nums text-foreground/90">
                 {formatDuration(summary.totalDurationSeconds)}
               </span>
               <span>em vídeo</span>
             </span>
             {summary.booksCount > 0 ? (
               <span className="inline-flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5 text-zinc-400" />
-                <span className="tabular-nums text-zinc-300">
+                <Layers className="h-3.5 w-3.5" />
+                <span className="tabular-nums text-foreground/90">
                   {summary.booksCount}
                 </span>
                 <span>
@@ -97,36 +97,32 @@ export const StudyHubCourseCard = memo(
           </div>
         </div>
 
-        <div className="space-y-4 border-t border-zinc-800 pt-4">
+        <div className="space-y-4 border-t border-border-subtle pt-4">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-zinc-400">
+            <div className="flex items-center justify-between text-xs tabular-nums">
+              <span className="text-muted-foreground">
                 {hasStarted
                   ? `${completedLessons} de ${totalLessons} aulas concluídas`
                   : "Nenhuma aula concluída ainda"}
               </span>
-              <span className="font-medium tabular-nums text-zinc-200">
+              <span className="font-medium text-foreground">
                 {`${percentage}%`}
               </span>
             </div>
-            <Progress value={percentage} className="h-1.5 bg-zinc-800" />
+            <Progress value={percentage} className="h-1.5 bg-secondary" />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Link
               href={routes.curriculum(course.slug)}
               prefetch={false}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               <GitBranch className="h-3.5 w-3.5 text-ubl-green" />
               <span>Ver grade e pré-requisitos</span>
             </Link>
 
-            <Button
-              asChild
-              size="sm"
-              className={cn("font-semibold", theme.buttonPrimary)}
-            >
+            <Button asChild size="sm" variant={theme.buttonVariant}>
               <Link href={routes.myCourse(course.slug)} prefetch={false}>
                 <span>{hasStarted ? "Continuar trilha" : "Acessar trilha"}</span>
                 <ArrowRight className="h-4 w-4" />

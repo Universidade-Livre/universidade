@@ -17,8 +17,8 @@ const Footer = () => {
   }
 
   return (
-    <footer className="w-full h-14 bg-card border-t border-secondary flex items-center justify-center px-4">
-      <p className="text-xs text-zinc-400">
+    <footer className="w-full h-14 bg-card border-t border-border-subtle flex items-center justify-center px-4">
+      <p className="text-xs text-muted-foreground">
         © <time dateTime={COPYRIGHT_LABEL}>{COPYRIGHT_LABEL}</time> Universidade Brasileira Livre.
       </p>
     </footer>
