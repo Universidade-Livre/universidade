@@ -13,8 +13,8 @@ export const routes = {
       ? `/meu-curso/${courseSlug}?etapa=${semesterNumber}`
       : `/meu-curso/${courseSlug}`;
   },
-  subjects: () => "/disciplinas",
-  subject: (subjectSlugOrId: string) => `/disciplinas/${subjectSlugOrId}`,
+  subjects: () => "/cursos",
+  subject: (subjectSlugOrId: string) => `/cursos/${subjectSlugOrId}`,
   lesson: (lessonId: string) => `/aulas/${lessonId}`,
 } as const;
 
