@@ -3,6 +3,7 @@
 import { SemesterSummary } from "@/features/courses/lib/catalog";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
+import { Subject } from "@/shared/types/course/subject.interface";
 import {
   BookOpen,
   ChevronsDownUp,
@@ -13,7 +14,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
-import { Subject } from "@/shared/types/course/subject.interface";
 
 const formatPrerequisites = (
   prerequisites: ReadonlyArray<{ id: string; name: string }>,
@@ -44,9 +44,14 @@ const CourseItem = ({
           <span className="inline-flex h-6 min-w-7 shrink-0 items-center justify-center rounded-md border border-border bg-card px-1.5 text-xs font-medium tabular-nums text-muted-foreground">
             {String(subject.number).padStart(2, "0")}
           </span>
-          <h4 className="text-base
-           font-medium leading-snug text-foreground">
-            {subject.name}
+          <h4 className="text-base font-medium leading-snug text-foreground">
+            <Link
+              href={routes.subject(subject.slug)}
+              prefetch={false}
+              className="transition-colors hover:text-ubl-blue-text focus-visible:outline-none focus-visible:underline"
+            >
+              {subject.name}
+            </Link>
           </h4>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs tabular-nums text-muted-foreground">
@@ -57,17 +62,16 @@ const CourseItem = ({
           {subject.lessonsDurationSeconds > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
-              <span>
-                {formatDuration(subject.lessonsDurationSeconds)}
-              </span>
+              <span>{formatDuration(subject.lessonsDurationSeconds)}</span>
             </span>
           )}
           {subject.books.length > 0 && (
             <span className="inline-flex items-center gap-1.5">
               <BookOpen className="h-3.5 w-3.5" />
               <span>
-                {`${subject.books.length} ${subject.books.length === 1 ? "livro" : "livros"
-                  }`}
+                {`${subject.books.length} ${
+                  subject.books.length === 1 ? "livro" : "livros"
+                }`}
               </span>
             </span>
           )}
@@ -95,19 +99,29 @@ const CourseItem = ({
           <span>Assistir aulas</span>
         </Link>
 
-        {!singleCourseMode ? (
+        <div className="flex items-center gap-3">
           <Link
-            href={routes.curriculum(courseSlug)}
+            href={routes.subject(subject.slug)}
             prefetch={false}
             className="text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
-            Ver na grade
+            Ver detalhes
           </Link>
-        ) : null}
+
+          {!singleCourseMode && (
+            <Link
+              href={routes.curriculum(courseSlug)}
+              prefetch={false}
+              className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Ver na grade
+            </Link>
+          )}
+        </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
 interface CourseDossierStageSectionProps {
   courseSlug: string;
@@ -148,21 +162,22 @@ export const CourseDossierStageSection = memo(
               )}
               {semesterSummary.booksCount > 0 && (
                 <span>
-                  {`${semesterSummary.booksCount} ${semesterSummary.booksCount === 1
-                    ? "livro indicado"
-                    : "livros indicados"
-                    }`}
+                  {`${semesterSummary.booksCount} ${
+                    semesterSummary.booksCount === 1
+                      ? "livro indicado"
+                      : "livros indicados"
+                  }`}
                 </span>
               )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {showExpandToggle && totalSemesters > 1 ? (
+            {showExpandToggle && totalSemesters > 1 && (
               <button
                 type="button"
                 onClick={onToggleShowAll}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-secondary"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-secondary px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-accent"
               >
                 {showAllStages ? (
                   <>
@@ -176,7 +191,7 @@ export const CourseDossierStageSection = memo(
                   </>
                 )}
               </button>
-            ) : null}
+            )}
           </div>
         </div>
 
@@ -187,8 +202,6 @@ export const CourseDossierStageSection = memo(
               subject={subject}
               courseSlug={courseSlug}
               singleCourseMode={singleCourseMode}
-
-
             />
           ))}
         </div>
