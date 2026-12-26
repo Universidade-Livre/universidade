@@ -108,7 +108,13 @@ export const CourseDossierStageSection = memo(
                     {String(subject.number).padStart(2, "0")}
                   </span>
                   <h4 className="text-base font-medium leading-snug text-foreground">
-                    {subject.name}
+                    <Link
+                      href={routes.subject(subject.slug)}
+                      prefetch={false}
+                      className="transition-colors hover:text-ubl-blue-text focus-visible:outline-none focus-visible:underline"
+                    >
+                      {subject.name}
+                    </Link>
                   </h4>
                 </div>
 
@@ -159,15 +165,25 @@ export const CourseDossierStageSection = memo(
                   <span>Assistir aulas</span>
                 </Link>
 
-                {!singleCourseMode ? (
+                <div className="flex items-center gap-3">
                   <Link
-                    href={routes.curriculum(courseSlug)}
+                    href={routes.subject(subject.slug)}
                     prefetch={false}
                     className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    Ver na grade
+                    Ver detalhes
                   </Link>
-                ) : null}
+
+                  {!singleCourseMode ? (
+                    <Link
+                      href={routes.curriculum(courseSlug)}
+                      prefetch={false}
+                      className="text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      Ver na grade
+                    </Link>
+                  ) : null}
+                </div>
               </div>
             </div>
           ))}
