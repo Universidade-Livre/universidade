@@ -51,7 +51,7 @@ export function FormTextField<T extends FieldValues>({
         <Input type={type} {...sharedProps} />
       )}
       {errorMessage && (
-        <p id={errorId} className="text-xs text-red-400" role="alert">
+        <p id={errorId} className="text-xs text-destructive" role="alert">
           {errorMessage}
         </p>
       )}

@@ -17,19 +17,15 @@ export const SignUpPage = () => {
       formTitle="Criar conta"
       formDescription="Cadastre-se para salvar sua trilha e acompanhar sua evolução."
       formClassName="md:order-1"
-      gridClassName="md:grid-cols-[1fr_1fr]"
+      gridClassName="md:grid-cols-2"
       highlight={
-        <AuthHighlight
-          className="bg-linear-to-br from-ubl-green/30 via-emerald-500/20 to-teal-500/10 border-l border-border/60 md:order-2"
-          topGlowClassName="-left-16 top-10 bg-emerald-400/20"
-          bottomGlowClassName="-right-16 bottom-10 bg-teal-400/20"
-        >
+        <AuthHighlight className="border-l border-border-subtle border-t-2 border-t-ubl-green md:order-2">
           <AuthHighlightContent
             title="Comece sua trilha com objetivos claros."
             description="Crie seu perfil para transformar conteúdos de qualidade em uma rotina de estudo contínua."
             items={highlightItems}
             icon={CheckCircle2}
-            iconClassName="text-emerald-200"
+            iconClassName="text-ubl-green-text"
           />
         </AuthHighlight>
       }
@@ -38,7 +34,7 @@ export const SignUpPage = () => {
           text="Já possui conta?"
           linkHref="/login"
           linkLabel="Fazer login"
-          linkClassName="hover:text-emerald-300"
+          linkClassName="hover:text-ubl-green-text"
         />
       }
     >

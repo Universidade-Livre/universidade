@@ -58,7 +58,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         <AuthFormErrorAlert
           title="Não foi possível entrar na sua conta."
           messages={state.errorMessages}
-          className="-mt-4"
         />
 
         <FormTextField<LoginInput>
@@ -66,7 +65,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           label="E-mail"
           type="email"
           autoComplete="email"
-          placeholder="Digite seu email"
+          placeholder="Digite seu e-mail"
           readOnly={isLocked}
         />
 
@@ -108,7 +107,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           {isLocked ? (
             <>
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              <span>Entrando...</span>
+              <span>Entrando…</span>
             </>
           ) : (
             <>
