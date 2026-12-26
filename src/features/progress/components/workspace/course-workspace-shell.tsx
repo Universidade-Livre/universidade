@@ -35,7 +35,7 @@ const WorkspaceFrame = ({
   const showDesktopSidebar = isSidebarOpen && !isFocusMode;
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full bg-background lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden">
+    <div className="flex min-h-[calc(100dvh-var(--header-offset))] w-full bg-background lg:h-[calc(100dvh-var(--header-offset))] lg:overflow-hidden">
       <aside
         aria-label="Navegação do curso"
         className={cn(
