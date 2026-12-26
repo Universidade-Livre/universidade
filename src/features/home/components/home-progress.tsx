@@ -2,13 +2,10 @@
 
 import HomeProgressItem from "@/features/home/components/home-progress-item";
 import HomeProgressSkeleton from "@/features/home/components/home-progress-skeleton";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { ScrollArea } from "@/shared/components/ui/scroll-area";
+import useUserSubjectLessonProgress, {
+  UserSubjectLessonProgressOrder,
+} from "@/features/progress/hooks/use-user-subject-lesson-progress";
+import { Button } from "@/shared/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -16,12 +13,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import useUserSubjectLessonProgress, {
-  UserSubjectLessonProgressOrder,
-} from "@/features/progress/hooks/use-user-subject-lesson-progress";
+import { routes } from "@/shared/lib/routes";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useCallback } from "react";
 
 const ORDER_OPTIONS = Object.values(UserSubjectLessonProgressOrder);
+const MAX_VISIBLE_ITEMS = 4;
 
 export const HomeProgress = () => {
   const {
@@ -48,63 +46,75 @@ export const HomeProgress = () => {
     return null;
   }
 
+  const visibleSubjects = subjects.slice(0, MAX_VISIBLE_ITEMS);
+  const hasMore = subjects.length > MAX_VISIBLE_ITEMS;
+
   return (
-    <div className="mx-auto mb-8 max-w-7xl px-6 sm:mb-10 sm:px-10 md:mb-16 lg:mb-20 lg:px-14">
-      <Card className="w-full border-0 bg-card p-10 sm:p-14">
-        <CardHeader className="p-0 pb-2">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <CardTitle className="text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
+    <section
+      aria-labelledby="home-progress-heading"
+      className="border-t border-border-subtle bg-background px-4 py-12 sm:px-6 sm:py-16"
+    >
+      <div className="mx-auto w-full max-w-7xl space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h2
+              id="home-progress-heading"
+              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+            >
               Continue onde parou
-            </CardTitle>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground">
-                Ordenar por
-              </span>
-              <Select
-                value={orderBy}
-                onValueChange={handleOrderChange}
-              >
-                <SelectTrigger className="w-32 cursor-pointer">
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Retome rapidamente as disciplinas que você já iniciou.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground">Ordenar por</span>
+              <Select value={orderBy} onValueChange={handleOrderChange}>
+                <SelectTrigger className="h-9 w-36 cursor-pointer bg-card">
                   <SelectValue placeholder="Ordenar por" />
                 </SelectTrigger>
                 <SelectContent>
-                  {ORDER_OPTIONS.map(
-                    (option) => (
-                      <SelectItem
-                        key={option}
-                        value={option}
-                        className="cursor-pointer"
-                      >
-                        {option.charAt(0).toUpperCase() + option.slice(1)}
-                      </SelectItem>
-                    ),
-                  )}
+                  {ORDER_OPTIONS.map((option) => (
+                    <SelectItem
+                      key={option}
+                      value={option}
+                      className="cursor-pointer"
+                    >
+                      {option.charAt(0).toUpperCase() + option.slice(1)}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <CardDescription className="mt-3 text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
-            Retome rapidamente os cursos em andamento.
-          </CardDescription>
-        </CardHeader>
 
-        <ScrollArea className="h-60" viewportClassName="overscroll-y-contain">
-          <div className="pt-0 pr-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-start">
-            {subjects.map((subject) => (
-              <HomeProgressItem
-                key={subject.id}
-                subject={subject}
-                resumeLessonId={getSubjectResumeLessonId(subject)}
-                subjectProgress={getSubjectLessonProgress(
-                  subject.id,
-                  subject.lessons,
-                )}
-              />
-            ))}
+            {hasMore ? (
+              <Button asChild variant="ghost" size="sm">
+                <Link href={routes.myCourse()}>
+                  <span>Ver todas</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            ) : null}
           </div>
-        </ScrollArea>
-      </Card>
-    </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {visibleSubjects.map((subject) => (
+            <HomeProgressItem
+              key={subject.id}
+              subject={subject}
+              resumeLessonId={getSubjectResumeLessonId(subject)}
+              subjectProgress={getSubjectLessonProgress(
+                subject.id,
+                subject.lessons,
+              )}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
   );
 };
 

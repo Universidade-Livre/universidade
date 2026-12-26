@@ -1,5 +1,5 @@
 import { cn } from "@/shared/lib/utils";
-import Image, { StaticImageData } from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 
 interface HomeSectionProps {
@@ -24,34 +24,30 @@ export const HomeSection = ({
   return (
     <section
       className={cn(
+        "border-t border-border-subtle px-4 py-8 sm:px-6 sm:py-12",
         className,
-        "flex items-center justify-center px-6 sm:px-10 lg:px-14 py-4 sm:py-6 lg:py-8",
       )}
     >
       <div
         className={cn(
-          "grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 items-center max-w-6xl w-full mx-auto",
+          "mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 md:grid-cols-2 lg:gap-16",
           imageReverse ? "md:[&>div:first-child]:order-2" : "",
         )}
       >
         <div className="space-y-4">
-          <h2 className="mb-4 text-4xl sm:text-5xl md:text-[3.5rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl">
             {title}
           </h2>
-          <p className="text-base sm:text-lg text-muted-foreground font-light leading-relaxed">
+          <p className="max-w-prose text-base sm:text-lg leading-relaxed text-muted-foreground">
             {description}
           </p>
           {children}
         </div>
-        <div
-          className={cn(
-            "flex items-center justify-center order-first md:order-0",
-          )}
-        >
+        <div className="order-first flex items-center justify-center md:order-0">
           <Image
             src={imageSrc}
             alt={imageAlt}
-            className="w-full max-w-40 sm:max-w-xs md:max-w-sm lg:max-w-md h-auto"
+            className="h-auto w-full max-w-44 object-contain sm:max-w-xs md:max-w-sm"
           />
         </div>
       </div>
