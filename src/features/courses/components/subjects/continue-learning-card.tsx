@@ -48,7 +48,7 @@ export const ContinueLearningCard = memo(
 
     const originLabel = isStandalone
       ? "Curso livre"
-      : (primaryTrack?.course.alternativeName || primaryTrack?.course.name || "Disciplina");
+      : (primaryTrack?.course.alternativeName || primaryTrack?.course.name || "Curso");
 
     return (
       <article className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong">

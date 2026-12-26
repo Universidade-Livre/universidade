@@ -16,9 +16,9 @@ describe("routes", () => {
     expect(routes.myCourse("matematica", 2)).toBe(
       "/meu-curso/matematica?etapa=2",
     );
-    expect(routes.subjects()).toBe("/disciplinas");
+    expect(routes.subjects()).toBe("/cursos");
     expect(routes.subject("teoria-dos-grafos")).toBe(
-      "/disciplinas/teoria-dos-grafos",
+      "/cursos/teoria-dos-grafos",
     );
     expect(routes.lesson("lesson-xyz")).toBe("/aulas/lesson-xyz");
   });
@@ -26,8 +26,8 @@ describe("routes", () => {
   it("identifies study workspace paths across courses and lessons", () => {
     expect(isStudyWorkspacePath("/")).toBe(false);
     expect(isStudyWorkspacePath("/meu-curso")).toBe(false);
-    expect(isStudyWorkspacePath("/disciplinas")).toBe(false);
-    expect(isStudyWorkspacePath("/disciplinas/subj-abc")).toBe(false);
+    expect(isStudyWorkspacePath("/cursos")).toBe(false);
+    expect(isStudyWorkspacePath("/cursos/subj-abc")).toBe(false);
     expect(isStudyWorkspacePath("/meu-curso/matematica")).toBe(true);
     expect(isStudyWorkspacePath("/aulas/lesson-xyz")).toBe(true);
   });

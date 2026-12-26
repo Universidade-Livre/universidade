@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import SubjectDetailLoading from "@/app/disciplinas/[subjectSlug]/loading";
+﻿import type { Metadata } from "next";
+import SubjectDetailLoading from "@/app/cursos/[subjectSlug]/loading";
 import { SubjectDetailView } from "@/features/courses/components/subjects/subject-detail-view";
 import { getRelatedSubjects } from "@/features/courses/lib/subject-catalog";
 import {
@@ -22,19 +22,19 @@ export const generateMetadata = async ({
   const params = subjectParamsSchema.safeParse(await rawParams);
   if (!params.success) {
     return {
-      title: "Disciplina | Universidade Brasileira Livre",
+      title: "Curso | Universidade Brasileira Livre",
     };
   }
 
   const detail = await getSubjectDetailBySlugOrId(params.data.subjectSlug);
   if (!detail) {
     return {
-      title: "Disciplina | Universidade Brasileira Livre",
+      title: "Curso | Universidade Brasileira Livre",
     };
   }
 
   return {
-    title: `${detail.subject.name} | Disciplinas | UBL`,
+    title: `${detail.subject.name} | Cursos | UBL`,
     description:
       detail.subject.description ??
       `Veja a ementa, aulas, pré-requisitos e referências de ${detail.subject.name} na Universidade Brasileira Livre.`,

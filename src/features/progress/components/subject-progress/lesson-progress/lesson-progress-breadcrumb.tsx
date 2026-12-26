@@ -74,7 +74,7 @@ export const LessonProgressBreadcrumb = ({
                   className="transition-colors hover:text-foreground"
                 >
                   {subject.tracks.length > 1
-                    ? "Disciplinas"
+                    ? "Cursos"
                     : subject.category ?? "Cursos livres"}
                 </Link>
               </BreadcrumbLink>

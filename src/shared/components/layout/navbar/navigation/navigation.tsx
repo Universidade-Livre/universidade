@@ -15,7 +15,7 @@ interface NavigationProps {
 
 const items = [
   { label: "Home", href: routes.home(), icon: Home },
-  { label: "Disciplinas", href: routes.subjects(), icon: Compass },
+  { label: "Cursos", href: routes.subjects(), icon: Compass },
   { label: "Grade Curricular", href: routes.curriculum(), icon: Map },
   { label: "Meu Curso", href: routes.myCourse(), icon: BookMarked },
 ];

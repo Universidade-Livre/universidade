@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import SubjectsCatalogLoading from "@/app/disciplinas/loading";
+import SubjectsCatalogLoading from "@/app/cursos/loading";
 import { SubjectCatalog } from "@/features/courses/components/subjects/subject-catalog";
 import { getAllCourses } from "@/server/services/course.service";
 import { getSubjectCatalog } from "@/server/services/subject.service";
@@ -7,9 +7,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
-  title: "Disciplinas e Cursos Livres | Universidade Brasileira Livre",
+  title: "Cursos | Universidade Brasileira Livre",
   description:
-    "Explore livremente todas as disciplinas, trilhas de formação, especializações e cursos livres da Universidade Brasileira Livre.",
+    "Explore livremente todos os cursos, trilhas de formação e especializações gratuitas da Universidade Brasileira Livre.",
 };
 
 async function SubjectsCatalogContent() {

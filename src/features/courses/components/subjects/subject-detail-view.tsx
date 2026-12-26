@@ -129,7 +129,7 @@ export const SubjectDetailView = ({
                 href={routes.subjects()}
                 className="transition-colors hover:text-foreground"
               >
-                Disciplinas
+                Cursos
               </Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
@@ -324,7 +324,7 @@ export const SubjectDetailView = ({
             <EmptyState
               icon={<PlayCircle />}
               title="Nenhuma aula cadastrada ainda"
-              description="Esta disciplina ainda não possui aulas vinculadas no banco de dados."
+              description="Este curso ainda não possui aulas vinculadas no banco de dados."
             />
           ) : (
             <Surface
@@ -434,7 +434,7 @@ export const SubjectDetailView = ({
             ) : (
               <div className="space-y-2.5">
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Esta disciplina faz parte das trilhas recomendadas abaixo:
+                  Este curso faz parte das trilhas recomendadas abaixo:
                 </p>
                 <div className="space-y-2">
                   {subject.tracks.map((track) => (
@@ -534,8 +534,7 @@ export const SubjectDetailView = ({
 
             {subject.books.length === 0 ? (
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Nenhum livro ou material complementar vinculado a esta
-                disciplina.
+                Nenhum livro ou material complementar vinculado a este curso.
               </p>
             ) : (
               <ul className="space-y-2">
