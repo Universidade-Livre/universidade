@@ -15,6 +15,7 @@ const DESIGN_NAV_ITEMS: ReadonlyArray<NavItem> = [
   { id: "geometria", label: "Espaço & Raios" },
   { id: "componentes", label: "Componentes UI" },
   { id: "cards", label: "Cards Customizados" },
+  { id: "isometric-arts", label: "Artes Isométricas" },
   { id: "layout", label: "Layout & Navegação" },
   { id: "diretrizes", label: "Diretrizes & Revisão" },
 ];

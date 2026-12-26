@@ -3,6 +3,7 @@ import { CustomCardsSection } from "@/features/design-system/components/custom-c
 import { DesignSection } from "@/features/design-system/components/design-section";
 import { DesignShowcaseNav } from "@/features/design-system/components/design-showcase-nav";
 import { GuidelinesSection } from "@/features/design-system/components/guidelines-section";
+import { IsometricArtsSection } from "@/features/design-system/components/isometric-arts-section";
 import { LayoutPatternsSection } from "@/features/design-system/components/layout-patterns-section";
 import { SpacingRadiusSection } from "@/features/design-system/components/spacing-radius-section";
 import { TypographySection } from "@/features/design-system/components/typography-section";
@@ -106,6 +107,7 @@ export default function DesignPage() {
           <SpacingRadiusSection />
           <UiComponentsSection />
           <CustomCardsSection />
+          <IsometricArtsSection />
           <LayoutPatternsSection />
           <GuidelinesSection />
         </div>
