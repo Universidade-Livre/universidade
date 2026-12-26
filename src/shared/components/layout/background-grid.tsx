@@ -6,9 +6,7 @@ import { usePathname } from "next/navigation";
 export const BackgroundGrid = () => {
   const pathname = usePathname();
   if (
-    isStudyWorkspacePath(pathname) ||
-    pathname === "/disciplinas" ||
-    pathname.startsWith("/disciplinas/")
+    isStudyWorkspacePath(pathname)
   ) {
     return null;
   }

@@ -9,7 +9,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { routes } from "@/shared/lib/routes";
 import type { Subject } from "@/shared/types/course/subject.interface";
-import { ArrowRight, BookOpen, Compass, Layers, Sparkles } from "lucide-react";
+import { BookOpen, Compass, Layers } from "lucide-react";
 import Link from "next/link";
 import { memo, useMemo } from "react";
 
@@ -29,7 +29,6 @@ export const ContinueLearningCard = memo(
     total,
     percentage,
     resumeLessonId,
-    suggestedNext,
   }: ContinueLearningCardProps) => {
     const targetLessonId = resumeLessonId ?? subject.firstLessonId;
     const isStandalone = subject.tracks.length === 0;
@@ -121,23 +120,6 @@ export const ContinueLearningCard = memo(
             </div>
           </div>
         </div>
-
-        {suggestedNext ? (
-          <div className="flex items-center gap-2 border-t border-border-subtle bg-muted px-3.5 py-2 text-xs text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-ubl-blue-text" />
-            <span className="truncate">
-              Avance seus estudos com{" "}
-              <Link
-                href={routes.subject(suggestedNext.slug)}
-                prefetch={false}
-                className="inline-flex items-center gap-1 font-medium text-ubl-blue-text hover:underline"
-              >
-                <span>{suggestedNext.name}</span>
-                <ArrowRight className="inline h-3 w-3" />
-              </Link>
-            </span>
-          </div>
-        ) : null}
       </article>
     );
   },
