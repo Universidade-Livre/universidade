@@ -42,33 +42,33 @@ const RecentSubjectCard = memo(
             : routes.subject(subject.slug)
         }
         prefetch={false}
-        className="group flex flex-col justify-between gap-4 rounded-xl border border-zinc-800 bg-card p-4 transition-colors hover:border-blue-400/50 hover:bg-zinc-900"
+        className="group flex flex-col justify-between gap-4 rounded-xl border border-border-subtle bg-card p-4 transition-colors hover:border-border-strong hover:bg-muted"
       >
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="truncate">{trackHeader}</span>
             {subject.tracks.length === 1 && primaryTrack ? (
-              <span className="shrink-0 tabular-nums text-zinc-400">
+              <span className="shrink-0 tabular-nums">
                 {`Etapa ${primaryTrack.semester.number}`}
               </span>
             ) : null}
           </div>
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-zinc-100 group-hover:text-white">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground">
             {subject.name}
           </h3>
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="tabular-nums text-zinc-400">
+          <div className="flex items-center justify-between text-xs tabular-nums">
+            <span className="text-muted-foreground">
               {`${completed}/${total} aulas`}
             </span>
-            <span className="font-medium tabular-nums text-blue-400">
+            <span className="font-medium text-ubl-blue-text">
               {`${percentage}%`}
             </span>
           </div>
-          <Progress value={percentage} className="h-1.5 bg-zinc-800" />
-          <div className="flex items-center justify-end pt-1 text-xs font-medium text-blue-400 group-hover:text-blue-300">
+          <Progress value={percentage} className="h-1.5 bg-secondary" />
+          <div className="flex items-center justify-end pt-1 text-xs font-medium text-ubl-blue-text">
             <span className="inline-flex items-center gap-1.5">
               <Play className="h-3 w-3 fill-current" />
               <span>Retomar</span>
@@ -125,7 +125,7 @@ export const StudyHubRecentSubjects = memo(() => {
       <div className="flex items-center justify-between">
         <h2
           id="retomar-estudos"
-          className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
+          className="text-base font-semibold tracking-tight text-foreground sm:text-lg"
         >
           Continuar de onde parou
         </h2>

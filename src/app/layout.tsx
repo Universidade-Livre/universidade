@@ -53,7 +53,7 @@ export const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
             <div className="sticky top-0 z-40">
               <Suspense
                 fallback={
-                  <header className="h-14 border-b border-secondary bg-card" />
+                  <header className="h-14 border-b border-border bg-card" />
                 }
               >
                 <Navbar />

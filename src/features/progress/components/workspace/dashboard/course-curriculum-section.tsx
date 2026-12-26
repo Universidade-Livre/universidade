@@ -9,6 +9,7 @@ import {
   type ProgressStatusFilter,
 } from "@/features/progress/lib/course-progress";
 import { Button } from "@/shared/components/ui/button";
+import { EmptyState } from "@/shared/components/ui/empty-state";
 import type { Course } from "@/shared/types/course/course.interface";
 import { BookOpen } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -22,17 +23,7 @@ import {
   useState,
 } from "react";
 
-const EMPTY_STATE_HEADER = (
-  <>
-    <BookOpen className="mx-auto h-6 w-6 text-zinc-500" />
-    <h2 className="mt-3 text-base font-medium text-zinc-200">
-      Nenhuma disciplina encontrada com esses filtros
-    </h2>
-    <p className="mt-1 text-sm text-zinc-400">
-      Limpe os filtros para visualizar todas as matérias do curso novamente.
-    </p>
-  </>
-);
+const EMPTY_STATE_ICON = <BookOpen />;
 
 const StageParamSync = ({
   validSemesterNumbers,
@@ -164,19 +155,23 @@ export const CourseCurriculumSection = memo(
 
         <div className="space-y-8 pt-6 pb-8">
           {filteredSemesters.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-8 text-center">
-              {EMPTY_STATE_HEADER}
-              {hasActiveFilters ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={resetFilters}
-                  className="mt-4 cursor-pointer border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800"
-                >
-                  Mostrar curso inteiro
-                </Button>
-              ) : null}
-            </div>
+            <EmptyState
+              icon={EMPTY_STATE_ICON}
+              title="Nenhuma disciplina encontrada com esses filtros"
+              description="Limpe os filtros para visualizar todas as matérias do curso novamente."
+              action={
+                hasActiveFilters ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={resetFilters}
+                  >
+                    Mostrar curso inteiro
+                  </Button>
+                ) : null
+              }
+            />
           ) : (
             filteredSemesters.map((semesterEntry) => (
               <CourseSemesterSection

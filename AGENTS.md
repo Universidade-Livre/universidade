@@ -15,3 +15,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:ubl-design-system -->
+
+## Design System (UBL)
+
+Consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [src/styles/globals.css](src/styles/globals.css) (fonte única de tokens) e `src/shared/components/ui/` (fonte única de variantes). Em desenvolvimento, há uma vitrine viva em `/design` (`404` em produção).
+
+- Use apenas tokens semânticos opacos (`background`, `sidebar`, `card`, `muted`, `popover`, `secondary`, `accent`, `border-*`, `ubl-green*`, `ubl-blue*`, `warning*`, `destructive*`).
+- **Proibido** (`tests/unit/design-system-boundaries.test.ts`): `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className`.
+- Evite bordas em cascata, bordas coloridas em cards e fundos translúcidos sobre o `BackgroundGrid`; use `tabular-nums` em contadores, durações e percentuais.
+
+<!-- END:ubl-design-system -->

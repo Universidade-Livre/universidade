@@ -61,7 +61,7 @@ export const CourseDossierCard = memo(
     return (
       <article
         id={`curso-${course.slug}`}
-        className="flex flex-col overflow-hidden rounded-2xl border border-zinc-800/90 bg-zinc-950/90 shadow-xl shadow-black/30"
+        className="flex flex-col overflow-hidden rounded-2xl border border-border-subtle bg-card"
       >
         <CourseDossierHeader
           summary={summary}

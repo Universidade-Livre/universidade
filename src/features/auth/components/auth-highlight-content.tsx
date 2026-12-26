@@ -19,10 +19,10 @@ export const AuthHighlightContent = ({
   return (
     <>
       <div className="relative space-y-6">
-        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.015em] text-zinc-100">
+        <h2 className="text-3xl font-semibold leading-tight tracking-[-0.015em] text-foreground">
           {title}
         </h2>
-        <p className="max-w-md text-base leading-relaxed text-zinc-300">
+        <p className="max-w-md text-base leading-relaxed text-muted-foreground">
           {description}
         </p>
       </div>
@@ -31,7 +31,7 @@ export const AuthHighlightContent = ({
         {items.map((item) => (
           <li
             key={item}
-            className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-zinc-200"
+            className="flex items-start gap-3 rounded-xl border border-border-subtle bg-card px-4 py-3 text-sm text-foreground/90"
           >
             <Icon className={cn("mt-0.5 h-4 w-4 shrink-0", iconClassName)} />
             <span>{item}</span>

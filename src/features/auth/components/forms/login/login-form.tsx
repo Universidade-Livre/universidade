@@ -58,7 +58,6 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         <AuthFormErrorAlert
           title="Não foi possível entrar na sua conta."
           messages={state.errorMessages}
-          className="-mt-4"
         />
 
         <FormTextField<LoginInput>
@@ -66,7 +65,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           label="E-mail"
           type="email"
           autoComplete="email"
-          placeholder="Digite seu email"
+          placeholder="Digite seu e-mail"
           readOnly={isLocked}
         />
 
@@ -85,7 +84,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           render={({ field }) => (
             <Label
               htmlFor="rememberMe"
-              className="inline-flex cursor-pointer items-center gap-2 text-sm text-zinc-300"
+              className="inline-flex cursor-pointer items-center gap-2 text-sm text-foreground/85"
             >
               <Checkbox
                 id="rememberMe"
@@ -101,13 +100,14 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 
         <Button
           type="submit"
+          variant="brand-blue"
           disabled={isLocked}
-          className="h-11 w-full cursor-pointer bg-zinc-100 text-zinc-900 hover:bg-zinc-200"
+          className="h-11 w-full"
         >
           {isLocked ? (
             <>
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-              <span>Entrando...</span>
+              <span>Entrando…</span>
             </>
           ) : (
             <>

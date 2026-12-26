@@ -2,6 +2,7 @@ export const routes = {
   home: () => "/",
   login: () => "/login",
   signUp: () => "/sign-up",
+  design: () => "/design",
   curriculum: (courseSlug?: string) =>
     courseSlug ? `/grade-curricular/${courseSlug}` : "/grade-curricular",
   coursesExample: () => "/cursos-exemplo",

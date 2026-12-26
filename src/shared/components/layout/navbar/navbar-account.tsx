@@ -34,7 +34,7 @@ export function NavbarAccount() {
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <Link
           href={routes.signUp()}
-          className="hidden whitespace-nowrap text-xs font-medium text-zinc-300 transition-colors hover:text-white lg:inline-flex"
+          className="hidden whitespace-nowrap text-xs font-medium text-muted-foreground transition-colors hover:text-foreground lg:inline-flex"
         >
           Criar conta
         </Link>
@@ -79,21 +79,21 @@ export function NavbarAccount() {
           className="flex min-w-0 cursor-pointer items-center gap-2 rounded-full py-0.5 pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <UserAvatar src={user.image ?? undefined} alt={name} />
-          <span className="hidden max-w-28 truncate text-sm font-medium text-zinc-100 sm:inline md:max-w-32 lg:max-w-44">
+          <span className="hidden max-w-28 truncate text-sm font-medium text-foreground sm:inline md:max-w-32 lg:max-w-44">
             {name}
           </span>
           <ChevronDown
             aria-hidden="true"
-            className="hidden h-4 w-4 shrink-0 text-zinc-400 sm:block"
+            className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block"
           />
         </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="space-y-0.5 py-2">
-          <p className="truncate text-sm font-medium text-zinc-100">{name}</p>
+          <p className="truncate text-sm font-medium text-foreground">{name}</p>
           {email && (
-            <p className="truncate text-xs font-normal text-zinc-400">
+            <p className="truncate text-xs font-normal text-muted-foreground">
               {email}
             </p>
           )}

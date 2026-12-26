@@ -28,7 +28,7 @@ export const StudyHubCoursesGrid = memo(
       <section aria-labelledby="trilhas-estudo" className="space-y-4">
         <h2
           id="trilhas-estudo"
-          className="text-base font-semibold tracking-tight text-zinc-100 sm:text-lg"
+          className="text-base font-semibold tracking-tight text-foreground sm:text-lg"
         >
           Trilhas de estudo
         </h2>

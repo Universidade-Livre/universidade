@@ -92,8 +92,8 @@ export const LessonPlaylistPanel = memo(
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           {filteredLessons.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-800 px-4 py-8 text-center">
-              <p className="text-xs font-medium text-zinc-200">
+            <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-card px-4 py-8 text-center">
+              <p className="text-xs font-medium text-foreground">
                 {onlyPending && !searchQuery
                   ? "Todas as aulas desta disciplina estão concluídas."
                   : "Nenhuma aula encontrada para esse filtro."}
@@ -101,7 +101,7 @@ export const LessonPlaylistPanel = memo(
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="cursor-pointer text-xs font-medium text-blue-400 hover:text-blue-300"
+                className="cursor-pointer text-xs font-medium text-ubl-blue-text hover:underline"
               >
                 Limpar filtros
               </button>

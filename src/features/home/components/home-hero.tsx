@@ -35,9 +35,9 @@ export const HomeHero = () => {
           <span className="whitespace-nowrap">Brasileira Livre</span>
         </h1>
 
-        <p className="max-w-2xl text-base font-light leading-relaxed text-zinc-100/90 sm:text-xl md:text-2xl">
+        <p className="max-w-2xl text-base font-light leading-relaxed text-foreground/85 sm:text-xl md:text-2xl">
           Uma plataforma{" "}
-          <span className="font-semibold text-zinc-50">
+          <span className="font-semibold text-foreground">
             sem fins lucrativos
           </span>{" "}
           de apoio de estudantes e conhecimentos em torno de diferentes
@@ -55,8 +55,9 @@ export const HomeHero = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full mt-8 sm:mt-10 max-w-2xl mx-auto md:mx-0">
           <Button
             asChild
-            size={"lg"}
-            className="h-12 bg-zinc-800/95 text-zinc-100 shadow-lg shadow-black/30 hover:bg-zinc-800/80 sm:h-14"
+            size="lg"
+            variant="default"
+            className="h-12 sm:h-14"
           >
             <a
               href="https://github.com/Universidade-Livre"
@@ -71,8 +72,9 @@ export const HomeHero = () => {
 
           <Button
             asChild
-            size={"lg"}
-            className="h-12 bg-ubl-blue/80 text-white hover:bg-ubl-blue/90 sm:h-14"
+            size="lg"
+            variant="brand-blue"
+            className="h-12 sm:h-14"
           >
             <Link href="/grade-curricular" className="flex items-center gap-2">
               <Map className="w-4 h-4" />
@@ -83,8 +85,9 @@ export const HomeHero = () => {
 
           <Button
             asChild
-            size={"lg"}
-            className="col-span-1 h-12 bg-ubl-green/80 text-white hover:bg-ubl-green/90 sm:col-span-2 sm:h-14"
+            size="lg"
+            variant="brand"
+            className="col-span-1 h-12 sm:col-span-2 sm:h-14"
           >
             <Link href="/meu-curso" className="flex items-center gap-2">
               <BookOpen className="w-4 h-4" />

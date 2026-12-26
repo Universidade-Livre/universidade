@@ -18,7 +18,7 @@ export const AuthFooter = ({
       {text}{" "}
       <Link
         href={linkHref}
-        className={`font-medium text-zinc-100 transition ${linkClassName ?? ""}`.trim()}
+        className={`font-medium text-foreground transition ${linkClassName ?? ""}`.trim()}
       >
         {linkLabel}
       </Link>

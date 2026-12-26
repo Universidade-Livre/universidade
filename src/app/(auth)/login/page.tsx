@@ -62,11 +62,11 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       formTitle="Login"
       formDescription="Preencha os campos para acessar sua conta."
       formClassName="md:order-2"
-      gridClassName="md:grid-cols-[1.05fr_0.95fr]"
+      gridClassName="md:grid-cols-2"
       highlight={
         <AuthHighlight
-          className="border-r border-border/60 bg-linear-to-br from-ubl-blue/35 via-blue-500/20 to-sky-500/10 md:order-1"
-          topGlowClassName="-right-16 top-12 bg-blue-400/20"
+          className="border-r border-border-subtle bg-linear-to-br from-ubl-blue/35 via-ubl-blue/20 to-ubl-green/15 md:order-1"
+          topGlowClassName="-right-16 top-12 bg-ubl-blue/25"
           bottomGlowClassName="-left-16 bottom-12 bg-ubl-green/20"
         >
           <AuthHighlightContent
@@ -74,7 +74,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
             description="Faça login para acessar sua trilha personalizada e seguir com seus estudos de forma consistente."
             items={HIGHLIGHT_ITEMS}
             icon={BookOpenCheck}
-            iconClassName="text-blue-200"
+            iconClassName="text-ubl-blue-text"
           />
         </AuthHighlight>
       }
@@ -83,7 +83,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
           text="Ainda não tem conta?"
           linkHref={routes.signUp()}
           linkLabel="Criar conta"
-          linkClassName="hover:text-blue-300"
+          linkClassName="hover:text-ubl-blue-text"
         />
       }
     >

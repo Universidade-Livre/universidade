@@ -18,8 +18,8 @@ const CourseNode = memo(({ data }: CourseNodeProps) => {
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-2xl border bg-zinc-900/90 px-4 py-3 shadow-none",
-        "transition-colors duration-200 ease-out hover:bg-zinc-900",
+        "relative overflow-hidden rounded-2xl border bg-card px-4 py-3 shadow-none",
+        "transition-colors duration-200 ease-out hover:bg-muted",
         theme.border,
         data.isClicked && "ring-2 ring-amber-400/80 border-amber-300/70",
         !data.isClicked && data.isSelected && "ring-1 ring-amber-300/70 border-amber-200/60",

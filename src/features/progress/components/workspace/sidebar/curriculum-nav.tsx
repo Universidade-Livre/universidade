@@ -80,7 +80,7 @@ export const CurriculumNav = memo(function CurriculumNav({
       aria-label="Etapas e disciplinas"
       className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3"
     >
-      <p className="mb-2 px-2 text-[11px] font-medium text-zinc-500">
+      <p className="mb-2 px-2 text-[11px] font-medium text-muted-foreground">
         Etapas curriculares
       </p>
 

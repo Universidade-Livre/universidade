@@ -51,7 +51,7 @@ async function LessonContent({
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-3.5rem)] w-full flex-col bg-background lg:h-[calc(100dvh-3.5rem)] lg:overflow-hidden">
+    <div className="flex min-h-[calc(100dvh-var(--header-offset))] w-full flex-col bg-background lg:h-[calc(100dvh-var(--header-offset))] lg:overflow-hidden">
       <SubjectProgress
         subject={context.subject}
         lessons={context.lessons}
@@ -67,7 +67,7 @@ export const LessonPage = ({
   params: Promise<LessonParamsInput>;
 }) => {
   return (
-    <Suspense fallback={<div className="min-h-[calc(100dvh-3.5rem)]" />}>
+    <Suspense fallback={<div className="min-h-[calc(100dvh-var(--header-offset))]" />}>
       <LessonContent params={params} />
     </Suspense>
   );

@@ -6,7 +6,7 @@ interface AuthHighlightProps {
   topGlowClassName?: string;
   bottomGlowClassName?: string;
   children: ReactNode;
-};
+}
 
 export const AuthHighlight = ({
   className,
@@ -15,26 +15,32 @@ export const AuthHighlight = ({
   children,
 }: AuthHighlightProps) => {
   return (
-    <section
+    <aside
       className={cn(
         "relative hidden overflow-hidden p-10 md:flex md:flex-col md:justify-between",
         className,
       )}
     >
-      <div
-        className={cn(
-          "pointer-events-none absolute h-56 w-56 rounded-full blur-3xl",
-          topGlowClassName,
-        )}
-      />
-      <div
-        className={cn(
-          "pointer-events-none absolute h-56 w-56 rounded-full blur-3xl",
-          bottomGlowClassName,
-        )}
-      />
+      {topGlowClassName ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute h-56 w-56 rounded-full blur-3xl",
+            topGlowClassName,
+          )}
+        />
+      ) : null}
+      {bottomGlowClassName ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute h-56 w-56 rounded-full blur-3xl",
+            bottomGlowClassName,
+          )}
+        />
+      ) : null}
       {children}
-    </section>
+    </aside>
   );
 };
 

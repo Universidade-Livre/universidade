@@ -10,12 +10,12 @@ export const NavigationIcon = ({
   return (
     <Icon
       className="
-      text-zinc-400
+        text-muted-foreground
         transition-colors
-        group-hover/nav-item:text-blue-400
-        group-focus/nav-item:text-blue-400
-        group-focus-visible/nav-item:text-blue-400
-        group-aria-[current=page]/nav-item:text-blue-400
+        group-hover/nav-item:text-ubl-blue-text
+        group-focus/nav-item:text-ubl-blue-text
+        group-focus-visible/nav-item:text-ubl-blue-text
+        group-aria-[current=page]/nav-item:text-ubl-blue-text
       "
     />
   );

@@ -42,7 +42,7 @@ export function FormTextField<T extends FieldValues>({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor={id} className="text-sm font-medium text-zinc-200">
+      <Label htmlFor={id} className="text-sm font-medium text-foreground/90">
         {label}
       </Label>
       {type === "password" ? (
@@ -51,7 +51,7 @@ export function FormTextField<T extends FieldValues>({
         <Input type={type} {...sharedProps} />
       )}
       {errorMessage && (
-        <p id={errorId} className="text-xs text-red-400" role="alert">
+        <p id={errorId} className="text-xs text-destructive" role="alert">
           {errorMessage}
         </p>
       )}

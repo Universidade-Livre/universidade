@@ -44,15 +44,15 @@ export const NavigationItem = ({
             py-1.5
             text-sm
             font-medium
-            text-zinc-400
+            text-muted-foreground
             transition-colors
-            hover:bg-zinc-800/70
-            hover:text-blue-400
-            focus:bg-zinc-800/70
-            focus-visible:bg-zinc-800/70
-            focus-visible:text-blue-400
-            aria-[current=page]:bg-zinc-800/90
-            aria-[current=page]:text-blue-400
+            hover:bg-secondary
+            hover:text-ubl-blue-text
+            focus:bg-secondary
+            focus-visible:bg-secondary
+            focus-visible:text-ubl-blue-text
+            aria-[current=page]:bg-secondary
+            aria-[current=page]:text-ubl-blue-text
           "
         >
           {children}

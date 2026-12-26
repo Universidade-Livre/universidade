@@ -24,23 +24,23 @@ export const CourseSemesterSection = memo(
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-baseline gap-3">
-          <h2 className="text-lg font-semibold text-white">
+          <h2 className="text-lg font-semibold text-foreground">
             {`Etapa ${semesterEntry.semester.number}`}
           </h2>
-          <span className="text-xs text-zinc-400">
+          <span className="text-xs tabular-nums text-muted-foreground">
             {`${semesterEntry.completedSubjects}/${semesterEntry.subjects.length} disciplinas`}
           </span>
         </div>
 
         <div className="flex items-center gap-3 sm:min-w-52">
-          <span className="font-mono text-xs text-zinc-400">
+          <span className="text-xs tabular-nums text-muted-foreground">
             {`${semesterEntry.completedLessons}/${semesterEntry.totalLessons} aulas`}
           </span>
           <Progress
             value={semesterEntry.percentage}
-            className="h-1.5 flex-1 bg-zinc-800/90"
+            className="h-1.5 flex-1 bg-muted"
           />
-          <span className="w-9 text-right font-mono text-xs font-medium text-zinc-200">
+          <span className="w-9 text-right text-xs font-medium tabular-nums text-foreground">
             {`${semesterEntry.percentage}%`}
           </span>
         </div>
