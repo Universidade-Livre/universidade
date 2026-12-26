@@ -9,13 +9,13 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-secondary text-foreground border-white/10",
+        default: "bg-secondary text-foreground border-border",
         secondary: "bg-muted text-muted-foreground",
         outline: "border-border bg-transparent text-foreground",
-        success: "bg-ubl-green/15 text-ubl-green",
-        info: "bg-ubl-blue/15 text-ubl-blue-text",
-        warning: "bg-amber-400/15 text-amber-400",
-        destructive: "bg-destructive/15 text-destructive",
+        success: "bg-ubl-green-surface text-ubl-green-text",
+        info: "bg-ubl-blue-surface text-ubl-blue-text",
+        warning: "bg-warning-surface text-warning",
+        destructive: "bg-destructive-surface text-destructive",
         ghost: "[a&]:hover:bg-accent [a&]:hover:text-foreground text-muted-foreground",
         link: "text-primary underline-offset-4 [a&]:hover:underline",
       },
@@ -49,9 +49,9 @@ const statusDotColorVariants = cva("h-1.5 w-1.5 shrink-0 rounded-full", {
   variants: {
     tone: {
       neutral: "bg-muted-foreground",
-      success: "bg-ubl-green",
+      success: "bg-ubl-green-text",
       info: "bg-ubl-blue-text",
-      warning: "bg-amber-400",
+      warning: "bg-warning",
       destructive: "bg-destructive",
     },
   },

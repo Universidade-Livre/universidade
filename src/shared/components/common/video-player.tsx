@@ -28,7 +28,7 @@ const IFRAME_ALLOW =
 const INVALID_VIDEO_FALLBACK = (
   <div
     role="alert"
-    className="flex aspect-video w-full items-center justify-center rounded-xl border border-red-500/30 bg-red-500/5 px-4 text-center text-sm text-red-200"
+    className="flex aspect-video w-full items-center justify-center rounded-xl border border-destructive/30 bg-card px-4 text-center text-sm text-destructive"
   >
     Não foi possível carregar o vídeo desta aula.
   </div>
@@ -62,7 +62,7 @@ const VideoFacade = ({
       onPointerEnter={warmYoutubeConnection}
       onFocus={warmYoutubeConnection}
       aria-label="Reproduzir vídeo da aula"
-      className="group relative h-full w-full cursor-pointer bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+      className="group relative h-full w-full cursor-pointer bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <Image
         src={getYoutubeThumbnailUrl(videoId)}
@@ -110,7 +110,7 @@ const VideoPlayerFallback = ({ videoId }: { videoId: string }) => {
           aria-expanded={showWarning}
           aria-controls={warningId}
           onClick={() => setShowWarning((prev) => !prev)}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-amber-400/90 transition-colors hover:text-amber-300"
+          className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-warning transition-opacity hover:opacity-85"
         >
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Aviso sobre bloqueios</span>
@@ -129,10 +129,10 @@ const VideoPlayerFallback = ({ videoId }: { videoId: string }) => {
         <div
           id={warningId}
           role="note"
-          className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-amber-100/90"
+          className="flex items-start gap-2 rounded-lg bg-warning-surface px-3 py-2 text-xs leading-relaxed text-foreground/85"
         >
           <AlertTriangle
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
             aria-hidden="true"
           />
           <p>
@@ -166,7 +166,7 @@ export const VideoPlayer = memo(({ url }: { url: string }) => {
 
   return (
     <div className="w-full space-y-2">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black">
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-black">
         {videoId && !isActivated ? (
           <VideoFacade videoId={videoId} onPlay={handlePlay} />
         ) : (

@@ -34,10 +34,17 @@ const surfaceVariants = cva("text-foreground transition-colors", {
       lg: "p-6 sm:p-8",
     },
     interactive: {
-      true: "hover:border-border-strong hover:bg-muted",
+      true: "hover:bg-muted",
       false: "",
     },
   },
+  compoundVariants: [
+    {
+      interactive: true,
+      border: ["subtle", "default", "dashed"],
+      className: "hover:border-border-strong",
+    },
+  ],
   defaultVariants: {
     elevation: "card",
     border: "subtle",
