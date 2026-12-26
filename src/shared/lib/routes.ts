@@ -13,11 +13,10 @@ export const routes = {
       ? `/meu-curso/${courseSlug}?etapa=${semesterNumber}`
       : `/meu-curso/${courseSlug}`;
   },
-  subject: (subjectSlugOrId: string) => `/disciplinas/${subjectSlugOrId}`,
+  subjects: () => "/cursos",
+  subject: (subjectSlugOrId: string) => `/cursos/${subjectSlugOrId}`,
   lesson: (lessonId: string) => `/aulas/${lessonId}`,
 } as const;
 
 export const isStudyWorkspacePath = (pathname: string): boolean =>
-  pathname.startsWith("/meu-curso/") ||
-  pathname.startsWith("/disciplinas/") ||
-  pathname.startsWith("/aulas/");
+  pathname.startsWith("/meu-curso/") || pathname.startsWith("/aulas/");

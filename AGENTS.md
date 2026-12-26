@@ -26,5 +26,6 @@ Antes de criar ou alterar UI, consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTE
 - **Proibido** (verificado em `tests/unit/design-system-boundaries.test.ts`): `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className`.
 - Reutilize primitivos com `cva` de `src/shared/components/ui/`: `Surface`, `Card`, `Button` (`brand`, `brand-blue`, `success-subtle`), `Badge` (`rounded-md`), `StatusDot` (minimalista), `StatCard`, `EmptyState`, `PageHeader`.
 - Evite bordas em cascata ("borda dentro de borda") e fundos translúcidos sobre o `BackgroundGrid`; use `tabular-nums` em contadores, durações e percentuais.
+- **Renderização condicional em JSX:** prefira `condicao && (<Elemento />)` (garantindo expressão booleana quando houver números, ex.: `count > 0 && (...)`) em vez de ternário com `null` (`condicao ? <Elemento /> : null`).
 
 <!-- END:ubl-design-system -->
