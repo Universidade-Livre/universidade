@@ -274,7 +274,7 @@ export const SubjectCatalog = ({ subjects, courses }: SubjectCatalogProps) => {
     <div className="flex w-full flex-col bg-background">
       <CatalogHeroBanner totalSubjects={subjects.length} />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-9 px-4 py-7 sm:px-6 sm:py-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col space-y-4 gap-9 px-4 py-7 sm:px-6 sm:py-8">
         <ContinueLearningSection
           items={inProgressItems}
           onViewAllInProgress={handleViewAllInProgress}
