@@ -19,7 +19,11 @@ export const SignUpPage = () => {
       formClassName="md:order-1"
       gridClassName="md:grid-cols-2"
       highlight={
-        <AuthHighlight className="border-l border-border-subtle border-t-2 border-t-ubl-green md:order-2">
+        <AuthHighlight
+          className="border-l border-border-subtle bg-linear-to-br from-ubl-green/30 via-ubl-green/15 to-ubl-blue/20 md:order-2"
+          topGlowClassName="-left-16 top-10 bg-ubl-green/25"
+          bottomGlowClassName="-right-16 bottom-10 bg-ubl-blue/25"
+        >
           <AuthHighlightContent
             title="Comece sua trilha com objetivos claros."
             description="Crie seu perfil para transformar conteúdos de qualidade em uma rotina de estudo contínua."

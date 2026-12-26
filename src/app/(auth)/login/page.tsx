@@ -64,7 +64,11 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       formClassName="md:order-2"
       gridClassName="md:grid-cols-2"
       highlight={
-        <AuthHighlight className="border-r border-border-subtle border-t-2 border-t-ubl-blue md:order-1">
+        <AuthHighlight
+          className="border-r border-border-subtle bg-linear-to-br from-ubl-blue/35 via-ubl-blue/20 to-ubl-green/15 md:order-1"
+          topGlowClassName="-right-16 top-12 bg-ubl-blue/25"
+          bottomGlowClassName="-left-16 bottom-12 bg-ubl-green/20"
+        >
           <AuthHighlightContent
             title="Entre para continuar sua jornada de estudos."
             description="Faça login para acessar sua trilha personalizada e seguir com seus estudos de forma consistente."
