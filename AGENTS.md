@@ -25,5 +25,6 @@ Consulte [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md), [src/styles/globals.css
 - Use apenas tokens semânticos opacos (`background`, `sidebar`, `card`, `muted`, `popover`, `secondary`, `accent`, `border-*`, `ubl-green*`, `ubl-blue*`, `warning*`, `destructive*`).
 - **Proibido** (`tests/unit/design-system-boundaries.test.ts`): `zinc-*`, `sky-*`, `slate-*`, `gray-*`, `neutral-*`, `stone-*` e hex hardcoded em `className`.
 - Evite bordas em cascata, bordas coloridas em cards e fundos translúcidos sobre o `BackgroundGrid`; use `tabular-nums` em contadores, durações e percentuais.
+- **Renderização condicional em JSX:** prefira `condicao && (<Elemento />)` (garantindo expressão booleana quando houver números, ex.: `count > 0 && (...)`) em vez de ternário com `null` (`condicao ? <Elemento /> : null`).
 
 <!-- END:ubl-design-system -->

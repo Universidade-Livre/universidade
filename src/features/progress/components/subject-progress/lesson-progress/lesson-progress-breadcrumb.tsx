@@ -3,7 +3,6 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/shared/components/ui/breadcrumb";
 import { routes } from "@/shared/lib/routes";
@@ -19,6 +18,10 @@ export const LessonProgressBreadcrumb = ({
   subject,
 }: LessonProgressBreadcrumbProps) => {
   const primaryTrack = subject.tracks[0];
+  const freeParentHref =
+    subject.tracks.length === 0 && subject.category
+      ? `${routes.subjects()}?categoria=${encodeURIComponent(subject.category)}`
+      : routes.subjects();
 
   return (
     <Breadcrumb className="min-w-0">
@@ -66,12 +69,12 @@ export const LessonProgressBreadcrumb = ({
             <BreadcrumbItem className="shrink-0">
               <BreadcrumbLink asChild>
                 <Link
-                  href={routes.myCourse()}
+                  href={freeParentHref}
                   prefetch={false}
                   className="transition-colors hover:text-foreground"
                 >
                   {subject.tracks.length > 1
-                    ? "Disciplina compartilhada"
+                    ? "Cursos"
                     : subject.category ?? "Cursos livres"}
                 </Link>
               </BreadcrumbLink>
@@ -84,9 +87,15 @@ export const LessonProgressBreadcrumb = ({
         )}
 
         <BreadcrumbItem className="min-w-0">
-          <BreadcrumbPage className="block truncate font-medium text-foreground">
-            {subject.name}
-          </BreadcrumbPage>
+          <BreadcrumbLink asChild>
+            <Link
+              href={routes.subject(subject.slug)}
+              prefetch={false}
+              className="block truncate font-medium text-foreground transition-colors hover:text-ubl-blue-text"
+            >
+              {subject.name}
+            </Link>
+          </BreadcrumbLink>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

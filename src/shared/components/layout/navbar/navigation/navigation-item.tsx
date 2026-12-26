@@ -27,9 +27,7 @@ export const NavigationItem = ({
           aria-current={
             pathname === href ||
             (href !== "/" && pathname.startsWith(href + "/")) ||
-            (href === "/meu-curso" &&
-              (pathname.startsWith("/aulas/") ||
-                pathname.startsWith("/disciplinas/")))
+            (href === "/meu-curso" && pathname.startsWith("/aulas/"))
               ? "page"
               : undefined
           }
