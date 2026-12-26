@@ -135,11 +135,11 @@ export const SubjectCatalogCard = memo(
                 </span>
               </span>
 
-              {subject.lessonsDurationSeconds > 0 ? (
+              {subject.lessonsDurationSeconds > 0 && (
                 <span className="shrink-0 tabular-nums">
                   {formatDuration(subject.lessonsDurationSeconds)}
                 </span>
-              ) : null}
+              )}
             </div>
 
             <h3 className="line-clamp-2 min-h-10 text-[15px] font-semibold leading-snug text-foreground">
@@ -152,13 +152,13 @@ export const SubjectCatalogCard = memo(
               </Link>
             </h3>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              {subject.category && subject.category !== originLabel ? (
+            {Boolean(subject.category && subject.category !== originLabel) && (
+              <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary" className="max-w-full truncate">
                   {subject.category}
                 </Badge>
-              ) : null}
-            </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 border-t border-border-subtle pt-3">
