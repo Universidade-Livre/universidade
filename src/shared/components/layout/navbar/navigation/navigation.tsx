@@ -4,8 +4,9 @@ import {
   NavigationMenu,
   NavigationMenuList,
 } from "@/shared/components/ui/navigation-menu";
+import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
-import { BookMarked, Home, Map } from "lucide-react";
+import { BookMarked, Compass, Home, Map } from "lucide-react";
 
 interface NavigationProps {
   mobile?: boolean;
@@ -13,9 +14,10 @@ interface NavigationProps {
 }
 
 const items = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Grade Curricular", href: "/grade-curricular", icon: Map },
-  { label: "Meu Curso", href: "/meu-curso", icon: BookMarked },
+  { label: "Home", href: routes.home(), icon: Home },
+  { label: "Disciplinas", href: routes.subjects(), icon: Compass },
+  { label: "Grade Curricular", href: routes.curriculum(), icon: Map },
+  { label: "Meu Curso", href: routes.myCourse(), icon: BookMarked },
 ];
 
 export const Navigation = ({
