@@ -134,7 +134,7 @@ export const SubjectDetailView = ({
             </BreadcrumbLink>
           </BreadcrumbItem>
 
-          {subject.category ? (
+          {Boolean(subject.category) && (
             <>
               <BreadcrumbSeparator>
                 <ChevronRight size={14} />
@@ -142,7 +142,7 @@ export const SubjectDetailView = ({
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link
-                    href={`${routes.subjects()}?categoria=${encodeURIComponent(subject.category)}`}
+                    href={`${routes.subjects()}?categoria=${encodeURIComponent(subject.category!)}`}
                     className="transition-colors hover:text-foreground"
                   >
                     {subject.category}
@@ -150,7 +150,7 @@ export const SubjectDetailView = ({
                 </BreadcrumbLink>
               </BreadcrumbItem>
             </>
-          ) : null}
+          )}
 
           <BreadcrumbSeparator>
             <ChevronRight size={14} />
@@ -175,15 +175,15 @@ export const SubjectDetailView = ({
           <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-8">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                {subject.category ? (
+                {Boolean(subject.category) && (
                   <Badge variant="default" asChild>
                     <Link
-                      href={`${routes.subjects()}?categoria=${encodeURIComponent(subject.category)}`}
+                      href={`${routes.subjects()}?categoria=${encodeURIComponent(subject.category!)}`}
                     >
                       {subject.category}
                     </Link>
                   </Badge>
-                ) : null}
+                )}
 
                 {isStandalone ? (
                   <Badge variant="success">Curso livre</Badge>
@@ -206,11 +206,12 @@ export const SubjectDetailView = ({
                   ))
                 )}
 
-                {status === "completed" ? (
+                {status === "completed" && (
                   <StatusDot tone="success">Concluída</StatusDot>
-                ) : status === "in_progress" ? (
+                )}
+                {status === "in_progress" && (
                   <StatusDot tone="info">Em andamento</StatusDot>
-                ) : null}
+                )}
               </div>
 
               <div className="space-y-2">
@@ -237,26 +238,26 @@ export const SubjectDetailView = ({
                   </span>
                 </span>
 
-                {subject.lessonsDurationSeconds > 0 ? (
+                {subject.lessonsDurationSeconds > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <Clock className="h-4 w-4 text-foreground/75" />
                     <span>{formatDuration(subject.lessonsDurationSeconds)}</span>
                   </span>
-                ) : null}
+                )}
 
-                {subject.books.length > 0 ? (
+                {subject.books.length > 0 && (
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="h-4 w-4 text-foreground/75" />
                     <span>
                       {`${subject.books.length} ${subject.books.length === 1 ? "material indicado" : "materiais indicados"}`}
                     </span>
                   </span>
-                ) : null}
+                )}
               </div>
             </div>
 
             <div className="space-y-4 border-t border-border-subtle pt-5">
-              {lessons.length > 0 ? (
+              {lessons.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-xs tabular-nums">
                     <span className="text-muted-foreground">
@@ -271,17 +272,17 @@ export const SubjectDetailView = ({
                     className="h-1.5 bg-muted"
                   />
                 </div>
-              ) : null}
+              )}
 
               <div className="flex flex-wrap items-center gap-3">
-                {primaryCta ? (
+                {primaryCta && (
                   <Button variant={primaryCta.variant} size="default" asChild>
                     <Link href={primaryCta.href} prefetch={false}>
                       <Play className="h-4 w-4" />
                       <span>{primaryCta.label}</span>
                     </Link>
                   </Button>
-                ) : null}
+                )}
 
                 <Button variant="outline" size="default" asChild>
                   <Link href={routes.subjects()}>
@@ -383,18 +384,18 @@ export const SubjectDetailView = ({
                           {lesson.name}
                         </span>
 
-                        {isNextRecommended ? (
+                        {isNextRecommended && (
                           <Badge variant="info" className="hidden sm:inline-flex">
                             Próxima
                           </Badge>
-                        ) : null}
+                        )}
 
                         {lesson.durationSeconds !== null &&
-                        lesson.durationSeconds > 0 ? (
-                          <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                            {formatDuration(lesson.durationSeconds)}
-                          </span>
-                        ) : null}
+                          lesson.durationSeconds > 0 && (
+                            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                              {formatDuration(lesson.durationSeconds)}
+                            </span>
+                          )}
                       </Link>
                     </li>
                   );
@@ -557,7 +558,7 @@ export const SubjectDetailView = ({
         </aside>
       </div>
 
-      {relatedSubjects.length > 0 ? (
+      {relatedSubjects.length > 0 && (
         <section aria-labelledby="continue-explorando" className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2
@@ -596,11 +597,11 @@ export const SubjectDetailView = ({
                       domain={relatedDomain}
                       className="h-full w-full"
                     />
-                    {related.category ? (
+                    {Boolean(related.category) && (
                       <span className="absolute top-2 left-2 max-w-[85%] truncate rounded-md bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
                         {related.category}
                       </span>
-                    ) : null}
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
                     <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-ubl-blue-text">
@@ -608,11 +609,11 @@ export const SubjectDetailView = ({
                     </h3>
                     <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-muted-foreground">
                       <span>{`${related.lessons} aulas`}</span>
-                      {related.lessonsDurationSeconds > 0 ? (
+                      {related.lessonsDurationSeconds > 0 && (
                         <span>
                           {formatDuration(related.lessonsDurationSeconds)}
                         </span>
-                      ) : null}
+                      )}
                     </div>
                   </div>
                 </Link>
@@ -620,7 +621,7 @@ export const SubjectDetailView = ({
             })}
           </div>
         </section>
-      ) : null}
+      )}
     </div>
   );
 };

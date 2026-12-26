@@ -7,7 +7,7 @@ export function SubjectsCatalogLoading() {
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-8 sm:px-6 sm:py-10">
           <Skeleton className="h-5 w-32 bg-muted" />
           <Skeleton className="h-8 w-72 bg-muted" />
-          <Skeleton className="h-4 w-[28rem] max-w-full bg-muted" />
+          <Skeleton className="h-4 w-md max-w-full bg-muted" />
         </div>
       </div>
 
