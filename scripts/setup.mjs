@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
 import { execSync } from "node:child_process";
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import pg from "pg";
+
+const DEFAULT_LOCAL_DATABASE_URL = "postgresql://ubl:ubl@localhost:5433/ubl";
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
 const rootDir = process.cwd();
 const envPath = resolve(rootDir, ".env");
@@ -42,13 +45,34 @@ const ensureDockerRunning = () => {
   }
 };
 
-const seedDatabaseIfEmpty = async () => {
+const assertLocalDatabaseUrl = () => {
+  const connectionString =
+    process.env.DATABASE_URL || DEFAULT_LOCAL_DATABASE_URL;
+  let host;
+  try {
+    host = new URL(connectionString).hostname.toLowerCase();
+  } catch {
+    console.error("✖ DATABASE_URL inválida no arquivo .env.");
+    process.exit(1);
+  }
+
+  if (!LOCAL_HOSTS.has(host)) {
+    console.error(
+      `✖ \`pnpm setup\` só pode rodar contra o PostgreSQL local (localhost/127.0.0.1). Host detectado em DATABASE_URL: "${host}".`,
+    );
+    console.error(
+      "  Ajuste DATABASE_URL no .env para postgresql://ubl:ubl@localhost:5433/ubl antes de rodar o setup.",
+    );
+    process.exit(1);
+  }
+
+  return connectionString;
+};
+
+const seedDatabaseIfEmpty = async (connectionString) => {
   if (!existsSync(seedSqlPath)) {
     return;
   }
-
-  const connectionString =
-    process.env.DATABASE_URL || "postgresql://ubl:ubl@localhost:5433/ubl";
 
   const pool = new pg.Pool({ connectionString });
   try {
@@ -94,6 +118,8 @@ const seedDatabaseIfEmpty = async () => {
 
 console.log("=== Setup Inicial — Plataforma UBL ===");
 ensureEnvFile();
+loadEnv({ path: envPath });
+const localDatabaseUrl = assertLocalDatabaseUrl();
 ensureDockerRunning();
 run(
   "docker compose -f compose.dev.yml up -d --wait",
@@ -107,7 +133,7 @@ run(
   "pnpm exec prisma db migrate",
   "Aplicando migrations Prisma 8 no banco de dados...",
 );
-await seedDatabaseIfEmpty();
+await seedDatabaseIfEmpty(localDatabaseUrl);
 
 console.log("\n✔ Ambiente local pronto!");
 console.log("  • Iniciar app:        pnpm dev (http://localhost:3000)");

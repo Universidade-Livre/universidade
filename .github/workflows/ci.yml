@@ -2,16 +2,6 @@ name: CI
 
 on:
   pull_request:
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
-      - ".env.example"
-      - ".dockerignore"
-      - "compose.dev.yml"
-      - "compose.prod.yml"
-      - "docker/**"
-      - "public/**"
-      - "src/assets/**"
 
 permissions:
   contents: read

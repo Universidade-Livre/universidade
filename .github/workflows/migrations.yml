@@ -45,6 +45,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - uses: pnpm/action-setup@v4
 
@@ -60,8 +61,18 @@ jobs:
           pnpm db:emit
           git diff --exit-code -- src/server/db/contract.json src/server/db/contract.d.ts
 
-      - name: Replay migrations up to production ref (with migrate-only policy)
-        run: pnpm exec prisma db migrate --to production --permit-policy-change --no-advance-ref
+      - name: Replay migrations up to base branch production ref (with migrate-only policy)
+        run: |
+          set -euo pipefail
+          TMP_REF="migrations/app/refs/_ci_base_prod.json"
+          trap 'rm -f "$TMP_REF"' EXIT
+
+          if content="$(git show "HEAD^1:migrations/app/refs/production.json" 2>/dev/null)"; then
+            printf '%s\n' "$content" > "$TMP_REF"
+            pnpm exec prisma db migrate --to _ci_base_prod --permit-policy-change --no-advance-ref
+          else
+            pnpm exec prisma db migrate --to production --permit-policy-change --no-advance-ref
+          fi
 
       - name: Replay pending PR migrations from production to emitted contract
         run: pnpm exec prisma db migrate --no-advance-ref
