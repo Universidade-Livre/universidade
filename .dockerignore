@@ -20,7 +20,8 @@ yarn-debug.log*
 yarn-error.log*
 
 # Local-only source/docs
-scripts/
+scripts/*
+!scripts/ensure-env.mjs
 *.md
 
 # VCS, CI and editors
