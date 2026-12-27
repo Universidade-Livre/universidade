@@ -95,14 +95,17 @@ const seedDatabaseIfEmpty = async () => {
 console.log("=== Setup Inicial — Plataforma UBL ===");
 ensureEnvFile();
 ensureDockerRunning();
-run("docker compose up -d --wait", "Subindo PostgreSQL via Docker Compose...");
+run(
+  "docker compose -f compose.dev.yml up -d --wait",
+  "Subindo PostgreSQL via Docker Compose...",
+);
 run(
   "pnpm exec prisma contract emit",
   "Emitindo contrato Prisma 8 (contract.json e contract.d.ts)...",
 );
 run(
-  "pnpm exec prisma db update --yes",
-  "Aplicando contrato Prisma 8 no banco de dados...",
+  "pnpm exec prisma db migrate",
+  "Aplicando migrations Prisma 8 no banco de dados...",
 );
 await seedDatabaseIfEmpty();
 

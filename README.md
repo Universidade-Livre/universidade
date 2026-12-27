@@ -8,7 +8,7 @@ Portal de estudos open-source inspirado na iniciativa da **Universidade Brasilei
 - **API & Estado:** tRPC 11, TanStack Query, Zustand
 - **Banco & Auth:** PostgreSQL 18, Prisma 8 (`@prisma/orm-postgres` + `pg`), Better Auth
 - **Qualidade & Testes:** Oxlint, Knip, Vitest
-- **Infra:** Node.js 24 LTS, Docker Compose (`compose.yaml` + `docker/`)
+- **Infra:** Node.js 24 LTS, Docker Compose (`compose.dev.yml` / `compose.prod.yml` + `docker/`)
 
 ---
 
@@ -45,7 +45,7 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 - `src/features/` — Módulos de frontend por domínio (`auth/`, `courses/`, `home/`, `progress/`)
 - `src/server/` — Backend isolado (`db/`, `auth/`, `security/`, `repositories/`, `services/`, `trpc/`, `actions/`)
 - `src/shared/` — UI base (`components/ui`), layout, helpers (`env.ts`, `routes.ts`, `time.ts`) e tipos
-- `docker/` — Dockerfiles e Compose de produção (`nextjs.Dockerfile`, `prisma.Dockerfile`, `compose.prod.yml`)
+- `docker/` — Dockerfile do Prisma para migrations/Studio em self-host (`prisma.Dockerfile`)
 - `tests/unit/` — Testes unitários (Vitest)
 - `scripts/` — Setup automatizado (`setup.mjs`) e scripts de seed
 
@@ -55,9 +55,8 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 
 | Arquivo | Uso | Comando |
 | --- | --- | --- |
-| `compose.yaml` (padrão) | Desenvolvimento local (sobe apenas PostgreSQL 18 com healthcheck) | `pnpm db:up` / `pnpm db:down` |
-| `compose.yaml` (`--profile full`) | Teste local fullstack em containers (Postgres + Prisma + Next.js Node 24) | `pnpm docker:full` / `pnpm docker:full:down` |
-| `docker/compose.prod.yml` | Deploy em produção via GHCR (usado pelo workflow `ci-cd.yml`) | `docker compose -f docker/compose.prod.yml up -d` |
+| `compose.dev.yml` | Desenvolvimento local (apenas PostgreSQL 18 com healthcheck) | `pnpm db:up` / `pnpm db:down` |
+| `compose.prod.yml` | Banco + migrations + Studio em self-host (frontend fica na Vercel) | `docker compose -f compose.prod.yml up -d --build` |
 
 ---
 
@@ -71,9 +70,11 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 | `pnpm test` / `pnpm test:watch` | Executa os testes unitários em `tests/unit/` |
 | `pnpm lint` / `pnpm lint:fix` | Executa o Oxlint (com opção de correção automática) |
 | `pnpm build` | Gera o build de produção do Next.js |
-| `pnpm db:emit` | Emite `src/server/db/contract.json` e `contract.d.ts` a partir de `contract.prisma` |
-| `pnpm db:update` | Aplica alterações de `src/server/db/contract.prisma` no banco local |
-| `pnpm db:verify` | Verifica se o banco e a assinatura do contrato estão sincronizados |
+| `pnpm db:emit` | Gera `contract.json` e `contract.d.ts` a partir de `contract.prisma` |
+| `pnpm db:plan -- --name <nome>` | Cria a migration versionada em `migrations/app/` (offline) |
+| `pnpm db:migrate` | Aplica migrations pendentes no banco (local via `.env` ou prod via `--db`) |
+| `pnpm db:status` | Mostra quais migrations estão aplicadas ou pendentes no banco |
+| `pnpm db:verify` | Confere se assinatura e schema do banco batem com `contract.json` |
 | `pnpm db:studio` | Abre o Prisma Studio para inspecionar o banco |
 
 ---
@@ -84,6 +85,16 @@ O repositório usa **Monolito Modular por Features** — veja os detalhes comple
 2. Rode `pnpm install && pnpm setup` para preparar o ambiente (em novas worktrees Git, `pnpm install --offline` reutiliza o store local).
 3. Antes de abrir o PR, valide com `pnpm check` (mesma checagem leve executada no CI apenas em PRs) e consulte [`docs/MANUAL_TESTING.md`](docs/MANUAL_TESTING.md) se alterar fluxos de usuário.
 4. Use commits no padrão Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `test:`).
+
+### Alterações no Banco (Prisma 8)
+
+Toda alteração em `src/server/db/contract.prisma` precisa de migration versionada (o CI testa automaticamente em um Postgres 18 temporário):
+
+1. Edite `src/server/db/contract.prisma`
+2. `pnpm db:emit` — atualiza `contract.json` e `contract.d.ts`
+3. `pnpm db:plan -- --name <descricao>` — gera a migration em `migrations/app/`
+4. `pnpm db:migrate` — aplica no seu Postgres local
+5. Faça commit de `src/server/db/` e `migrations/` (incluindo `migrations/app/refs/db.json`)
 
 ---
 

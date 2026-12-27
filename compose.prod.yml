@@ -1,0 +1,62 @@
+services:
+  studio:
+    profiles: ["studio"]
+    build:
+      context: .
+      dockerfile: docker/prisma.Dockerfile
+    init: true
+    container_name: ubl-studio
+    ports:
+      - "127.0.0.1:5555:5555"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/.bin/prisma", "studio", "--port", "5555", "--browser", "none"]
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/prisma.Dockerfile
+    init: true
+    container_name: ubl-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ubl-network
+    command: ["node_modules/.bin/prisma", "db", "migrate", "--to", "production", "--no-advance-ref"]
+    restart: no
+
+  postgres:
+    image: postgres:18-alpine
+    container_name: ubl-postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - ubl-postgres-data:/var/lib/postgresql
+    networks:
+      - ubl-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  ubl-postgres-data:
+
+networks:
+  ubl-network:
+    external: true

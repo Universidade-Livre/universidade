@@ -1,0 +1,129 @@
+name: Migrations Check
+
+on:
+  pull_request:
+    paths:
+      - "src/server/db/**"
+      - "migrations/**"
+      - "prisma.config.ts"
+      - ".github/workflows/migrations.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-migrations:
+    name: Replay & Verify Migrations (Postgres 18)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: ubl
+          POSTGRES_USER: ubl
+          POSTGRES_PASSWORD: ubl
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ubl -d ubl"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgresql://ubl:ubl@localhost:5432/ubl
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile --prefer-offline
+
+      - name: Check emitted contract is up to date
+        run: |
+          pnpm db:emit
+          git diff --exit-code -- src/server/db/contract.json src/server/db/contract.d.ts
+
+      - name: Replay migrations up to production ref (with migrate-only policy)
+        run: pnpm exec prisma db migrate --to production --permit-policy-change --no-advance-ref
+
+      - name: Replay pending PR migrations from production to emitted contract
+        run: pnpm exec prisma db migrate --no-advance-ref
+
+      - name: Verify live schema strictly matches contract
+        run: pnpm exec prisma db verify --strict
+
+      - name: Verify seed.sql applies cleanly
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            import pg from "pg";
+            const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+            try {
+              await pool.query(readFileSync("src/server/db/seed.sql", "utf8"));
+              console.log("seed.sql applied cleanly.");
+            } finally {
+              await pool.end();
+            }
+          '
+
+      - name: Summarize migration operations for reviewers
+        run: |
+          node --input-type=module -e '
+            import { appendFileSync, readdirSync, readFileSync, statSync } from "node:fs";
+            import { join } from "node:path";
+
+            const base = "migrations/app";
+            const dirs = readdirSync(base)
+              .filter((e) => e !== "refs" && statSync(join(base, e)).isDirectory())
+              .sort();
+
+            const lines = [
+              "### Prisma 8 Migrations Summary",
+              "",
+              "| Migration | additive | widening | data | destructive |",
+              "| --- | ---: | ---: | ---: | ---: |",
+            ];
+            const flagged = [];
+
+            for (const dir of dirs) {
+              const ops = JSON.parse(readFileSync(join(base, dir, "ops.json"), "utf8"));
+              const counts = { additive: 0, widening: 0, data: 0, destructive: 0 };
+              for (const op of ops) {
+                const cls = op.operationClass;
+                if (cls in counts) counts[cls] += 1;
+                if (cls === "destructive" || cls === "data") {
+                  flagged.push(`- \`${dir}\` (**${cls}**): ${op.label ?? op.id}`);
+                }
+              }
+              lines.push(`| \`${dir}\` | ${counts.additive} | ${counts.widening} | ${counts.data} | ${counts.destructive} |`);
+            }
+
+            if (flagged.length > 0) {
+              lines.push("", "> [!WARNING]", "> Operações que exigem revisão cuidadosa antes de aplicar em produção:", "", ...flagged);
+            } else {
+              lines.push("", "Nenhuma operação `destructive` ou `data` encontrada.");
+            }
+
+            const md = lines.join("\n") + "\n";
+            console.log(md);
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+            }
+          '
