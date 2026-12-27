@@ -6,8 +6,9 @@ FROM gcr.io/distroless/nodejs24-debian13:nonroot AS base-distroless
 FROM base AS deps
 RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
 WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY scripts/ensure-env.mjs scripts/ensure-env.mjs
+RUN CI=true pnpm install --frozen-lockfile
 
 # Build Stage
 FROM base AS build
