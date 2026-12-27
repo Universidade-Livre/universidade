@@ -1,5 +1,6 @@
 "use client";
 
+import useUserLessonProgressStore from "@/features/progress/stores/user-lesson-progress-store";
 import type { AppRouter } from "@/server/trpc/routers/_app";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
 import { authClient } from "@/shared/lib/auth-client";
@@ -59,11 +60,14 @@ function AuthCacheSync() {
   useEffect(() => {
     if (isPending) return;
 
-    if (
-      previousUserIdRef.current !== undefined &&
-      previousUserIdRef.current !== currentUserId
-    ) {
-      queryClient.clear();
+    const previousUserId = previousUserIdRef.current;
+    if (previousUserId !== undefined && previousUserId !== currentUserId) {
+      if (previousUserId !== null) {
+        useUserLessonProgressStore.getState().clearProgress();
+      }
+      void queryClient.cancelQueries().then(() => {
+        queryClient.clear();
+      });
     }
 
     previousUserIdRef.current = currentUserId;

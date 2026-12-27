@@ -1,6 +1,8 @@
 "use client";
 
 import { authClient } from "@/shared/lib/auth-client";
+import { routes } from "@/shared/lib/routes";
+import { sanitizeInternalRedirect } from "@/shared/schemas/auth.schema";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -13,16 +15,21 @@ export function useAuthRedirect(redirectTo?: string) {
       return;
     }
 
+    const safeDestination =
+      sanitizeInternalRedirect(redirectTo) ?? routes.home();
     let cancelled = false;
 
     const syncSessionAndNavigate = async () => {
-      await refetch({ query: { disableCookieCache: true } });
-      if (cancelled) {
-        return;
+      try {
+        await refetch({ query: { disableCookieCache: true } });
+      } catch {
+        // Proceed to navigate so transient refetch failures never lock the form.
+      } finally {
+        if (!cancelled) {
+          router.replace(safeDestination);
+          router.refresh();
+        }
       }
-
-      router.replace(redirectTo);
-      router.refresh();
     };
 
     void syncSessionAndNavigate();

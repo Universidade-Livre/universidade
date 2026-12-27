@@ -1,17 +1,43 @@
-import { SignUpForm } from "@/features/auth/components/forms/sign-up/sign-up-form";
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { AuthFooter } from "@/features/auth/components/auth-footer";
 import { AuthHighlight } from "@/features/auth/components/auth-highlight";
 import { AuthHighlightContent } from "@/features/auth/components/auth-highlight-content";
+import { SignUpForm } from "@/features/auth/components/forms/sign-up/sign-up-form";
+import { getServerSession } from "@/server/auth/auth";
+import { routes } from "@/shared/lib/routes";
+import { sanitizeInternalRedirect } from "@/shared/schemas/auth.schema";
 import { CheckCircle2 } from "lucide-react";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-const highlightItems = [
+interface SignUpPageProps {
+  searchParams: Promise<{
+    callbackUrl?: string | string[];
+  }>;
+}
+
+const HIGHLIGHT_ITEMS = [
   "Organize seus estudos por trilhas e etapas.",
   "Acesse conteúdos selecionados para seu objetivo.",
   "Registre seu avanço com visão clara da jornada.",
 ];
 
-export const SignUpPage = () => {
+async function SignUpContent({ searchParams }: SignUpPageProps) {
+  const [session, resolvedSearchParams] = await Promise.all([
+    getServerSession(),
+    searchParams,
+  ]);
+
+  const redirectTo = sanitizeInternalRedirect(resolvedSearchParams.callbackUrl);
+
+  if (session) {
+    redirect(redirectTo ?? routes.home());
+  }
+
+  const loginHref = redirectTo
+    ? `${routes.login()}?callbackUrl=${encodeURIComponent(redirectTo)}`
+    : routes.login();
+
   return (
     <AuthCard
       formTitle="Criar conta"
@@ -27,7 +53,7 @@ export const SignUpPage = () => {
           <AuthHighlightContent
             title="Comece sua trilha com objetivos claros."
             description="Crie seu perfil para transformar conteúdos de qualidade em uma rotina de estudo contínua."
-            items={highlightItems}
+            items={HIGHLIGHT_ITEMS}
             icon={CheckCircle2}
             iconClassName="text-ubl-green-text"
           />
@@ -36,14 +62,22 @@ export const SignUpPage = () => {
       footer={
         <AuthFooter
           text="Já possui conta?"
-          linkHref="/login"
+          linkHref={loginHref}
           linkLabel="Fazer login"
           linkClassName="hover:text-ubl-green-text"
         />
       }
     >
-      <SignUpForm />
+      <SignUpForm redirectTo={redirectTo} />
     </AuthCard>
+  );
+}
+
+export const SignUpPage = ({ searchParams }: SignUpPageProps) => {
+  return (
+    <Suspense fallback={<div className="min-h-[60vh]" />}>
+      <SignUpContent searchParams={searchParams} />
+    </Suspense>
   );
 };
 

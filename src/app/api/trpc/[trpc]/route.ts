@@ -9,8 +9,41 @@ const RATE_LIMITS = {
   POST: { limit: 50, windowInSeconds: 60 },
 } as const;
 
-const handleTRPCRequest = (req: Request, method: "GET" | "POST"): Promise<Response> =>
-  withRateLimit(
+const isCrossSitePost = (req: Request): boolean => {
+  const fetchSite = req.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return true;
+  }
+
+  const origin = req.headers.get("origin");
+  if (!origin) {
+    return false;
+  }
+
+  try {
+    return new URL(origin).origin !== new URL(req.url).origin;
+  } catch {
+    return true;
+  }
+};
+
+const handleTRPCRequest = (
+  req: Request,
+  method: "GET" | "POST",
+): Promise<Response> => {
+  if (method === "POST" && isCrossSitePost(req)) {
+    return Promise.resolve(
+      new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403,
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": CACHE_CONTROL.noStore,
+        },
+      }),
+    );
+  }
+
+  return withRateLimit(
     req,
     {
       namespace: `route:api:trpc:${method.toLowerCase()}`,
@@ -29,6 +62,7 @@ const handleTRPCRequest = (req: Request, method: "GET" | "POST"): Promise<Respon
         }),
       }),
   );
+};
 
 export const GET = (req: Request) => handleTRPCRequest(req, "GET");
 export const POST = (req: Request) => handleTRPCRequest(req, "POST");

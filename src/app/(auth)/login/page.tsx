@@ -3,10 +3,10 @@ import { AuthFooter } from "@/features/auth/components/auth-footer";
 import { AuthHighlight } from "@/features/auth/components/auth-highlight";
 import { AuthHighlightContent } from "@/features/auth/components/auth-highlight-content";
 import { LoginForm } from "@/features/auth/components/forms/login/login-form";
-import { auth } from "@/server/auth/auth";
+import { getServerSession } from "@/server/auth/auth";
 import { routes } from "@/shared/lib/routes";
+import { sanitizeInternalRedirect } from "@/shared/schemas/auth.schema";
 import { BookOpenCheck } from "lucide-react";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -22,40 +22,21 @@ const HIGHLIGHT_ITEMS = [
   "Mantenha sua trilha de estudo organizada em um só lugar.",
 ];
 
-const sanitizeCallbackUrl = (
-  rawCallbackUrl?: string | string[],
-): string | undefined => {
-  const candidate = Array.isArray(rawCallbackUrl)
-    ? rawCallbackUrl[0]
-    : rawCallbackUrl;
-
-  if (!candidate) {
-    return undefined;
-  }
-
-  const isInternalRelativePath =
-    candidate.startsWith("/") &&
-    !candidate.startsWith("//") &&
-    !candidate.startsWith("/\\");
-
-  return isInternalRelativePath ? candidate : undefined;
-};
-
 async function LoginContent({ searchParams }: LoginPageProps) {
-  const [requestHeaders, resolvedSearchParams] = await Promise.all([
-    headers(),
+  const [session, resolvedSearchParams] = await Promise.all([
+    getServerSession(),
     searchParams,
   ]);
 
-  const redirectTo = sanitizeCallbackUrl(resolvedSearchParams.callbackUrl);
-
-  const session = await auth.api.getSession({
-    headers: requestHeaders,
-  });
+  const redirectTo = sanitizeInternalRedirect(resolvedSearchParams.callbackUrl);
 
   if (session) {
     redirect(redirectTo ?? "/");
   }
+
+  const signUpHref = redirectTo
+    ? `${routes.signUp()}?callbackUrl=${encodeURIComponent(redirectTo)}`
+    : routes.signUp();
 
   return (
     <AuthCard
@@ -81,7 +62,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       footer={
         <AuthFooter
           text="Ainda não tem conta?"
-          linkHref={routes.signUp()}
+          linkHref={signUpHref}
           linkLabel="Criar conta"
           linkClassName="hover:text-ubl-blue-text"
         />

@@ -39,13 +39,16 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     },
   });
 
+  const isLocked = isPending || Boolean(state.redirectTo);
+
   const onSubmit = methods.handleSubmit((data) => {
+    if (isLocked) {
+      return;
+    }
     startTransition(() => {
       formAction({ ...data, redirectTo });
     });
   });
-
-  const isLocked = isPending || Boolean(state.redirectTo);
 
   return (
     <FormProvider {...methods}>

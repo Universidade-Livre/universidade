@@ -1,12 +1,9 @@
 import "server-only";
 
-import { auth } from "@/server/auth/auth";
-import { headers } from "next/headers";
+import { getServerSession } from "@/server/auth/auth";
 
 export async function createTRPCContext() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getServerSession();
 
   return {
     session,

@@ -7,8 +7,17 @@ import {
   validateAuthInput,
 } from "@/server/actions/auth/shared";
 import { auth } from "@/server/auth/auth";
+import {
+  hashRateLimitKey,
+  rateLimitIdentifier,
+  resetRateLimit,
+} from "@/server/security/rate-limit";
 import { routes } from "@/shared/lib/routes";
-import { LoginInput, loginSchema } from "@/shared/schemas/auth.schema";
+import {
+  loginActionPayloadSchema,
+  LoginInput,
+  sanitizeInternalRedirect,
+} from "@/shared/schemas/auth.schema";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { headers } from "next/headers";
 
@@ -22,45 +31,60 @@ const IP_RATE_LIMIT = {
   windowInSeconds: 60,
 } as const;
 
-const sanitizeDestination = (redirectTo?: string): string | undefined => {
-  if (
-    redirectTo &&
-    redirectTo.startsWith("/") &&
-    !redirectTo.startsWith("//") &&
-    !redirectTo.startsWith("/\\")
-  ) {
-    return redirectTo;
-  }
-
-  return routes.home();
-};
+const IP_ACCOUNT_FAILURE_LIMIT = {
+  namespace: "action:auth:login:ip-account",
+  limit: 5,
+  windowInSeconds: 300,
+} as const;
 
 export const loginAction = async (
   _prevState: AuthActionState,
   rawInput: LoginActionPayload,
 ): Promise<AuthActionState> => {
-  const validation = validateAuthInput(loginSchema, rawInput);
+  const requestHeaders = await headers();
+  const clientIp = rateLimitIdentifier(requestHeaders);
+
+  const ipRateLimitError = await enforceAuthRateLimit(
+    requestHeaders,
+    IP_RATE_LIMIT,
+    clientIp,
+  );
+  if (ipRateLimitError) {
+    return ipRateLimitError;
+  }
+
+  const validation = validateAuthInput(loginActionPayloadSchema, rawInput);
   if (!validation.success) {
     return validation.state;
   }
 
-  const requestHeaders = await headers();
-  const rateLimitError = await enforceAuthRateLimit(
+  const { email, password, rememberMe, redirectTo } = validation.data;
+  const emailHash = hashRateLimitKey(email);
+  const ipAccountKey = `${clientIp}:${emailHash}`;
+
+  // Consume before verifying credentials to eliminate TOCTOU races under concurrent bursts.
+  const ipAccountLimitError = await enforceAuthRateLimit(
     requestHeaders,
-    IP_RATE_LIMIT,
+    IP_ACCOUNT_FAILURE_LIMIT,
+    ipAccountKey,
   );
-  if (rateLimitError) {
-    return rateLimitError;
+  if (ipAccountLimitError) {
+    return ipAccountLimitError;
   }
 
   try {
     await auth.api.signInEmail({
-      body: validation.data,
+      body: { email, password, rememberMe },
       headers: requestHeaders,
     });
   } catch (error) {
     return handleAuthError(error, "login");
   }
 
-  return resolveAuthSuccess(sanitizeDestination(rawInput.redirectTo));
+  await resetRateLimit({
+    ...IP_ACCOUNT_FAILURE_LIMIT,
+    identifier: ipAccountKey,
+  });
+
+  return resolveAuthSuccess(sanitizeInternalRedirect(redirectTo) ?? routes.home());
 };

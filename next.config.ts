@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { SITE_URL } from "./src/shared/lib/site";
 import { YOUTUBE_EMBED_ORIGIN, YOUTUBE_THUMBNAIL_ORIGIN } from "./src/shared/lib/youtube";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const scriptSrc =
   process.env.NODE_ENV === "development"
     ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
@@ -18,15 +20,23 @@ const CSP = [
   `frame-src ${YOUTUBE_EMBED_ORIGIN}`,
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  ...(isProduction ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Content-Security-Policy", value: CSP },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+  ...(isProduction
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ]
+    : []),
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 

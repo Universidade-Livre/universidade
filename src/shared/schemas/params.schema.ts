@@ -26,8 +26,10 @@ export const subjectParamsSchema = z.object({
 export type SubjectParams = z.infer<typeof subjectParamsSchema>;
 export type SubjectParamsInput = z.input<typeof subjectParamsSchema>;
 
+export const lessonIdSchema = z.string().min(1).max(64).regex(SLUG_OR_ID_REGEX);
+
 export const lessonParamsSchema = z.object({
-  lessonId: z.string().min(1).max(64).regex(SLUG_OR_ID_REGEX),
+  lessonId: lessonIdSchema,
 });
 
 export type LessonParams = z.infer<typeof lessonParamsSchema>;

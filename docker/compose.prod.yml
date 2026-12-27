@@ -11,7 +11,7 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ubl}:${POSTGRES_PASSWORD:-ubl}@postgres:5432/${POSTGRES_DB:-ubl}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3000}
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-ubl-test-secret-change-when-going-to-production}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
     depends_on:
       migrate:
         condition: service_completed_successfully

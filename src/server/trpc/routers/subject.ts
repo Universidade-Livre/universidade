@@ -11,8 +11,6 @@ export const subjectRouter = createTRPCRouter({
   getGroupedByLessonIds: publicProcedure
     .input(getSubjectsGroupedByLessonIdsSchema)
     .query(async ({ input }: { input: GetSubjectsGroupedByLessonIdsInput }) => {
-      return getSubjectsGroupedByLessonIds(
-        Array.from(new Set(input.lessonIds)).sort(),
-      );
+      return getSubjectsGroupedByLessonIds(input.lessonIds);
     }),
 });

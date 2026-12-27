@@ -10,8 +10,10 @@ import {
 import { createTRPCRouter, protectedProcedure } from "@/server/trpc/trpc";
 import {
   SyncLessonsInput,
+  syncLessonsOutputSchema,
   syncLessonsSchema,
   ToggleLessonProgressInput,
+  toggleLessonProgressOutputSchema,
   toggleLessonProgressSchema,
 } from "@/shared/schemas/user-lesson-progress.schema";
 import { TRPCError } from "@trpc/server";
@@ -28,6 +30,7 @@ export const userLessonProgressRouter = createTRPCRouter({
   }),
   toggleLessonProgress: protectedProcedure
     .input(toggleLessonProgressSchema)
+    .output(toggleLessonProgressOutputSchema)
     .mutation(
       async ({
         ctx,
@@ -59,6 +62,7 @@ export const userLessonProgressRouter = createTRPCRouter({
     ),
   syncLessons: protectedProcedure
     .input(syncLessonsSchema)
+    .output(syncLessonsOutputSchema)
     .mutation(
       async ({
         ctx,

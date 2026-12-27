@@ -1,6 +1,9 @@
 import "server-only";
 
-import { rateLimit, rateLimitIdentifier } from "@/server/security/rate-limit";
+import {
+  rateLimit,
+  rateLimitIdentifier,
+} from "@/server/security/rate-limit";
 import { routes } from "@/shared/lib/routes";
 import { AuthActionState } from "@/shared/types/auth/auth-action-state.interface";
 import { APIError } from "better-auth/api";
@@ -8,7 +11,7 @@ import { z } from "zod";
 
 type AuthFlow = "login" | "sign-up";
 
-const RATE_LIMIT_MESSAGE =
+export const RATE_LIMIT_MESSAGE =
   "Muitas tentativas seguidas. Aguarde alguns instantes e tente novamente.";
 const INVALID_CREDENTIALS_MESSAGE = "E-mail ou senha inválidos.";
 const EMAIL_NOT_VERIFIED_MESSAGE =
@@ -48,10 +51,11 @@ const STATUS_FALLBACKS_BY_FLOW: Record<AuthFlow, Record<number, string>> = {
 export const enforceAuthRateLimit = async (
   requestHeaders: Headers,
   options: { namespace: string; limit: number; windowInSeconds: number },
+  identifier?: string,
 ): Promise<AuthActionState | null> => {
   const ratelimit = await rateLimit({
     namespace: options.namespace,
-    identifier: rateLimitIdentifier(requestHeaders),
+    identifier: identifier ?? rateLimitIdentifier(requestHeaders),
     limit: options.limit,
     windowInSeconds: options.windowInSeconds,
   });
@@ -63,16 +67,6 @@ export const enforceAuthRateLimit = async (
   }
 
   return null;
-};
-
-export const getFormString = (formData: FormData, key: string): string => {
-  const value = formData.get(key);
-  return typeof value === "string" ? value : "";
-};
-
-export const getFormBoolean = (formData: FormData, key: string): boolean => {
-  const value = formData.get(key);
-  return value === "true" || value === "on";
 };
 
 export const validateAuthInput = <TSchema extends z.ZodType>(
@@ -120,7 +114,18 @@ export const handleAuthError = (
     }
   }
 
-  console.error(`[auth:${flow}] Authentication error:`, error);
+  console.error(
+    `[auth:${flow}] Authentication error:`,
+    error instanceof APIError
+      ? {
+          statusCode: error.statusCode,
+          code: typeof error.body?.code === "string" ? error.body.code : undefined,
+          message: error.message,
+        }
+      : error instanceof Error
+        ? error.message
+        : "Unknown error",
+  );
   return { errorMessages: [UNEXPECTED_ERROR_MESSAGE] };
 };
 
