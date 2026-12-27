@@ -2,6 +2,15 @@ name: CI/CD
 
 on:
   workflow_dispatch:
+    inputs:
+      build_prisma:
+        description: "Rebuild Prisma migration image"
+        type: boolean
+        default: false
+      deploy:
+        description: "Deploy via Tailscale SSH to VPS"
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
@@ -9,18 +18,11 @@ concurrency:
 
 jobs:
   build-prisma:
+    if: ${{ inputs.build_prisma }}
     uses: ./.github/workflows/build.yml
     with:
       tag: prisma
       dockerfile: docker/prisma.Dockerfile
-      paths: |
-        changes:
-          - .github/workflows/**
-          - src/server/db/**
-          - prisma.config.ts
-          - package.json
-          - package-lock.json
-          - docker/prisma.Dockerfile
 
   build-nextjs:
     uses: ./.github/workflows/build.yml
@@ -29,8 +31,10 @@ jobs:
       dockerfile: docker/nextjs.Dockerfile
 
   postbuild:
+    if: ${{ always() && (needs.build-nextjs.result == 'success' || needs.build-prisma.result == 'success') }}
     needs: [build-prisma, build-nextjs]
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     permissions:
       packages: write
 
@@ -44,8 +48,10 @@ jobs:
           delete-only-untagged-versions: true
 
   deploy:
-    needs: [postbuild]
+    if: ${{ inputs.deploy && needs.build-nextjs.result == 'success' }}
+    needs: [postbuild, build-nextjs]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       packages: read
       id-token: write

@@ -6,6 +6,14 @@ on:
       - "**/*.md"
       - "docs/**"
       - ".env.example"
+      - ".dockerignore"
+      - "compose.yaml"
+      - "docker/**"
+      - "public/**"
+      - "src/assets/**"
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,6 +23,11 @@ jobs:
   check:
     name: Lint, Types & Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +39,5 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --prefer-offline
       - run: pnpm check
