@@ -1,10 +1,10 @@
 # Base Images
 FROM node:24-trixie-slim AS base
+RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
 FROM gcr.io/distroless/nodejs24-debian13:nonroot AS base-distroless
 
 # Deps Stage
 FROM base AS deps
-RUN corepack enable && corepack prepare pnpm@12.29.0 --activate
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY scripts/ensure-env.mjs scripts/ensure-env.mjs
