@@ -20,6 +20,24 @@ export interface CourseSummary {
   prerequisitesCount: number;
 }
 
+export interface CourseTrackCardItem {
+  id: string;
+  slug: string;
+  name: string;
+  alternativeName: string | null;
+  subjectsCount: number;
+}
+
+export const toCourseTrackCardItem = (
+  course: Course,
+): CourseTrackCardItem => ({
+  id: course.id,
+  slug: course.slug,
+  name: course.name,
+  alternativeName: course.alternativeName,
+  subjectsCount: summarizeCourse(course).subjectsCount,
+});
+
 export const summarizeSemester = (semester: Semester): SemesterSummary => {
   let lessonsCount = 0;
   let totalDurationSeconds = 0;

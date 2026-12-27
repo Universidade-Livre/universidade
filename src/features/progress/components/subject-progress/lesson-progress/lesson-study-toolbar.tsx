@@ -1,25 +1,23 @@
 "use client";
 
 import LessonProgressBreadcrumb from "@/features/progress/components/subject-progress/lesson-progress/lesson-progress-breadcrumb";
+import {
+  useLessonStudyActions,
+  useLessonStudyData,
+  useLessonStudyLayout,
+} from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-context";
 import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
-import { Subject } from "@/shared/types/course/subject.interface";
 import { ArrowLeft, Maximize2, Minimize2 } from "lucide-react";
 import Link from "next/link";
 import { memo } from "react";
 
-interface LessonStudyToolbarProps {
-  subject: Subject;
-  isFocusMode: boolean;
-  onToggleFocusMode: () => void;
-}
+export const LessonStudyToolbar = memo(function LessonStudyToolbar() {
+  const { subject } = useLessonStudyData();
+  const { isFocusMode } = useLessonStudyLayout();
+  const { toggleFocusMode } = useLessonStudyActions();
 
-export const LessonStudyToolbar = memo(({
-  subject,
-  isFocusMode,
-  onToggleFocusMode,
-}: LessonStudyToolbarProps) => {
   const primaryTrack = subject.tracks[0];
   const backHref =
     subject.tracks.length === 1 && primaryTrack
@@ -30,7 +28,11 @@ export const LessonStudyToolbar = memo(({
     <div className="sticky top-0 z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-background px-3 sm:px-5">
       <div className="flex min-w-0 items-center gap-2">
         <Button asChild variant="ghost" size="icon-sm">
-          <Link href={backHref} prefetch={false} aria-label="Voltar para a área de estudos">
+          <Link
+            href={backHref}
+            prefetch={false}
+            aria-label="Voltar para a área de estudos"
+          >
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </Button>
@@ -43,13 +45,12 @@ export const LessonStudyToolbar = memo(({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={onToggleFocusMode}
+          onClick={toggleFocusMode}
           aria-pressed={isFocusMode}
           className={cn(
             "text-xs",
-            isFocusMode
-              ? "bg-ubl-blue/15 text-ubl-blue-text hover:bg-ubl-blue/25 hover:text-ubl-blue-text"
-              : "",
+            isFocusMode &&
+              "bg-ubl-blue/15 text-ubl-blue-text hover:bg-ubl-blue/25 hover:text-ubl-blue-text",
           )}
         >
           {isFocusMode ? (

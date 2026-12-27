@@ -2,26 +2,13 @@
 
 import { CourseCurriculumFilters } from "@/features/progress/components/workspace/dashboard/course-curriculum-filters";
 import { CourseSemesterSection } from "@/features/progress/components/workspace/dashboard/course-semester-section";
-import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
-import {
-  buildCourseProgressSummary,
-  filterCourseProgressSemesters,
-  type ProgressStatusFilter,
-} from "@/features/progress/lib/course-progress";
+import { useCourseCurriculumFilters } from "@/features/progress/hooks/use-course-curriculum-filters";
+import type { CourseProgressSummary } from "@/features/progress/lib/course-progress";
 import { Button } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/ui/empty-state";
-import type { Course } from "@/shared/types/course/course.interface";
 import { BookOpen } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  memo,
-  Suspense,
-  useCallback,
-  useDeferredValue,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useSearchParams } from "next/navigation";
+import { memo, Suspense, useEffect } from "react";
 
 const EMPTY_STATE_ICON = <BookOpen />;
 
@@ -54,91 +41,41 @@ const StageParamSync = ({
 };
 
 interface CourseCurriculumSectionProps {
-  course: Course;
+  summary: CourseProgressSummary;
+  getSubjectResumeLessonId: (subject: {
+    id: string;
+    firstLessonId: string | null;
+  }) => string | null;
   activeTabClass: string;
 }
 
 export const CourseCurriculumSection = memo(
-  ({ course, activeTabClass }: CourseCurriculumSectionProps) => {
-    const router = useRouter();
-    const pathname = usePathname();
-    const { getSubjectLessonProgress, getSubjectResumeLessonId } =
-      useUserSubjectLessonProgress();
-
-    const [selectedSemester, setSelectedSemester] = useState<number | null>(
-      null,
-    );
-    const [hasEtapaParam, setHasEtapaParam] = useState(false);
-    const [statusFilter, setStatusFilter] =
-      useState<ProgressStatusFilter>("all");
-    const [query, setQuery] = useState("");
-    const deferredQuery = useDeferredValue(query);
-
-    const validSemesterNumbers = useMemo(
-      () => new Set(course.semesters.map((semester) => semester.number)),
-      [course.semesters],
-    );
-
-    const handleSyncStageParam = useCallback(
-      (semesterNumber: number | null, hasParam: boolean) => {
-        setSelectedSemester(semesterNumber);
-        setHasEtapaParam(hasParam);
-      },
-      [],
-    );
-
-    const selectSemester = useCallback(
-      (semesterNumber: number | null) => {
-        setSelectedSemester(semesterNumber);
-        if (semesterNumber === null && hasEtapaParam) {
-          router.replace(pathname, { scroll: false });
-        }
-      },
-      [hasEtapaParam, pathname, router],
-    );
-
-    const resetFilters = useCallback(() => {
-      setStatusFilter("all");
-      selectSemester(null);
-      setQuery("");
-    }, [selectSemester]);
-
-    const summary = useMemo(
-      () => buildCourseProgressSummary(course, getSubjectLessonProgress),
-      [course, getSubjectLessonProgress],
-    );
-
-    const semesterTabs = useMemo(
-      () =>
-        summary.semesters.map(({ semester, percentage }) => ({
-          id: semester.id,
-          number: semester.number,
-          percentage,
-        })),
-      [summary.semesters],
-    );
-
-    const filteredSemesters = useMemo(
-      () =>
-        filterCourseProgressSemesters(summary.semesters, {
-          status: statusFilter,
-          semesterNumber: selectedSemester,
-          query: deferredQuery,
-        }),
-      [summary.semesters, statusFilter, selectedSemester, deferredQuery],
-    );
-
-    const hasActiveFilters =
-      statusFilter !== "all" ||
-      selectedSemester !== null ||
-      query.trim().length > 0;
+  ({
+    summary,
+    getSubjectResumeLessonId,
+    activeTabClass,
+  }: CourseCurriculumSectionProps) => {
+    const {
+      selectedSemester,
+      statusFilter,
+      query,
+      validSemesterNumbers,
+      semesterTabs,
+      filteredSemesters,
+      hasActiveFilters,
+      syncStageParam,
+      selectSemester,
+      setStatusFilter,
+      setQuery,
+      resetFilters,
+    } = useCourseCurriculumFilters(summary);
 
     return (
       <div className="mx-auto flex w-full max-w-7xl flex-col px-5 sm:px-8">
         <Suspense fallback={null}>
           <StageParamSync
             validSemesterNumbers={validSemesterNumbers}
-            onSync={handleSyncStageParam}
+            onSync={syncStageParam}
           />
         </Suspense>
 
@@ -160,7 +97,7 @@ export const CourseCurriculumSection = memo(
               title="Nenhuma disciplina encontrada com esses filtros"
               description="Limpe os filtros para visualizar todas as matérias do curso novamente."
               action={
-                hasActiveFilters ? (
+                hasActiveFilters && (
                   <Button
                     type="button"
                     variant="outline"
@@ -169,7 +106,7 @@ export const CourseCurriculumSection = memo(
                   >
                     Mostrar curso inteiro
                   </Button>
-                ) : null
+                )
               }
             />
           ) : (

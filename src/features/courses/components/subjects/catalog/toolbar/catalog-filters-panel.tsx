@@ -1,42 +1,25 @@
 "use client";
 
-import type {
-  SubjectCatalogFilters,
-  SubjectDurationFilter,
+import {
+  useCatalogFiltersActions,
+  useCatalogFiltersState,
+} from "@/features/courses/components/subjects/catalog/catalog-filters-context";
+import {
+  SUBJECT_DURATION_OPTIONS,
+  SUBJECT_STATUS_OPTIONS,
 } from "@/features/courses/lib/subject-catalog";
-import type { ProgressStatusFilter } from "@/features/progress/lib/course-progress";
 import { Button } from "@/shared/components/ui/button";
 import { Surface } from "@/shared/components/ui/surface";
 import { cn } from "@/shared/lib/utils";
-import { memo } from "react";
+import { memo, useCallback, useMemo } from "react";
 
-const STATUS_OPTIONS: ReadonlyArray<{
-  value: ProgressStatusFilter;
-  label: string;
-}> = [
-  { value: "all", label: "Todos" },
-  { value: "not_started", label: "Não iniciados" },
-  { value: "in_progress", label: "Em andamento" },
-  { value: "completed", label: "Concluídos" },
-];
-
-const DURATION_OPTIONS: ReadonlyArray<{
-  value: SubjectDurationFilter;
-  label: string;
-}> = [
-  { value: "all", label: "Qualquer duração" },
-  { value: "short", label: "Até 5h" },
-  { value: "medium", label: "5h a 15h" },
-  { value: "long", label: "15h+" },
-];
-
-interface FilterRowOption {
-  value: string;
+interface FilterRowOption<T extends string> {
+  value: T;
   label: string;
   count?: number;
 }
 
-function FilterButtonRow({
+function FilterButtonRow<T extends string>({
   label,
   options,
   selectedValue,
@@ -44,10 +27,10 @@ function FilterButtonRow({
   onSelect,
 }: {
   label: string;
-  options: readonly FilterRowOption[];
-  selectedValue: string;
+  options: ReadonlyArray<FilterRowOption<T>>;
+  selectedValue: T;
   bordered?: boolean;
-  onSelect: (value: string) => void;
+  onSelect: (value: T) => void;
 }) {
   return (
     <div
@@ -77,22 +60,44 @@ function FilterButtonRow({
   );
 }
 
-interface CatalogFiltersPanelProps {
-  filters: SubjectCatalogFilters;
-  categories: ReadonlyArray<{ name: string; count: number }>;
-  onStatusChange: (status: ProgressStatusFilter) => void;
-  onCategoryChange: (category: string) => void;
-  onDurationChange: (duration: SubjectDurationFilter) => void;
-}
+export const CatalogFiltersPanel = memo(function CatalogFiltersPanel() {
+  const { filters, facets } = useCatalogFiltersState();
+  const { setFilter } = useCatalogFiltersActions();
 
-export const CatalogFiltersPanel = memo(
-  ({
-    filters,
-    categories,
-    onStatusChange,
-    onCategoryChange,
-    onDurationChange,
-  }: CatalogFiltersPanelProps) => (
+  const categoryOptions = useMemo<ReadonlyArray<FilterRowOption<string>>>(
+    () => [
+      { value: "all", label: "Todas" },
+      ...facets.categories.map((category) => ({
+        value: category.name,
+        label: category.name,
+        count: category.count,
+      })),
+    ],
+    [facets.categories],
+  );
+
+  const handleStatusSelect = useCallback(
+    (value: (typeof SUBJECT_STATUS_OPTIONS)[number]["value"]) =>
+      setFilter("status", value),
+    [setFilter],
+  );
+
+  const handleDurationSelect = useCallback(
+    (value: (typeof SUBJECT_DURATION_OPTIONS)[number]["value"]) =>
+      setFilter("duration", value),
+    [setFilter],
+  );
+
+  const handleCategorySelect = useCallback(
+    (value: string) =>
+      setFilter(
+        "category",
+        value === "all" || value === filters.category ? "all" : value,
+      ),
+    [filters.category, setFilter],
+  );
+
+  return (
     <Surface
       elevation="card"
       border="subtle"
@@ -102,39 +107,28 @@ export const CatalogFiltersPanel = memo(
     >
       <FilterButtonRow
         label="Status:"
-        options={STATUS_OPTIONS}
+        options={SUBJECT_STATUS_OPTIONS}
         selectedValue={filters.status}
-        onSelect={(value) => onStatusChange(value as ProgressStatusFilter)}
+        onSelect={handleStatusSelect}
       />
 
-      {categories.length > 0 && (
+      {facets.categories.length > 0 && (
         <FilterButtonRow
           label="Categoria:"
           bordered
           selectedValue={filters.category}
-          options={[
-            { value: "all", label: "Todas" },
-            ...categories.map((category) => ({
-              value: category.name,
-              label: category.name,
-              count: category.count,
-            })),
-          ]}
-          onSelect={(value) =>
-            onCategoryChange(
-              value === "all" || value === filters.category ? "all" : value,
-            )
-          }
+          options={categoryOptions}
+          onSelect={handleCategorySelect}
         />
       )}
 
       <FilterButtonRow
         label="Duração:"
         bordered
-        options={DURATION_OPTIONS}
+        options={SUBJECT_DURATION_OPTIONS}
         selectedValue={filters.duration}
-        onSelect={(value) => onDurationChange(value as SubjectDurationFilter)}
+        onSelect={handleDurationSelect}
       />
     </Surface>
-  ),
-);
+  );
+});

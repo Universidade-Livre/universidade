@@ -19,7 +19,7 @@ const TypewriterEffect = dynamic(
     ),
   {
     loading: () => (
-      <span className="text-lg font-semibold text-white sm:text-2xl md:text-3xl lg:text-4xl">
+      <span className="text-lg font-semibold text-foreground sm:text-2xl md:text-3xl lg:text-4xl">
         Planeje, acompanhe e aprenda.
       </span>
     ),
@@ -28,7 +28,7 @@ const TypewriterEffect = dynamic(
 
 export const HomeHero = () => {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-10 px-6 py-10 sm:gap-12 sm:px-10 sm:py-12 md:min-h-[calc(100svh-3.5rem)] md:flex-row md:gap-16 md:py-0 lg:px-14">
+    <section className="mx-auto flex w-full max-w-7xl flex-col items-center justify-center gap-10 px-6 py-10 sm:gap-12 sm:px-10 sm:py-12 md:min-h-[calc(100svh-3.5rem)] md:flex-row md:gap-16 md:py-0 lg:px-14">
       <div className="flex order-last flex-1 flex-col items-center text-center md:order-0 md:items-start md:text-left">
         <h1 className="mb-6 sm:mb-7 text-[3rem] sm:text-5xl md:text-[5.1rem] lg:text-[5.6rem] font-semibold leading-none sm:leading-[0.95] tracking-[-0.03em] bg-clip-text text-transparent bg-linear-to-br from-ubl-green to-ubl-blue">
           Universidade{" "}
@@ -106,7 +106,7 @@ export const HomeHero = () => {
           className="w-full max-w-48 sm:max-w-xs md:max-w-md lg:max-w-lg h-auto object-contain"
         />
       </div>
-    </main>
+    </section>
   );
 };
 

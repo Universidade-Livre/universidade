@@ -2,6 +2,7 @@
 import SubjectDetailLoading from "@/app/cursos/[subjectSlug]/loading";
 import { SubjectDetailView } from "@/features/courses/components/subjects/subject-detail-view";
 import { getRelatedSubjects } from "@/features/courses/lib/subject-catalog";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import {
   getSubjectCatalog,
   getSubjectDetailBySlugOrId,
@@ -11,6 +12,7 @@ import {
   SubjectParamsInput,
   subjectParamsSchema,
 } from "@/shared/schemas/params.schema";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -41,24 +43,23 @@ export const generateMetadata = async ({
   };
 };
 
-async function SubjectDetailContent({
-  params: rawParams,
-}: {
-  params: Promise<SubjectParamsInput>;
-}) {
-  const params = subjectParamsSchema.safeParse(await rawParams);
-  if (!params.success) {
-    notFound();
-  }
+async function CachedSubjectDetail({ subjectSlug }: { subjectSlug: string }) {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(
+    CACHE_TAGS.subject,
+    CACHE_TAGS.lesson,
+    CACHE_TAGS.course,
+    CACHE_TAGS.subjectBySlugOrId(subjectSlug),
+  );
 
-  const { subjectSlug }: SubjectParams = params.data;
   const [detail, catalog] = await Promise.all([
     getSubjectDetailBySlugOrId(subjectSlug),
     getSubjectCatalog(),
   ]);
 
   if (!detail) {
-    notFound();
+    return null;
   }
 
   const relatedSubjects = getRelatedSubjects(detail.subject, catalog, 4);
@@ -70,6 +71,25 @@ async function SubjectDetailContent({
       relatedSubjects={relatedSubjects}
     />
   );
+}
+
+async function SubjectDetailContent({
+  params: rawParams,
+}: {
+  params: Promise<SubjectParamsInput>;
+}) {
+  const params = subjectParamsSchema.safeParse(await rawParams);
+  if (!params.success) {
+    notFound();
+  }
+
+  const { subjectSlug }: SubjectParams = params.data;
+  const detail = await getSubjectDetailBySlugOrId(subjectSlug);
+  if (!detail) {
+    notFound();
+  }
+
+  return <CachedSubjectDetail subjectSlug={subjectSlug} />;
 }
 
 export const SubjectPage = ({

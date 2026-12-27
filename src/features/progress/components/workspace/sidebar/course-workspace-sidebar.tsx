@@ -1,27 +1,31 @@
 "use client";
 
+import { useCourseWorkspaceActions } from "@/features/progress/components/workspace/course-workspace-context";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
 import type { Course } from "@/shared/types/course/course.interface";
+import { memo, useCallback } from "react";
 import { CurriculumNav } from "./curriculum-nav";
 import { SidebarFooter } from "./sidebar-footer";
 import { SidebarHeader } from "./sidebar-header";
 
 interface CourseWorkspaceSidebarProps {
   course: Course;
-  onNavigate?: () => void;
-  onCollapseDesktop?: () => void;
-  onCloseMobile?: () => void;
+  mode: "desktop" | "mobile";
 }
 
-export const CourseWorkspaceSidebar = ({
+export const CourseWorkspaceSidebar = memo(function CourseWorkspaceSidebar({
   course,
-  onNavigate,
-  onCollapseDesktop,
-  onCloseMobile,
-}: CourseWorkspaceSidebarProps) => {
+  mode,
+}: CourseWorkspaceSidebarProps) {
+  const { setMobileDrawerOpen } = useCourseWorkspaceActions();
   const { isAuthenticated, isSessionPending, getSubjectLessonProgress } =
     useUserSubjectLessonProgress();
 
+  const handleCloseMobile = useCallback(() => {
+    setMobileDrawerOpen(false);
+  }, [setMobileDrawerOpen]);
+
+  const onNavigate = mode === "mobile" ? handleCloseMobile : undefined;
   const showLoginPrompt = !isSessionPending && !isAuthenticated;
 
   return (
@@ -29,9 +33,8 @@ export const CourseWorkspaceSidebar = ({
       <SidebarHeader
         courseName={course.name}
         courseSlug={course.slug}
+        mode={mode}
         onNavigate={onNavigate}
-        onCollapseDesktop={onCollapseDesktop}
-        onCloseMobile={onCloseMobile}
       />
 
       <CurriculumNav
@@ -48,6 +51,6 @@ export const CourseWorkspaceSidebar = ({
       />
     </div>
   );
-};
+});
 
 export default CourseWorkspaceSidebar;

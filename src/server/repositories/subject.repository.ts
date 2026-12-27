@@ -10,7 +10,7 @@ import type {
 import { parseJsonArrayColumn } from "@/server/repositories/json-column";
 import { z } from "zod";
 
-const lessonJsonSchema = z.object({
+export const lessonJsonSchema = z.object({
   id: z.string(),
   subjectId: z.string(),
   number: z.number(),

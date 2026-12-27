@@ -1,12 +1,10 @@
 "use client";
 
-import { computeSemesterProgress } from "@/features/progress/lib/course-progress-summary";
+import { buildSidebarSemesterEntries } from "@/features/progress/lib/course-progress-summary";
 import { memo, useMemo } from "react";
 import type {
   CourseSemester,
   GetSubjectLessonProgress,
-  SemesterEntry,
-  SubjectLessonProgress,
 } from "./course-workspace-sidebar.types";
 import { SemesterAccordionItem } from "./semester-item";
 
@@ -23,57 +21,12 @@ export const CurriculumNav = memo(function CurriculumNav({
   getSubjectLessonProgress,
   onNavigate,
 }: CurriculumNavProps) {
-  const orderedSemesters = useMemo<CourseSemester[]>(
-    () =>
-      [...semesters]
-        .sort((a, b) => a.number - b.number)
-        .map((semester) => ({
-          ...semester,
-          subjects: [...semester.subjects].sort((a, b) => a.number - b.number),
-        })),
-    [semesters],
+  const semesterEntries = useMemo(
+    () => buildSidebarSemesterEntries(semesters, getSubjectLessonProgress),
+    [semesters, getSubjectLessonProgress],
   );
 
-  const semesterEntries = useMemo<SemesterEntry[]>(
-    () =>
-      orderedSemesters.map((semester) => {
-        const progressBySubjectId = new Map<
-          Parameters<GetSubjectLessonProgress>[0],
-          SubjectLessonProgress
-        >();
-
-        const getCachedProgress: GetSubjectLessonProgress = (
-          subjectId,
-          lessons,
-        ) => {
-          const cached = progressBySubjectId.get(subjectId);
-          if (cached !== undefined) {
-            return cached;
-          }
-          const computed = getSubjectLessonProgress(subjectId, lessons);
-          progressBySubjectId.set(subjectId, computed);
-          return computed;
-        };
-
-        const metrics = computeSemesterProgress(semester, getCachedProgress);
-        const subjects = semester.subjects.map((subject) => {
-          const progress =
-            progressBySubjectId.get(subject.id) ??
-            getSubjectLessonProgress(subject.id, subject.lessons);
-
-          return {
-            subject,
-            completed: progress.completed,
-            total: progress.total,
-          };
-        });
-
-        return { semester, metrics, subjects };
-      }),
-    [orderedSemesters, getSubjectLessonProgress],
-  );
-
-  const firstSemesterNumber = orderedSemesters[0]?.number;
+  const firstSemesterNumber = semesterEntries[0]?.semester.number;
 
   return (
     <nav
@@ -85,25 +38,15 @@ export const CurriculumNav = memo(function CurriculumNav({
       </p>
 
       <ul className="space-y-1">
-        {semesterEntries.map(({ semester, metrics, subjects }) => {
-          const isComplete =
-            metrics.totalLessons > 0 &&
-            metrics.completedLessons >= metrics.totalLessons;
-
-          return (
-            <SemesterAccordionItem
-              key={`${courseSlug}-${semester.id}`}
-              courseSlug={courseSlug}
-              semesterNumber={semester.number}
-              defaultExpanded={semester.number === firstSemesterNumber}
-              completedSubjects={metrics.completedSubjects}
-              totalSubjects={metrics.totalSubjects}
-              isComplete={isComplete}
-              subjects={subjects}
-              onNavigate={onNavigate}
-            />
-          );
-        })}
+        {semesterEntries.map((entry) => (
+          <SemesterAccordionItem
+            key={`${courseSlug}-${entry.semester.id}`}
+            courseSlug={courseSlug}
+            entry={entry}
+            defaultExpanded={entry.semester.number === firstSemesterNumber}
+            onNavigate={onNavigate}
+          />
+        ))}
       </ul>
     </nav>
   );

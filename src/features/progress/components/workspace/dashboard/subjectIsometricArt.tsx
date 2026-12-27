@@ -14,6 +14,7 @@ import {
   IsoGridBackdrop,
 } from "@/features/progress/components/workspace/dashboard/isometric-art/primitives";
 import type { IsometricDomain } from "@/features/progress/components/workspace/dashboard/isometric-art/types";
+import type { Subject } from "@/shared/types/course/subject.interface";
 import { cn } from "@/shared/lib/utils";
 import { memo } from "react";
 
@@ -24,6 +25,13 @@ export {
   pickMotifForSlug,
 };
 export type { IsometricDomain };
+
+export const getSubjectArtwork = (
+  subject: Pick<Subject, "slug" | "name" | "category">,
+): { motif: IsometricMotif; domain: IsometricDomain } => ({
+  motif: pickMotifForSlug(subject.slug),
+  domain: inferDomainForSubject(subject.slug, subject.name, subject.category),
+});
 
 interface SubjectIsometricArtProps {
   motif: IsometricMotif;

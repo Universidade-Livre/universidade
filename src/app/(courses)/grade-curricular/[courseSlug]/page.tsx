@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { CoursesOverview } from "@/features/courses/components/catalog/courses-overview";
+import CourseSkeleton from "@/features/courses/components/course/course-skeleton";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { getCourseBySlug } from "@/server/services/course.service";
 import {
   CourseParams,
   CourseParamsInput,
   courseParamsSchema,
 } from "@/shared/schemas/params.schema";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -34,6 +37,25 @@ export const generateMetadata = async ({
   };
 };
 
+async function CachedCourseOverview({ courseSlug }: { courseSlug: string }) {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(CACHE_TAGS.course, CACHE_TAGS.courseBySlug(courseSlug));
+
+  const course = await getCourseBySlug(courseSlug);
+  if (!course) {
+    return null;
+  }
+
+  return (
+    <CoursesOverview
+      courses={[course]}
+      headingLevel="h2"
+      singleCourseMode
+    />
+  );
+}
+
 async function CourseContent({
   params: rawParams,
 }: {
@@ -50,13 +72,7 @@ async function CourseContent({
     notFound();
   }
 
-  return (
-    <CoursesOverview
-      courses={[course]}
-      headingLevel="h2"
-      singleCourseMode
-    />
-  );
+  return <CachedCourseOverview courseSlug={courseSlug} />;
 }
 
 export const CoursePage = ({
@@ -65,7 +81,7 @@ export const CoursePage = ({
   params: Promise<CourseParamsInput>;
 }) => {
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" />}>
+    <Suspense fallback={<CourseSkeleton />}>
       <CourseContent params={params} />
     </Suspense>
   );

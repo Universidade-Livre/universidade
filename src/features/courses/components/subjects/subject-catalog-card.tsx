@@ -1,9 +1,12 @@
 "use client";
 
+import {
+  getSubjectActionHref,
+  getSubjectOriginLabel,
+} from "@/features/courses/lib/subject-catalog";
 import type { ProgressStatusFilter } from "@/features/progress/lib/course-progress";
 import {
-  inferDomainForSubject,
-  pickMotifForSlug,
+  getSubjectArtwork,
   SubjectIsometricArt,
 } from "@/features/progress/components/workspace/dashboard/subjectIsometricArt";
 import { Badge } from "@/shared/components/ui/badge";
@@ -27,7 +30,7 @@ interface SubjectCatalogCardProps {
 const RING_RADIUS = 6.5;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-function ProgressRing({
+const ProgressRing = memo(function ProgressRing({
   percentage,
   completed,
 }: {
@@ -66,7 +69,7 @@ function ProgressRing({
       />
     </svg>
   );
-}
+});
 
 const CTA_LABEL: Record<Exclude<ProgressStatusFilter, "all">, string> = {
   not_started: "Iniciar",
@@ -82,25 +85,14 @@ export const SubjectCatalogCard = memo(
     status,
     resumeLessonId,
   }: SubjectCatalogCardProps) => {
-    const targetLessonId = resumeLessonId ?? subject.firstLessonId;
     const isStandalone = subject.tracks.length === 0;
-    const primaryTrack = subject.tracks[0];
+    const actionHref = getSubjectActionHref(subject, resumeLessonId);
+    const originLabel = getSubjectOriginLabel(subject);
 
     const { motif, domain } = useMemo(
-      () => ({
-        motif: pickMotifForSlug(subject.slug),
-        domain: inferDomainForSubject(
-          subject.slug,
-          subject.name,
-          subject.category,
-        ),
-      }),
-      [subject.slug, subject.name, subject.category],
+      () => getSubjectArtwork(subject),
+      [subject],
     );
-
-    const originLabel = isStandalone
-      ? "Curso livre"
-      : (primaryTrack?.course.alternativeName || primaryTrack?.course.name || "Curso");
 
     return (
       <article className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong">
@@ -189,14 +181,7 @@ export const SubjectCatalogCard = memo(
                 status === "completed" && "border-ubl-green/40 text-ubl-green",
               )}
             >
-              <Link
-                href={
-                  targetLessonId
-                    ? routes.lesson(targetLessonId)
-                    : routes.subject(subject.slug)
-                }
-                prefetch={false}
-              >
+              <Link href={actionHref} prefetch={false}>
                 {CTA_LABEL[status]}
               </Link>
             </Button>

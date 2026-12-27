@@ -1,12 +1,11 @@
+import { getSubjectActionHref } from "@/features/courses/lib/subject-catalog";
 import {
-  inferDomainForSubject,
-  pickMotifForSlug,
+  getSubjectArtwork,
   SubjectIsometricArt,
 } from "@/features/progress/components/workspace/dashboard/subjectIsometricArt";
 import type { ProgressStatusFilter } from "@/features/progress/lib/course-progress";
 import { StatusDot } from "@/shared/components/ui/badge";
 import { Progress } from "@/shared/components/ui/progress";
-import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import type { Subject } from "@/shared/types/course/subject.interface";
 import { Clock, Play } from "lucide-react";
@@ -50,27 +49,16 @@ export const SubjectProgressTile = memo(
     resumeLessonId,
   }: SubjectProgressTileProps) => {
     const style = STATUS_STYLE[status];
-    const targetLessonId = resumeLessonId ?? subject.firstLessonId;
+    const actionHref = getSubjectActionHref(subject, resumeLessonId);
 
     const { motif, domain } = useMemo(
-      () => ({
-        motif: pickMotifForSlug(subject.slug),
-        domain: inferDomainForSubject(
-          subject.slug,
-          subject.name,
-          subject.category,
-        ),
-      }),
-      [subject.slug, subject.name, subject.category],
+      () => getSubjectArtwork(subject),
+      [subject],
     );
 
     return (
       <Link
-        href={
-          targetLessonId
-            ? routes.lesson(targetLessonId)
-            : routes.subject(subject.slug)
-        }
+        href={actionHref}
         prefetch={false}
         className="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -83,11 +71,11 @@ export const SubjectProgressTile = memo(
           <span className="absolute top-2.5 left-2.5 inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-background px-1.5 text-xs font-semibold tabular-nums text-foreground">
             {String(subject.number).padStart(2, "0")}
           </span>
-          {style.statusLabel ? (
+          {style.statusLabel && (
             <div className="absolute top-2.5 right-2.5 rounded-md bg-background px-2 py-0.5">
               <StatusDot tone={style.dotTone}>{style.statusLabel}</StatusDot>
             </div>
-          ) : null}
+          )}
         </div>
 
         <div className="flex flex-1 flex-col justify-between gap-3 p-4">
@@ -107,12 +95,12 @@ export const SubjectProgressTile = memo(
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
                 <span>{`${completed}/${total} aulas`}</span>
-                {subject.lessonsDurationSeconds > 0 ? (
+                {subject.lessonsDurationSeconds > 0 && (
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>{formatDuration(subject.lessonsDurationSeconds)}</span>
                   </span>
-                ) : null}
+                )}
               </div>
 
               <span className="inline-flex shrink-0 items-center gap-1 font-medium text-foreground/85 transition-colors group-hover:text-foreground">

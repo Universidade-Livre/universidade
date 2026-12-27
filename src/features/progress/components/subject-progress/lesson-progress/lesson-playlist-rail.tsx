@@ -1,36 +1,18 @@
 "use client";
 
 import LessonPlaylistPanel from "@/features/progress/components/subject-progress/lesson-progress/lesson-playlist-panel";
+import {
+  useLessonStudyActions,
+  useLessonStudyLayout,
+} from "@/features/progress/components/subject-progress/lesson-progress/lesson-study-context";
 import { cn } from "@/shared/lib/utils";
-import { Lesson } from "@/shared/types/course/lesson.interface";
 import { PanelRightOpen } from "lucide-react";
-
 import { memo } from "react";
 
-interface LessonPlaylistRailProps {
-  currentLesson: Lesson;
-  lessons: Lesson[];
-  completedLessonIds: ReadonlySet<string>;
-  isLoading: boolean;
-  isOpen: boolean;
-  isFocusMode: boolean;
-  onOpen: () => void;
-  onClose: () => void;
-  onToggleLessonProgress: (lessonId: string) => void;
-}
-
-export const LessonPlaylistRail = memo(({
-  currentLesson,
-  lessons,
-  completedLessonIds,
-  isLoading,
-  isOpen,
-  isFocusMode,
-  onOpen,
-  onClose,
-  onToggleLessonProgress,
-}: LessonPlaylistRailProps) => {
-  const showPanel = isOpen && !isFocusMode;
+export const LessonPlaylistRail = memo(function LessonPlaylistRail() {
+  const { isPlaylistOpen, isFocusMode } = useLessonStudyLayout();
+  const { openPlaylist } = useLessonStudyActions();
+  const showPanel = isPlaylistOpen && !isFocusMode;
 
   return (
     <aside
@@ -46,12 +28,7 @@ export const LessonPlaylistRail = memo(({
     >
       {showPanel && (
         <LessonPlaylistPanel
-          currentLesson={currentLesson}
-          lessons={lessons}
-          completedLessonIds={completedLessonIds}
-          isLoading={isLoading}
-          onToggleLessonProgress={onToggleLessonProgress}
-          onCollapseDesktop={onClose}
+          showDesktopCollapse
           className="h-full w-80 xl:w-88"
         />
       )}
@@ -59,7 +36,7 @@ export const LessonPlaylistRail = memo(({
         <div className="flex h-full w-11 flex-col items-center py-3">
           <button
             type="button"
-            onClick={onOpen}
+            onClick={openPlaylist}
             aria-label="Mostrar aulas da disciplina"
             title="Mostrar aulas da disciplina"
             className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"

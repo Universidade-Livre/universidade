@@ -8,7 +8,7 @@ import { UserLessonProgress } from "@/shared/types/user-progress/user-lesson-pro
 import { UserProgressSnapshot } from "@/shared/types/user-progress/user-progress-snapshot.interface";
 import { UserSubjectProgressEntry } from "@/shared/types/user-progress/user-subject-progress-entry.interface";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 const EMPTY_SNAPSHOT: UserProgressSnapshot = {
@@ -17,6 +17,11 @@ const EMPTY_SNAPSHOT: UserProgressSnapshot = {
 };
 
 const EMPTY_ENTRIES: UserSubjectProgressEntry[] = [];
+
+// Module-level client-only guards prevent duplicate syncLessons calls and stale cross-account writes.
+const inFlightSyncUsers = new Set<string>();
+const completedSyncUsers = new Set<string>();
+let activeClientUserId: string | null = null;
 
 const applyOptimisticToggle = (
   snapshot: UserProgressSnapshot,
@@ -57,8 +62,12 @@ export const useUserLessonProgress = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending } = authClient.useSession();
-  const isAuthenticated: boolean = !!session?.user?.id;
-  const hasAttemptedSyncRef = useRef(false);
+  const currentUserId = session?.user?.id ?? null;
+  const isAuthenticated = Boolean(currentUserId);
+
+  useEffect(() => {
+    activeClientUserId = currentUserId;
+  }, [currentUserId]);
 
   const [localProgress, localToggleUserLessonProgress, clearLocalProgress] =
     useUserLessonProgressStore(
@@ -81,39 +90,48 @@ export const useUserLessonProgress = () => {
     isPending: isSyncPending,
   } = useMutation(
     trpc.userLessonProgress.syncLessons.mutationOptions({
-      onSuccess: () => {
+      onMutate: () => ({ userId: activeClientUserId }),
+      onSuccess: (_data, _variables, context) => {
+        const userId = context?.userId;
+        if (userId) {
+          inFlightSyncUsers.delete(userId);
+          completedSyncUsers.add(userId);
+        }
+        if (userId && activeClientUserId !== userId) {
+          return;
+        }
         clearLocalProgress();
         void queryClient.invalidateQueries(
           trpc.userLessonProgress.getSnapshot.queryFilter(),
         );
       },
+      onError: (_err, _variables, context) => {
+        const userId = context?.userId;
+        if (userId) {
+          inFlightSyncUsers.delete(userId);
+        }
+      },
     }),
   );
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      hasAttemptedSyncRef.current = false;
+    if (!currentUserId) {
+      completedSyncUsers.clear();
       return;
     }
 
     if (
       !isPending &&
       localProgress.lessons.length > 0 &&
-      !hasAttemptedSyncRef.current &&
+      !inFlightSyncUsers.has(currentUserId) &&
+      !completedSyncUsers.has(currentUserId) &&
       !isSyncPending
     ) {
-      hasAttemptedSyncRef.current = true;
-      syncLessons(
-        { lessonIds: localProgress.lessons },
-        {
-          onError: () => {
-            hasAttemptedSyncRef.current = false;
-          },
-        },
-      );
+      inFlightSyncUsers.add(currentUserId);
+      syncLessons({ lessonIds: localProgress.lessons });
     }
   }, [
-    isAuthenticated,
+    currentUserId,
     isPending,
     isSyncPending,
     localProgress.lessons,
@@ -123,6 +141,7 @@ export const useUserLessonProgress = () => {
   const { mutateAsync: mutateToggleLessonProgress } = useMutation(
     trpc.userLessonProgress.toggleLessonProgress.mutationOptions({
       onMutate: async ({ lessonId }) => {
+        const initiatedByUserId = activeClientUserId;
         await queryClient.cancelQueries(
           trpc.userLessonProgress.getSnapshot.queryFilter(),
         );
@@ -137,15 +156,23 @@ export const useUserLessonProgress = () => {
           ),
         );
 
-        return { previousSnapshot };
+        return { previousSnapshot, userId: initiatedByUserId };
       },
       onError: (_error, _variables, context) => {
+        if (context?.userId !== activeClientUserId) {
+          return;
+        }
         queryClient.setQueryData(
           trpc.userLessonProgress.getSnapshot.queryKey(),
           context?.previousSnapshot,
         );
       },
-      onSuccess: (result) => {
+      onSuccess: (result, _variables, context) => {
+        // Ignore stale mutation responses that complete after logout/account switch.
+        if (context?.userId !== activeClientUserId) {
+          return;
+        }
+
         const queryKey = trpc.userLessonProgress.getSnapshot.queryKey();
         let needsSubjectHydration = false;
 
@@ -235,10 +262,16 @@ export const useUserLessonProgress = () => {
     [isAuthenticated, localProgress, serverSnapshot?.lessons],
   );
 
+  const completedLessonIdSet = useMemo<ReadonlySet<string>>(
+    () => new Set(progress.lessons),
+    [progress.lessons],
+  );
+
   return {
     isAuthenticated,
     isSessionPending: isPending,
     progress,
+    completedLessonIdSet,
     subjectEntries: isAuthenticated
       ? (serverSnapshot?.subjectEntries ?? EMPTY_ENTRIES)
       : EMPTY_ENTRIES,

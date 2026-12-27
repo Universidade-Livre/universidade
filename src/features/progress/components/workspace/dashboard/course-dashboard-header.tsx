@@ -2,31 +2,28 @@
 
 import type { CourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
 import { useCourseWorkspaceActions } from "@/features/progress/components/workspace/course-workspace-context";
-import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
-import { buildCourseProgressSummary } from "@/features/progress/lib/course-progress";
+import type { CourseProgressSummary } from "@/features/progress/lib/course-progress";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
-import type { Course } from "@/shared/types/course/course.interface";
 import { CheckCircle2, Clock, PanelLeftOpen, Play, PlayCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback } from "react";
 
 interface CourseDashboardHeaderProps {
-  course: Course;
+  courseName: string;
+  summary: CourseProgressSummary;
+  getSubjectResumeLessonId: (subject: {
+    id: string;
+    firstLessonId: string | null;
+  }) => string | null;
   theme: CourseVisualTheme;
 }
 
-const CourseHeaderMetrics = memo(({ course }: { course: Course }) => {
-  const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
-  const summary = useMemo(
-    () => buildCourseProgressSummary(course, getSubjectLessonProgress),
-    [course, getSubjectLessonProgress],
-  );
-
-  return (
+const CourseHeaderMetrics = memo(
+  ({ summary }: { summary: CourseProgressSummary }) => (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground sm:text-sm">
       <span className="inline-flex items-center gap-1.5">
         <PlayCircle className="h-3.5 w-3.5 text-muted-foreground" />
@@ -44,29 +41,26 @@ const CourseHeaderMetrics = memo(({ course }: { course: Course }) => {
         <span>disciplinas</span>
       </span>
 
-      {summary.totalDurationSeconds > 0 ? (
+      {summary.totalDurationSeconds > 0 && (
         <span className="inline-flex items-center gap-1.5 tabular-nums">
           <Clock className="h-3.5 w-3.5 text-muted-foreground" />
           <span>{formatDuration(summary.totalDurationSeconds)}</span>
         </span>
-      ) : null}
+      )}
     </div>
-  );
-});
+  ),
+);
 
 const CourseHeaderProgressAction = memo(
-  ({ course, theme }: { course: Course; theme: CourseVisualTheme }) => {
-    const { getSubjectLessonProgress, getSubjectResumeLessonId } =
-      useUserSubjectLessonProgress();
-    const summary = useMemo(
-      () => buildCourseProgressSummary(course, getSubjectLessonProgress),
-      [course, getSubjectLessonProgress],
-    );
-
-    const resumeLessonId = summary.nextSubject
-      ? getSubjectResumeLessonId(summary.nextSubject)
-      : null;
-
+  ({
+    summary,
+    resumeLessonId,
+    theme,
+  }: {
+    summary: CourseProgressSummary;
+    resumeLessonId: string | null;
+    theme: CourseVisualTheme;
+  }) => {
     const primaryActionLabel =
       summary.inProgressSubjects > 0
         ? "Continuar estudos"
@@ -87,7 +81,7 @@ const CourseHeaderProgressAction = memo(
           <Progress value={summary.percentage} className="h-1.5 bg-secondary" />
         </div>
 
-        {summary.nextSubject ? (
+        {summary.nextSubject && (
           <Button
             asChild
             variant={theme.buttonVariant}
@@ -106,15 +100,25 @@ const CourseHeaderProgressAction = memo(
               <span>{primaryActionLabel}</span>
             </Link>
           </Button>
-        ) : null}
+        )}
       </div>
     );
   },
 );
 
 export const CourseDashboardHeader = memo(
-  ({ course, theme }: CourseDashboardHeaderProps) => {
+  ({
+    courseName,
+    summary,
+    getSubjectResumeLessonId,
+    theme,
+  }: CourseDashboardHeaderProps) => {
     const { setMobileDrawerOpen } = useCourseWorkspaceActions();
+
+    const resumeLessonId = summary.nextSubject
+      ? getSubjectResumeLessonId(summary.nextSubject)
+      : null;
+
     const handleOpenDrawer = useCallback(() => {
       setMobileDrawerOpen(true);
     }, [setMobileDrawerOpen]);
@@ -123,7 +127,7 @@ export const CourseDashboardHeader = memo(
       <header className="relative overflow-hidden bg-card px-5 pt-6 pb-5 sm:px-8 sm:pt-10 sm:pb-6">
         <Image
           src={theme.image}
-          alt={`Capa do curso ${course.name}`}
+          alt={`Capa do curso ${courseName}`}
           preload
           fill
           sizes="100vw"
@@ -147,13 +151,17 @@ export const CourseDashboardHeader = memo(
             </div>
 
             <h1 className="text-3xl font-bold tracking-tight text-foreground">
-              {course.name}
+              {courseName}
             </h1>
 
-            <CourseHeaderMetrics course={course} />
+            <CourseHeaderMetrics summary={summary} />
           </div>
 
-          <CourseHeaderProgressAction course={course} theme={theme} />
+          <CourseHeaderProgressAction
+            summary={summary}
+            resumeLessonId={resumeLessonId}
+            theme={theme}
+          />
         </div>
       </header>
     );

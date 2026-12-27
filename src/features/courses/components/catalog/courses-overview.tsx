@@ -1,6 +1,10 @@
 import CourseDossierCard from "@/features/courses/components/catalog/course-dossier-card";
+import { CourseDossierHeader } from "@/features/courses/components/catalog/dossier/course-dossier-header";
 import CoursesGuestFooter from "@/features/courses/components/catalog/courses-guest-footer";
-import { summarizeCourse } from "@/features/courses/lib/catalog";
+import {
+  summarizeCourse,
+  summarizeSemester,
+} from "@/features/courses/lib/catalog";
 import { EmptyState } from "@/shared/components/ui/empty-state";
 import { routes } from "@/shared/lib/routes";
 import { Course } from "@/shared/types/course/course.interface";
@@ -82,7 +86,15 @@ export const CoursesOverview = ({
             {summaries.map((summary) => (
               <CourseDossierCard
                 key={summary.course.id}
-                summary={summary}
+                courseSlug={summary.course.slug}
+                courseName={summary.course.name}
+                header={
+                  <CourseDossierHeader
+                    summary={summary}
+                    singleCourseMode={singleCourseMode}
+                  />
+                }
+                semesterSummaries={summary.course.semesters.map(summarizeSemester)}
                 singleCourseMode={singleCourseMode}
               />
             ))}

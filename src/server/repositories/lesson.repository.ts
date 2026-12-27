@@ -4,17 +4,10 @@ import { db } from "@/server/db/client";
 import type { LessonModel } from "@/server/models/lesson.model";
 import type { SubjectModel } from "@/server/models/subject.model";
 import { parseJsonArrayColumn } from "@/server/repositories/json-column";
-import { normalizeSubjectDetailRow } from "@/server/repositories/subject.repository";
-import { z } from "zod";
-
-const lessonJsonSchema = z.object({
-  id: z.string(),
-  subjectId: z.string(),
-  number: z.number(),
-  name: z.string(),
-  durationSeconds: z.number().nullable(),
-  embedUrl: z.string(),
-});
+import {
+  lessonJsonSchema,
+  normalizeSubjectDetailRow,
+} from "@/server/repositories/subject.repository";
 
 export interface LessonStudyBundleModel {
   subject: SubjectModel;
@@ -60,23 +53,32 @@ export async function getLessonStudyBundleByLessonIdModel(
       INNER JOIN target_subject ts ON ts."id" = sb."subjectId"
       GROUP BY sb."subjectId"
     ),
-    subject_prerequisites AS (
-      SELECT
+    distinct_prerequisites AS (
+      SELECT DISTINCT
         sp."dependentId" AS "subjectId",
-        json_agg(
-          json_build_object(
-            'id', prereq."id",
-            'slug', prereq."slug",
-            'name', prereq."name"
-          )
-        ) AS "prerequisites"
+        prereq."id",
+        prereq."slug",
+        prereq."name"
       FROM "public"."subject_prerequisite" sp
       INNER JOIN target_subject ts ON ts."id" = sp."dependentId"
       INNER JOIN "public"."subject" prereq
         ON prereq."id" = sp."prerequisiteId" AND prereq."isPublished" = true
       INNER JOIN "public"."course" c
         ON c."id" = sp."courseId" AND c."isPublished" = true
-      GROUP BY sp."dependentId"
+    ),
+    subject_prerequisites AS (
+      SELECT
+        dp."subjectId",
+        json_agg(
+          json_build_object(
+            'id', dp."id",
+            'slug', dp."slug",
+            'name', dp."name"
+          )
+          ORDER BY dp."name" ASC
+        ) AS "prerequisites"
+      FROM distinct_prerequisites dp
+      GROUP BY dp."subjectId"
     ),
     subject_tracks AS (
       SELECT

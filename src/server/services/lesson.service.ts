@@ -7,6 +7,7 @@ import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { Lesson } from "@/shared/types/course/lesson.interface";
 import { Subject } from "@/shared/types/course/subject.interface";
 import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 
 export interface LessonStudyContext {
   subject: Subject;
@@ -14,7 +15,7 @@ export interface LessonStudyContext {
   currentLesson: Lesson;
 }
 
-export async function getLessonStudyContextById(
+async function fetchLessonStudyContextByIdCached(
   lessonId: string,
 ): Promise<LessonStudyContext | null> {
   "use cache";
@@ -22,6 +23,7 @@ export async function getLessonStudyContextById(
   cacheTag(
     CACHE_TAGS.subject,
     CACHE_TAGS.lesson,
+    CACHE_TAGS.course,
     CACHE_TAGS.lessonById(lessonId),
   );
 
@@ -42,3 +44,7 @@ export async function getLessonStudyContextById(
     currentLesson,
   };
 }
+
+export const getLessonStudyContextById = cache(
+  fetchLessonStudyContextByIdCached,
+);

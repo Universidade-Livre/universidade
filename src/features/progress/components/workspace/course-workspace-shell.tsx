@@ -4,7 +4,6 @@ import {
   CourseWorkspaceProvider,
   useCourseWorkspace,
 } from "@/features/progress/components/workspace/course-workspace-context";
-import CourseWorkspaceSidebar from "./sidebar/course-workspace-sidebar";
 import {
   Dialog,
   DialogContent,
@@ -14,6 +13,7 @@ import { cn } from "@/shared/lib/utils";
 import { Course } from "@/shared/types/course/course.interface";
 import { PanelLeftOpen } from "lucide-react";
 import { ReactNode } from "react";
+import CourseWorkspaceSidebar from "./sidebar/course-workspace-sidebar";
 
 interface CourseWorkspaceShellProps {
   course: Course;
@@ -49,10 +49,7 @@ const WorkspaceFrame = ({
       >
         {showDesktopSidebar && (
           <div className="h-full w-72 xl:w-76">
-            <CourseWorkspaceSidebar
-              course={course}
-              onCollapseDesktop={toggleSidebar}
-            />
+            <CourseWorkspaceSidebar course={course} mode="desktop" />
           </div>
         )}
         {!showDesktopSidebar && !isFocusMode && (
@@ -78,11 +75,7 @@ const WorkspaceFrame = ({
           <DialogTitle className="sr-only">
             {`Navegação do curso ${course.name}`}
           </DialogTitle>
-          <CourseWorkspaceSidebar
-            course={course}
-            onNavigate={() => setMobileDrawerOpen(false)}
-            onCloseMobile={() => setMobileDrawerOpen(false)}
-          />
+          <CourseWorkspaceSidebar course={course} mode="mobile" />
         </DialogContent>
       </Dialog>
 

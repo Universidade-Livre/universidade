@@ -4,30 +4,28 @@ import { routes } from "@/shared/lib/routes";
 import { CheckCircle2, ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { memo, useCallback, useId, useState } from "react";
-import type { SubjectProgressEntry } from "./course-workspace-sidebar.types";
+import type { SemesterEntry } from "./course-workspace-sidebar.types";
 import { SubjectNavItem } from "./subject-nav-item";
 
 interface SemesterAccordionItemProps {
   courseSlug: string;
-  semesterNumber: number;
+  entry: SemesterEntry;
   defaultExpanded: boolean;
-  completedSubjects: number;
-  totalSubjects: number;
-  isComplete: boolean;
-  subjects: SubjectProgressEntry[];
   onNavigate?: () => void;
 }
 
 export const SemesterAccordionItem = memo(function SemesterAccordionItem({
   courseSlug,
-  semesterNumber,
+  entry,
   defaultExpanded,
-  completedSubjects,
-  totalSubjects,
-  isComplete,
-  subjects,
   onNavigate,
 }: SemesterAccordionItemProps) {
+  const { semester, metrics, subjects } = entry;
+  const semesterNumber = semester.number;
+  const isComplete =
+    metrics.totalLessons > 0 &&
+    metrics.completedLessons >= metrics.totalLessons;
+
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const panelId = useId();
 
@@ -73,7 +71,7 @@ export const SemesterAccordionItem = memo(function SemesterAccordionItem({
                 className="h-3.5 w-3.5 text-ubl-green"
               />
             ) : (
-              <span>{`${completedSubjects}/${totalSubjects}`}</span>
+              <span>{`${metrics.completedSubjects}/${metrics.totalSubjects}`}</span>
             )}
           </span>
         </Link>

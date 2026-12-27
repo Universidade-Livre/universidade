@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import CourseProgressSkeleton from "@/features/progress/components/courses-progress/course-progress/course-progress-skeleton";
 import CourseProgressDashboard from "@/features/progress/components/workspace/course-progress-dashboard";
+import { CACHE_PROFILES, CACHE_TAGS } from "@/server/services/cache";
 import { getCourseBySlug } from "@/server/services/course.service";
 import {
   CourseParams,
   CourseParamsInput,
   courseParamsSchema,
 } from "@/shared/schemas/params.schema";
-import { Course } from "@/shared/types/course/course.interface";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -35,6 +37,27 @@ export const generateMetadata = async ({
   };
 };
 
+async function CachedCourseProgressDashboard({
+  courseSlug,
+}: {
+  courseSlug: string;
+}) {
+  "use cache";
+  cacheLife(CACHE_PROFILES.catalog);
+  cacheTag(CACHE_TAGS.course, CACHE_TAGS.courseBySlug(courseSlug));
+
+  const course = await getCourseBySlug(courseSlug);
+  if (!course) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-0 w-full flex-1 lg:overflow-y-auto">
+      <CourseProgressDashboard course={course} />
+    </div>
+  );
+}
+
 async function CourseProgressContent({
   params: rawParams,
 }: {
@@ -46,16 +69,12 @@ async function CourseProgressContent({
   }
 
   const { courseSlug }: CourseParams = params.data;
-  const course: Course | null = await getCourseBySlug(courseSlug);
+  const course = await getCourseBySlug(courseSlug);
   if (!course) {
     notFound();
   }
 
-  return (
-    <div className="min-h-0 w-full flex-1 lg:overflow-y-auto">
-      <CourseProgressDashboard course={course} />
-    </div>
-  );
+  return <CachedCourseProgressDashboard courseSlug={courseSlug} />;
 }
 
 export const CourseProgressPage = ({
@@ -64,7 +83,7 @@ export const CourseProgressPage = ({
   params: Promise<CourseParamsInput>;
 }) => {
   return (
-    <Suspense fallback={<div className="min-h-[60vh]" />}>
+    <Suspense fallback={<CourseProgressSkeleton />}>
       <CourseProgressContent params={params} />
     </Suspense>
   );

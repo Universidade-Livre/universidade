@@ -9,6 +9,7 @@ import {
   isValidSubjectStatus,
   matchesDurationBucket,
   normalizeSearchText,
+  parseSubjectCatalogSearchParams,
 } from "@/features/courses/lib/subject-catalog";
 import type { Subject } from "@/shared/types/course/subject.interface";
 import { describe, expect, it } from "vitest";
@@ -295,5 +296,37 @@ describe("subject-catalog helpers", () => {
     expect(isValidSubjectStatus("unknown")).toBe(false);
     expect(isValidSubjectDuration("short")).toBe(true);
     expect(isValidSubjectDuration("unknown")).toBe(false);
+  });
+
+  it("parses URL search params into validated SubjectCatalogFilters with safe fallbacks", () => {
+    const validCategories = new Set(["Computação", "Matemática"]);
+    const validTracks = new Set(["ciencia-da-computacao"]);
+
+    const parsed = parseSubjectCatalogSearchParams(
+      new URLSearchParams(
+        "q=grafos&categoria=Computação&trilha=ciencia-da-computacao&duracao=short&status=in_progress&ordem=lessons-desc",
+      ),
+      validCategories,
+      validTracks,
+    );
+
+    expect(parsed).toEqual({
+      query: "grafos",
+      category: "Computação",
+      origin: "ciencia-da-computacao",
+      duration: "short",
+      status: "in_progress",
+      sort: "lessons-desc",
+    });
+
+    const fallback = parseSubjectCatalogSearchParams(
+      new URLSearchParams(
+        "categoria=Invalida&trilha=desconhecida&duracao=bad&status=bad&ordem=bad",
+      ),
+      validCategories,
+      validTracks,
+    );
+
+    expect(fallback).toEqual(DEFAULT_SUBJECT_CATALOG_FILTERS);
   });
 });

@@ -1,5 +1,31 @@
 import type { ProgressStatusFilter } from "@/features/progress/lib/course-progress";
+import { routes } from "@/shared/lib/routes";
 import type { Subject } from "@/shared/types/course/subject.interface";
+
+export const getSubjectOriginLabel = (
+  subject: Pick<Subject, "tracks">,
+): string => {
+  if (subject.tracks.length === 0) {
+    return "Curso livre";
+  }
+
+  const primaryTrack = subject.tracks[0];
+  return (
+    primaryTrack?.course.alternativeName ||
+    primaryTrack?.course.name ||
+    "Curso"
+  );
+};
+
+export const getSubjectActionHref = (
+  subject: Pick<Subject, "slug" | "firstLessonId">,
+  resumeLessonId?: string | null,
+): string => {
+  const targetLessonId = resumeLessonId ?? subject.firstLessonId;
+  return targetLessonId
+    ? routes.lesson(targetLessonId)
+    : routes.subject(subject.slug);
+};
 
 export type SubjectOriginFilter = "all" | "standalone" | (string & {});
 
@@ -38,7 +64,7 @@ interface SubjectTrackFacet {
   count: number;
 }
 
-interface SubjectCatalogFacets {
+export interface SubjectCatalogFacets {
   categories: SubjectCategoryFacet[];
   tracks: SubjectTrackFacet[];
   standaloneCount: number;
@@ -46,6 +72,73 @@ interface SubjectCatalogFacets {
   totalLessons: number;
   totalDurationSeconds: number;
 }
+
+export const SUBJECT_STATUS_OPTIONS: ReadonlyArray<{
+  value: ProgressStatusFilter;
+  label: string;
+}> = [
+  { value: "all", label: "Todos" },
+  { value: "in_progress", label: "Em andamento" },
+  { value: "not_started", label: "Não iniciados" },
+  { value: "completed", label: "Concluídos" },
+];
+
+export const SUBJECT_STATUS_LABELS: Readonly<
+  Record<Exclude<ProgressStatusFilter, "all">, string>
+> = {
+  in_progress: "Em andamento",
+  not_started: "Não iniciados",
+  completed: "Concluídos",
+};
+
+export const SUBJECT_DURATION_OPTIONS: ReadonlyArray<{
+  value: SubjectDurationFilter;
+  label: string;
+}> = [
+  { value: "all", label: "Qualquer duração" },
+  { value: "short", label: "Curto (≤ 5h)" },
+  { value: "medium", label: "Médio (5–15h)" },
+  { value: "long", label: "Extenso (> 15h)" },
+];
+
+export const SUBJECT_DURATION_LABELS: Readonly<
+  Record<Exclude<SubjectDurationFilter, "all">, string>
+> = {
+  short: "Curto (≤ 5h)",
+  medium: "Médio (5–15h)",
+  long: "Extenso (> 15h)",
+};
+
+export const parseSubjectCatalogSearchParams = (
+  searchParams: { get: (key: string) => string | null },
+  validCategories: ReadonlySet<string>,
+  validTrackSlugs: ReadonlySet<string>,
+): SubjectCatalogFilters => {
+  const query = searchParams.get("q") ?? "";
+  const rawCategory = searchParams.get("categoria");
+  const category =
+    rawCategory && validCategories.has(rawCategory) ? rawCategory : "all";
+
+  const rawOrigin = searchParams.get("trilha");
+  const origin: SubjectOriginFilter =
+    rawOrigin === "standalone" || (rawOrigin && validTrackSlugs.has(rawOrigin))
+      ? rawOrigin
+      : "all";
+
+  const rawDuration = searchParams.get("duracao");
+  const duration: SubjectDurationFilter =
+    rawDuration && isValidSubjectDuration(rawDuration) ? rawDuration : "all";
+
+  const rawStatus = searchParams.get("status");
+  const status: ProgressStatusFilter =
+    rawStatus && isValidSubjectStatus(rawStatus) ? rawStatus : "all";
+
+  const rawSort = searchParams.get("ordem");
+  const sort: SubjectSortOption =
+    rawSort && isValidSubjectSort(rawSort) ? rawSort : "name-asc";
+
+  return { query, category, origin, duration, status, sort };
+};
 
 const SHORT_DURATION_MAX_SECONDS = 5 * 3600;
 const MEDIUM_DURATION_MAX_SECONDS = 15 * 3600;

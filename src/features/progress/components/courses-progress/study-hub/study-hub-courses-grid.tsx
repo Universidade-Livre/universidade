@@ -1,28 +1,20 @@
 "use client";
 
-import { summarizeCourse } from "@/features/courses/lib/catalog";
 import { StudyHubCourseCard } from "@/features/progress/components/courses-progress/study-hub/study-hub-course-card";
 import useUserSubjectLessonProgress from "@/features/progress/hooks/use-user-subject-lesson-progress";
-import { computeCourseProgress } from "@/features/progress/lib/course-progress-summary";
-import type { Course } from "@/shared/types/course/course.interface";
-import { memo, useMemo } from "react";
+import {
+  computeStudyHubCourseProgress,
+  type StudyHubCourseItem,
+} from "@/features/progress/lib/course-progress-summary";
+import { memo } from "react";
 
 interface StudyHubCoursesGridProps {
-  courses: Course[];
+  courses: StudyHubCourseItem[];
 }
 
 export const StudyHubCoursesGrid = memo(
   ({ courses }: StudyHubCoursesGridProps) => {
     const { getSubjectLessonProgress } = useUserSubjectLessonProgress();
-
-    const courseSummaries = useMemo(
-      () =>
-        courses.map((course) => ({
-          course,
-          summary: summarizeCourse(course),
-        })),
-      [courses],
-    );
 
     return (
       <section aria-labelledby="trilhas-estudo" className="space-y-4">
@@ -34,8 +26,8 @@ export const StudyHubCoursesGrid = memo(
         </h2>
 
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {courseSummaries.map(({ course, summary }) => {
-            const metrics = computeCourseProgress(
+          {courses.map((course) => {
+            const metrics = computeStudyHubCourseProgress(
               course,
               getSubjectLessonProgress,
             );
@@ -44,7 +36,6 @@ export const StudyHubCoursesGrid = memo(
               <StudyHubCourseCard
                 key={course.id}
                 course={course}
-                summary={summary}
                 completedLessons={metrics.completedLessons}
                 totalLessons={metrics.totalLessons}
                 percentage={metrics.percentage}

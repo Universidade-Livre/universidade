@@ -1,6 +1,9 @@
 "use client";
 
-import type { SubjectOriginFilter } from "@/features/courses/lib/subject-catalog";
+import {
+  useCatalogFiltersActions,
+  useCatalogFiltersState,
+} from "@/features/courses/components/subjects/catalog/catalog-filters-context";
 import { Badge } from "@/shared/components/ui/badge";
 import {
   Select,
@@ -9,24 +12,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/components/ui/select";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
-interface CatalogOriginSelectProps {
-  filteredCount: number;
-  origin: SubjectOriginFilter;
-  standaloneCount: number;
-  tracks: ReadonlyArray<{ slug: string; name: string; count: number }>;
-  onOriginChange: (origin: SubjectOriginFilter) => void;
-}
+export const CatalogOriginSelect = memo(function CatalogOriginSelect() {
+  const { filters, facets, filteredCount } = useCatalogFiltersState();
+  const { setFilter } = useCatalogFiltersActions();
 
-export const CatalogOriginSelect = memo(
-  ({
-    filteredCount,
-    origin,
-    standaloneCount,
-    tracks,
-    onOriginChange,
-  }: CatalogOriginSelectProps) => (
+  const handleOriginChange = useCallback(
+    (value: string) => setFilter("origin", value),
+    [setFilter],
+  );
+
+  return (
     <div className="flex flex-wrap items-center gap-2.5">
       <h2
         id="todos-os-cursos-heading"
@@ -38,7 +35,7 @@ export const CatalogOriginSelect = memo(
         {filteredCount}
       </Badge>
 
-      <Select value={origin} onValueChange={onOriginChange}>
+      <Select value={filters.origin} onValueChange={handleOriginChange}>
         <SelectTrigger
           aria-label="Selecionar origem dos cursos"
           size="sm"
@@ -48,12 +45,12 @@ export const CatalogOriginSelect = memo(
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todas as origens</SelectItem>
-          {standaloneCount > 0 && (
+          {facets.standaloneCount > 0 && (
             <SelectItem value="standalone">
-              {`Cursos livres e Especializações (${standaloneCount})`}
+              {`Cursos livres e Especializações (${facets.standaloneCount})`}
             </SelectItem>
           )}
-          {tracks.map((track) => (
+          {facets.tracks.map((track) => (
             <SelectItem key={track.slug} value={track.slug}>
               {`${track.name} (${track.count})`}
             </SelectItem>
@@ -61,5 +58,5 @@ export const CatalogOriginSelect = memo(
         </SelectContent>
       </Select>
     </div>
-  ),
-);
+  );
+});

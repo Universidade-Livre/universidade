@@ -1,8 +1,11 @@
 "use client";
 
 import {
-  inferDomainForSubject,
-  pickMotifForSlug,
+  getSubjectActionHref,
+  getSubjectOriginLabel,
+} from "@/features/courses/lib/subject-catalog";
+import {
+  getSubjectArtwork,
   SubjectIsometricArt,
 } from "@/features/progress/components/workspace/dashboard/subjectIsometricArt";
 import { Button } from "@/shared/components/ui/button";
@@ -19,7 +22,6 @@ interface ContinueLearningCardProps {
   total: number;
   percentage: number;
   resumeLessonId?: string | null;
-  suggestedNext?: Subject | null;
 }
 
 export const ContinueLearningCard = memo(
@@ -30,25 +32,14 @@ export const ContinueLearningCard = memo(
     percentage,
     resumeLessonId,
   }: ContinueLearningCardProps) => {
-    const targetLessonId = resumeLessonId ?? subject.firstLessonId;
     const isStandalone = subject.tracks.length === 0;
-    const primaryTrack = subject.tracks[0];
+    const originLabel = getSubjectOriginLabel(subject);
+    const actionHref = getSubjectActionHref(subject, resumeLessonId);
 
     const { motif, domain } = useMemo(
-      () => ({
-        motif: pickMotifForSlug(subject.slug),
-        domain: inferDomainForSubject(
-          subject.slug,
-          subject.name,
-          subject.category,
-        ),
-      }),
-      [subject.slug, subject.name, subject.category],
+      () => getSubjectArtwork(subject),
+      [subject],
     );
-
-    const originLabel = isStandalone
-      ? "Curso livre"
-      : (primaryTrack?.course.alternativeName || primaryTrack?.course.name || "Curso");
 
     return (
       <article className="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-card transition-colors hover:border-border-strong">
@@ -106,14 +97,7 @@ export const ContinueLearningCard = memo(
               </div>
 
               <Button variant="outline" size="sm" asChild className="shrink-0">
-                <Link
-                  href={
-                    targetLessonId
-                      ? routes.lesson(targetLessonId)
-                      : routes.subject(subject.slug)
-                  }
-                  prefetch={false}
-                >
+                <Link href={actionHref} prefetch={false}>
                   Continuar
                 </Link>
               </Button>

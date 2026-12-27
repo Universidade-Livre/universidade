@@ -19,7 +19,7 @@ export interface SubjectDetail {
   lessons: Lesson[];
 }
 
-export async function getSubjectCatalog(): Promise<Subject[]> {
+async function fetchSubjectCatalogCached(): Promise<Subject[]> {
   "use cache";
   cacheLife(CACHE_PROFILES.catalog);
   cacheTag(CACHE_TAGS.subject, CACHE_TAGS.course);
@@ -28,7 +28,9 @@ export async function getSubjectCatalog(): Promise<Subject[]> {
   return subjects.map(toSubjectFromModel);
 }
 
-export async function getSubjectDetailBySlugOrId(
+export const getSubjectCatalog = cache(fetchSubjectCatalogCached);
+
+async function fetchSubjectDetailBySlugOrIdCached(
   slugOrId: string,
 ): Promise<SubjectDetail | null> {
   "use cache";
@@ -50,6 +52,10 @@ export async function getSubjectDetailBySlugOrId(
     lessons: bundle.lessons.map(toLessonFromModel),
   };
 }
+
+export const getSubjectDetailBySlugOrId = cache(
+  fetchSubjectDetailBySlugOrIdCached,
+);
 
 export const getSubjectCatalogByIdMap = cache(
   async (): Promise<ReadonlyMap<string, Subject>> => {

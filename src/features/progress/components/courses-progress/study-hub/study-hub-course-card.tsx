@@ -1,13 +1,12 @@
 "use client";
 
 import { getCourseVisualTheme } from "@/features/courses/components/catalog/course-theme";
-import type { CourseSummary } from "@/features/courses/lib/catalog";
+import type { StudyHubCourseItem } from "@/features/progress/lib/course-progress-summary";
 import { Button } from "@/shared/components/ui/button";
 import { Progress } from "@/shared/components/ui/progress";
 import { routes } from "@/shared/lib/routes";
 import { formatDuration } from "@/shared/lib/time";
 import { cn } from "@/shared/lib/utils";
-import type { Course } from "@/shared/types/course/course.interface";
 import {
   ArrowRight,
   Binary,
@@ -27,8 +26,7 @@ const COURSE_ICONS: Readonly<Record<string, ReactNode>> = {
 const DEFAULT_COURSE_ICON = <BookOpen className="h-6 w-6" />;
 
 interface StudyHubCourseCardProps {
-  course: Course;
-  summary: CourseSummary;
+  course: StudyHubCourseItem;
   completedLessons: number;
   totalLessons: number;
   percentage: number;
@@ -37,7 +35,6 @@ interface StudyHubCourseCardProps {
 export const StudyHubCourseCard = memo(
   ({
     course,
-    summary,
     completedLessons,
     totalLessons,
     percentage,
@@ -63,7 +60,7 @@ export const StudyHubCourseCard = memo(
                   {course.name}
                 </h3>
                 <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
-                  {`${summary.semestersCount} etapas · ${summary.subjectsCount} disciplinas · ${summary.lessonsCount} aulas`}
+                  {`${course.semestersCount} etapas · ${course.subjectsCount} disciplinas · ${course.lessonsCount} aulas`}
                 </p>
               </div>
             </div>
@@ -77,23 +74,23 @@ export const StudyHubCourseCard = memo(
             <span className="inline-flex items-center gap-1.5">
               <Clock3 className="h-3.5 w-3.5" />
               <span className="tabular-nums text-foreground/90">
-                {formatDuration(summary.totalDurationSeconds)}
+                {formatDuration(course.totalDurationSeconds)}
               </span>
               <span>em vídeo</span>
             </span>
-            {summary.booksCount > 0 ? (
+            {course.booksCount > 0 && (
               <span className="inline-flex items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5" />
                 <span className="tabular-nums text-foreground/90">
-                  {summary.booksCount}
+                  {course.booksCount}
                 </span>
                 <span>
-                  {summary.booksCount === 1
+                  {course.booksCount === 1
                     ? "livro indicado"
                     : "livros indicados"}
                 </span>
               </span>
-            ) : null}
+            )}
           </div>
         </div>
 

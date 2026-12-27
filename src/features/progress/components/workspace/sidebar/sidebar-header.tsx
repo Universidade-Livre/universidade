@@ -1,30 +1,34 @@
 "use client";
 
+import { useCourseWorkspaceActions } from "@/features/progress/components/workspace/course-workspace-context";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
 import { ArrowLeft, LayoutList, PanelLeftClose, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
 interface SidebarHeaderProps {
   courseName: string;
   courseSlug: string;
+  mode: "desktop" | "mobile";
   onNavigate?: () => void;
-  onCollapseDesktop?: () => void;
-  onCloseMobile?: () => void;
 }
 
 export const SidebarHeader = memo(function SidebarHeader({
   courseName,
   courseSlug,
+  mode,
   onNavigate,
-  onCollapseDesktop,
-  onCloseMobile,
 }: SidebarHeaderProps) {
   const pathname = usePathname();
+  const { toggleSidebar, setMobileDrawerOpen } = useCourseWorkspaceActions();
   const planHref = routes.myCourse(courseSlug);
   const isPlanActive = pathname === planHref;
+
+  const handleCloseMobile = useCallback(() => {
+    setMobileDrawerOpen(false);
+  }, [setMobileDrawerOpen]);
 
   return (
     <div className="shrink-0 space-y-3 border-b border-sidebar-border px-4 py-3.5">
@@ -38,22 +42,20 @@ export const SidebarHeader = memo(function SidebarHeader({
           <span>Todas as formações</span>
         </Link>
 
-        {onCollapseDesktop && (
+        {mode === "desktop" ? (
           <button
             type="button"
-            onClick={onCollapseDesktop}
+            onClick={toggleSidebar}
             aria-label="Ocultar navegação lateral"
             title="Ocultar navegação lateral"
             className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:inline-flex"
           >
             <PanelLeftClose aria-hidden="true" className="h-4 w-4" />
           </button>
-        )}
-
-        {onCloseMobile && (
+        ) : (
           <button
             type="button"
-            onClick={onCloseMobile}
+            onClick={handleCloseMobile}
             aria-label="Fechar navegação do curso"
             className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >

@@ -4,18 +4,18 @@ import {
   StandaloneTrackCard,
   TrackCatalogCard,
 } from "@/features/courses/components/subjects/track-catalog-card";
+import type { CourseTrackCardItem } from "@/features/courses/lib/catalog";
 import type { SubjectOriginFilter } from "@/features/courses/lib/subject-catalog";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
 import { routes } from "@/shared/lib/routes";
 import { cn } from "@/shared/lib/utils";
-import type { Course } from "@/shared/types/course/course.interface";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
 interface TracksSectionProps {
-  courses: readonly Course[];
+  courses: readonly CourseTrackCardItem[];
   standaloneCount: number;
   activeOrigin: SubjectOriginFilter;
   onFilterOrigin: (origin: SubjectOriginFilter) => void;
@@ -28,6 +28,10 @@ export const TracksSection = memo(
     activeOrigin,
     onFilterOrigin,
   }: TracksSectionProps) => {
+    const handleFilterStandalone = useCallback(() => {
+      onFilterOrigin("standalone");
+    }, [onFilterOrigin]);
+
     const totalTrackCards = courses.length + (standaloneCount > 0 ? 1 : 0);
 
     if (totalTrackCards === 0) {
@@ -80,7 +84,7 @@ export const TracksSection = memo(
             <StandaloneTrackCard
               subjectsCount={standaloneCount}
               isActiveFilter={activeOrigin === "standalone"}
-              onFilterStandalone={() => onFilterOrigin("standalone")}
+              onFilterStandalone={handleFilterStandalone}
             />
           )}
         </div>
