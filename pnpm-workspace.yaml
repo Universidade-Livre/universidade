@@ -4,3 +4,4 @@ allowBuilds:
 overrides:
   "prisma:peer": "*"
   "typescript:peer": "*"
+  "tar": ">=8.0.2"
